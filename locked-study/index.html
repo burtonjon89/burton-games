@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Locked Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cosy, quiet, a little mysterious — a puzzle box you can hold.
+   IDEA: a tiny study seen through a wooden viewing frame; turn the room wall by wall.
+   PICTURE: the room itself, large, with an inventory tray beneath like a drawer.
+   COLOUR and TYPE: aubergine night, terracotta walls, brass accent; Fredoka UI, Caveat handwriting.
+   LAYOUT: modest title, scene full width up to 960px, tray and message below, stacked on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#efe3d3,#1c1418);--ink:light-dark(#2a1c22,#f1e6da);--frame:#4a2e22;--frame2:#6b4330;--brass:#e0b24f;--soft:light-dark(#6d5a55,#b9a89d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:clamp(14px,3vw,32px) max(3vw,10px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:600}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--frame2);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--brass) 22%,transparent)}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.time{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.box{background:linear-gradient(#5a3828,#3c2419);border-radius:22px;padding:clamp(8px,1.6vw,16px);box-shadow:0 18px 40px #0005,inset 0 2px 0 #8a5a40}
+.stage{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:8/5}
+.stage svg{display:block;width:100%;height:100%}
+.hs{cursor:pointer}.hs:hover{filter:brightness(1.18)}
+.nav{position:absolute;top:50%;translate:0 -50%;width:48px;height:72px;border:0;border-radius:12px;background:#0006;color:#fff;font-size:28px;cursor:pointer}
+.nav:hover{background:#000a}.nav.l{left:8px}.nav.r{right:8px}
+.wall{position:absolute;left:50%;bottom:8px;translate:-50% 0;background:#0008;color:#f4e9dc;padding:2px 12px;border-radius:99px;font-size:13px;pointer-events:none}
+.tray{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.slots{display:flex;gap:8px;flex:1}
+.slot{width:60px;height:60px;border-radius:12px;background:#2a1912;border:2px solid #6b4330;display:grid;place-items:center;cursor:pointer;padding:0}
+.slot.sel{border-color:var(--brass);box-shadow:0 0 0 3px #e0b24f55}
+.slot svg{width:44px;height:44px}
+.slot:disabled{cursor:default;opacity:.45}
+#msg{margin:14px 2px 0;min-height:3em;font-size:17px}
+#msg b{color:var(--brass)}
+.ov{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:5}
+.ov.on{display:grid}
+.card{background:#f6ecdc;color:#2a1c22;border-radius:18px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 50px #0008;text-align:center}
+.card h2{margin:0 0 12px;font-size:24px;line-height:1.1}
+.paper{font:600 26px/1.3 Caveat,cursive;background:#fbf4e3;border:1px solid #d9c9a8;border-radius:6px;padding:18px;transform:rotate(-1.5deg);margin:0 0 14px}
+.dials{display:flex;gap:12px;justify-content:center;margin:8px 0 16px}
+.dial{width:56px;height:56px;border-radius:50%;border:4px solid #3a3a3a;cursor:pointer;box-shadow:inset 0 -4px 0 #0003}
+.disp{font:600 30px/1 ui-monospace,monospace;letter-spacing:.3em;background:#16221a;color:#7dffa6;border-radius:8px;padding:12px;margin-bottom:12px;min-height:56px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{min-height:52px;font:600 20px Fredoka,sans-serif;border-radius:10px;border:0;background:#3b3b40;color:#fff;cursor:pointer}
+.pad button:active{translate:0 2px}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.card .btn{color:#2a1c22;border-color:#6b4330}
+.note{color:var(--soft);font-size:14px;margin-top:18px}
+@media(max-width:600px){.nav{width:40px;height:56px;font-size:22px}.slot{width:52px;height:52px}#msg{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.stage svg{animation:fade .25s ease}@keyframes fade{from{opacity:.4}}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>The Locked Study</h1>
+  <div class="meta"><span class="time" id="time">0:00</span><button class="btn" id="hint">Hint</button><button class="btn" id="reset">Restart</button></div>
+</header>
+<div class="box">
+  <div class="stage" id="stage">
+    <svg id="scene" viewBox="0 0 800 500" role="img" aria-label="Room view"></svg>
+    <button class="nav l" id="prev" aria-label="Turn left">‹</button>
+    <button class="nav r" id="next" aria-label="Turn right">›</button>
+    <div class="wall" id="wallname"></div>
+  </div>
+  <div class="tray"><div class="slots" id="slots"></div></div>
+</div>
+<p id="msg" aria-live="polite">You wake in a small study. The door is locked. Tap things to look closer; use the arrows to turn around.</p>
+<p class="note">Tip: tap an item in the tray to hold it, then tap something in the room to use it. Tap one item while holding another to combine them. Progress saves in this browser. No ads, ever.</p>
+</main>
+
+<div class="ov" id="ov"><div class="card" id="card"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const WALLS=['The door','The desk','The bookshelf','The window'];
+const COLORS=['#c8423b','#3a6fc4','#3f9a52','#e2b93b','#8b4fb3','#f2f2f2'];
+const CNAME=['red','blue','green','yellow','purple','white'];
+const SAFE=[3,0,2,1]; // yellow, red, green, blue
+const CODE='3412';
+const BOOK={R:'#c8423b',B:'#3a6fc4',G:'#3f9a52',Y:'#e2b93b',n:'#7a5236',g:'#8a8a86',c:'#e6dcc5'};
+const SHELVES=['nBRcBnY','YgnBcGn','cRnBgYn'];
+const ITEMS={
+ key:{name:'Brass key',svg:'<circle cx="14" cy="22" r="8" fill="none" stroke="#e0b24f" stroke-width="4"/><path d="M22 22h18M34 22v7M39 22v5" stroke="#e0b24f" stroke-width="4" fill="none"/>'},
+ torch:{name:'Violet torch (empty)',svg:'<rect x="6" y="17" width="24" height="10" rx="3" fill="#555"/><path d="M30 14h8v16h-8z" fill="#777"/><circle cx="38" cy="22" r="5" fill="#a58bd6"/>'},
+ battery:{name:'Battery',svg:'<rect x="6" y="14" width="30" height="16" rx="3" fill="#b7642f"/><rect x="6" y="14" width="10" height="16" rx="3" fill="#222"/><rect x="36" y="19" width="4" height="6" fill="#ccc"/>'},
+ uv:{name:'Violet torch (working)',svg:'<path d="M38 22l6-10v20z" fill="#b48cff" opacity=".7"/><rect x="4" y="17" width="24" height="10" rx="3" fill="#555"/><path d="M28 14h8v16h-8z" fill="#777"/><circle cx="36" cy="22" r="5" fill="#d7b8ff"/>'}
+};
+const fresh=()=>({wall:0,lamp:true,curtains:false,painting:false,safe:[0,0,0,0],safeOpen:false,drawer:false,got:{},inv:[],sel:null,uvDoor:false,door:false,won:false,t:0});
+let s=fresh();
+try{const d=JSON.parse(localStorage.getItem('locked-study')||'null');if(d&&d.inv)s=Object.assign(fresh(),d)}catch(e){}
+const save=()=>{try{localStorage.setItem('locked-study',JSON.stringify(s))}catch(e){}};
+
+let ac;
+const tone=(f,d=.08,type='triangle',v=.08)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const chime=()=>[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.3,'sine',.07),i*110));
+const say=h=>{$('msg').innerHTML=h};
+
+const hs=(a,inner)=>`<g class="hs" data-a="${a}">${inner}</g>`;
+const room=(wallFill='#b5654a')=>`
+<defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${wallFill}"/><stop offset="1" stop-color="#8d4a35"/></linearGradient>
+<linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4330"/><stop offset="1" stop-color="#3c2419"/></linearGradient>
+<radialGradient id="lampglow"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient>
+<filter id="neon"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="800" height="400" fill="url(#wl)"/>
+<path d="M0 0h800v18H0z" fill="#e9d8c0"/><path d="M0 18h800v4H0z" fill="#0002"/>
+<rect y="400" width="800" height="100" fill="url(#fl)"/>
+${[0,1,2,3,4,5].map(i=>`<path d="M${i*160} 400 L${i*160-60} 500" stroke="#0002" stroke-width="2"/>`).join('')}
+<rect y="384" width="800" height="18" fill="#e9d8c0"/><rect y="400" width="800" height="3" fill="#0003"/>`;
+
+const dark=()=>s.lamp?'':`<rect width="800" height="500" fill="#07060f" opacity=".74" pointer-events="none"/>`;
+
+function wallDoor(){
+  let p=s.painting
+   ?`<g transform="translate(118 138) skewY(-8)"><rect width="40" height="114" fill="#4a2e22"/><rect x="4" y="4" width="32" height="106" fill="#2d5a5f"/></g>
+     <rect x="135" y="160" width="90" height="80" rx="4" fill="#3a3a40" stroke="#222" stroke-width="3"/>
+     ${s.safeOpen
+       ?`<rect x="141" y="166" width="78" height="68" fill="#151517"/>${s.got.key?'':hs('takeKey','<rect x="141" y="166" width="78" height="68" fill="#0000"/><g transform="translate(160 186)">'+ITEMS.key.svg+'</g>')}<path d="M135 160l-26 -10v100l26-10z" fill="#55555c"/>`
+       :hs('safe',`<rect x="141" y="166" width="78" height="68" fill="#4a4a52"/>${[0,1,2,3].map(i=>`<circle cx="${153+i*18}" cy="200" r="7" fill="${COLORS[s.safe[i]]}" stroke="#222" stroke-width="2"/>`).join('')}<rect x="168" y="216" width="24" height="6" rx="3" fill="#222"/>`)}`
+   :hs('painting',`<rect x="118" y="138" width="124" height="114" fill="#4a2e22"/><rect x="126" y="146" width="108" height="98" fill="#2d5a5f"/>
+     <circle cx="200" cy="175" r="14" fill="#f1d27a"/><path d="M126 244l40-46 28 30 18-18 22 34z" fill="#1d3a3d"/><path d="M126 244l40-46 14 16z" fill="#3f7a78"/>`);
+  const door=s.door
+   ?`<rect x="320" y="110" width="160" height="290" fill="#fff3c9"/><rect x="320" y="110" width="160" height="290" fill="url(#lampglow)"/>${hs('exit','<path d="M320 110l-40 -14v318l40-14z" fill="#5a3324"/><rect x="320" y="110" width="160" height="290" fill="#fff0" />')}`
+   :hs('door',`<rect x="312" y="102" width="176" height="298" fill="#e9d8c0"/><rect x="320" y="110" width="160" height="290" fill="#6a3d2a"/>
+     <rect x="336" y="128" width="128" height="100" rx="4" fill="#5a3324"/><rect x="336" y="246" width="128" height="134" rx="4" fill="#5a3324"/>
+     <circle cx="462" cy="262" r="8" fill="#e0b24f"/><circle cx="460" cy="260" r="3" fill="#fff8"/>`);
+  const uv=(!s.lamp&&s.uvDoor&&!s.door)?`<g filter="url(#neon)" pointer-events="none">${[3,1,2,0].map((c,i)=>`<rect x="${348+i*28}" y="162" width="20" height="20" rx="3" fill="none" stroke="${COLORS[c]}" stroke-width="4"/>`).join('')}<path d="M352 200h96" stroke="#d7b8ff" stroke-width="2" stroke-dasharray="4 6"/><text x="400" y="216" fill="#d7b8ff" font-size="12" text-anchor="middle" font-family="Caveat">count them</text></g>`:'';
+  const pad=hs('keypad',`<rect x="500" y="228" width="40" height="62" rx="5" fill="#2e2e33"/><rect x="505" y="234" width="30" height="10" fill="#16221a"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${506+c*10}" y="${250+r*12}" width="7" height="8" fill="#888"/>`).join('')).join('')}`);
+  return room()+p+door+pad+`<rect x="620" y="320" width="70" height="80" fill="#3c2419"/><path d="M610 320h90v-8h-90z" fill="#6b4330"/>`+dark()+uv;
+}
+function wallDesk(){
+  const lamp=hs('lamp',`${s.lamp?'<circle cx="560" cy="250" r="160" fill="url(#lampglow)"/>':''}<ellipse cx="560" cy="288" rx="30" ry="6" fill="#2b2b2b"/><rect x="556" y="210" width="8" height="78" fill="#3a3a3a"/>
+    <path d="M520 216 L600 216 L582 172 L538 172z" fill="${s.lamp?'#f6d57f':'#a0833e'}"/><path d="M520 216 L600 216 L596 206 L524 206z" fill="#0002"/>`);
+  const clock=hs('clock',`<circle cx="400" cy="130" r="48" fill="#4a2e22"/><circle cx="400" cy="130" r="40" fill="#f6ecdc"/>
+    ${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${400+34*Math.sin(a)}" cy="${130-34*Math.cos(a)}" r="2.5" fill="#2a1c22"/>`}).join('')}
+    <path d="M400 130 L380 116 M400 130 L414 104" stroke="#2a1c22" stroke-width="4" stroke-linecap="round"/><circle cx="400" cy="130" r="4" fill="#c8423b"/>`);
+  const drawer=hs('drawer',`<rect x="330" y="302" width="140" height="36" rx="3" fill="${s.drawer?'#2a1912':'#7a4b33'}"/>${s.drawer?(s.got.torch?'':'<g transform="translate(372 304)">'+ITEMS.torch.svg+'</g>'):'<rect x="388" y="314" width="24" height="10" rx="4" fill="#e0b24f"/><circle cx="400" cy="319" r="2" fill="#333"/>'}`);
+  return room()+clock+`<rect x="210" y="282" width="380" height="18" rx="3" fill="#7a4b33"/><rect x="210" y="296" width="380" height="6" fill="#0003"/>
+   <rect x="224" y="300" width="18" height="100" fill="#5a3324"/><rect x="558" y="300" width="18" height="100" fill="#5a3324"/><rect x="320" y="300" width="160" height="46" fill="#5a3324"/>`
+   +drawer+`<rect x="260" y="262" width="80" height="20" fill="#f4ecd8" transform="rotate(-4 300 272)"/><rect x="270" y="252" width="70" height="20" fill="#e6dcc5" transform="rotate(3 300 262)"/>
+   <rect x="440" y="250" width="22" height="32" rx="3" fill="#2d5a5f"/><path d="M462 258c10 0 10 14 0 14" stroke="#2d5a5f" stroke-width="4" fill="none"/>`+lamp+dark();
+}
+function wallShelf(){
+  const tops=[160,260,360];let books='';
+  SHELVES.forEach((row,r)=>{let x=272;[...row].forEach((k,i)=>{const w=20+((i*7+r*3)%9),h=64+((i*13+r*5)%20);
+    books+=hs('book'+k,`<rect x="${x}" y="${tops[r]-h}" width="${w}" height="${h}" rx="2" fill="${BOOK[k]}"/><rect x="${x+3}" y="${tops[r]-h+10}" width="${w-6}" height="4" fill="#0003"/><rect x="${x}" y="${tops[r]-h}" width="3" height="${h}" fill="#fff2"/>`);x+=w+3})});
+  return room()+`<rect x="250" y="70" width="300" height="330" fill="#4a2e22"/><rect x="262" y="82" width="276" height="306" fill="#2a1912"/>
+   ${tops.map(y=>`<rect x="258" y="${y}" width="284" height="10" fill="#6b4330"/>`).join('')}`+books+
+   `<g transform="translate(486 316)"><circle cx="20" cy="22" r="22" fill="#e6dcc5"/><circle cx="20" cy="22" r="10" fill="#c8423b"/></g>`+
+   hs('plant',`<path d="M120 400l10-60h60l10 60z" fill="#b5654a"/><path d="M120 340h80v10h-80z" fill="#8d4a35"/>${[[-40,-70],[-18,-95],[10,-100],[30,-78],[44,-50],[-50,-40]].map(([dx,dy])=>`<path d="M160 340 Q${160+dx/2} ${340+dy/2} ${160+dx} ${340+dy}" stroke="#3f7a52" stroke-width="5" fill="none"/><ellipse cx="${160+dx}" cy="${340+dy}" rx="12" ry="7" fill="#4c9a5e" transform="rotate(${dx} ${160+dx} ${340+dy})"/>`).join('')}`)+
+   hs('sampler',`<rect x="610" y="120" width="120" height="100" fill="#6b4330"/><rect x="618" y="128" width="104" height="84" fill="#f4ecd8"/><text x="670" y="160" text-anchor="middle" font-family="Caveat" font-size="17" fill="#8b4fb3">Some ink only</text><text x="670" y="182" text-anchor="middle" font-family="Caveat" font-size="17" fill="#8b4fb3">wakes in the dark</text><path d="M630 198h80" stroke="#c8423b" stroke-width="2" stroke-dasharray="3 4"/>`)+dark();
+}
+function wallWindow(){
+  const sky=`<rect x="300" y="100" width="200" height="200" fill="#1b1736"/><circle cx="450" cy="150" r="22" fill="#f6efd0"/><circle cx="440" cy="145" r="20" fill="#1b1736"/>
+   ${[[330,130],[370,190],[420,240],[470,210],[340,260],[390,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}
+   <path d="M400 100v200M300 200h200" stroke="#e9d8c0" stroke-width="8"/>`;
+  const cur=s.curtains
+   ?hs('curtains',`<path d="M282 90h40c-10 80 10 160-6 230h-34z" fill="#8b4fb3"/><path d="M518 90h-40c10 80-10 160 6 230h34z" fill="#8b4fb3"/>`)
+   :hs('curtains',`<path d="M282 90h120c-6 80 6 150 0 230h-120z" fill="#8b4fb3"/><path d="M518 90h-120c6 80-6 150 0 230h120z" fill="#7a4199"/>${[310,340,370,430,460,490].map(x=>`<path d="M${x} 92v226" stroke="#0002" stroke-width="5"/>`).join('')}`);
+  const note=s.curtains?hs('note','<rect x="372" y="300" width="56" height="16" fill="#fbf4e3" transform="rotate(-6 400 308)"/>'):'';
+  return room()+`<rect x="288" y="88" width="224" height="224" fill="#e9d8c0"/>`+sky+`<rect x="282" y="306" width="236" height="12" fill="#e9d8c0"/><rect x="270" y="84" width="260" height="8" rx="4" fill="#3a3a3a"/>`+cur+note+
+   `<ellipse cx="400" cy="455" rx="230" ry="34" fill="#2d5a5f"/><ellipse cx="400" cy="455" rx="190" ry="24" fill="none" stroke="#e0b24f" stroke-width="3" stroke-dasharray="10 8"/>
+   <g transform="translate(600 300)"><rect x="0" y="0" width="80" height="12" rx="3" fill="#7a4b33"/><rect x="6" y="12" width="8" height="88" fill="#5a3324"/><rect x="66" y="12" width="8" height="88" fill="#5a3324"/><rect x="4" y="-70" width="10" height="70" fill="#5a3324"/></g>`+
+   (s.curtains?`<path d="M300 300 L230 500 L620 500 L500 300z" fill="#bcd0ff" opacity=".07" pointer-events="none"/>`:'')+dark();
+}
+const DRAW=[wallDoor,wallDesk,wallShelf,wallWindow];
+
+function render(){
+  $('scene').innerHTML=DRAW[s.wall]();
+  $('wallname').textContent=WALLS[s.wall];
+  $('slots').innerHTML=[0,1,2,3].map(i=>{const k=s.inv[i];return k?`<button class="slot${s.sel===k?' sel':''}" data-k="${k}" aria-label="${ITEMS[k].name}"><svg viewBox="0 0 44 44">${ITEMS[k].svg}</svg></button>`:`<button class="slot" disabled aria-label="Empty slot"></button>`}).join('');
+  save();
+}
+const give=k=>{s.got[k]=1;s.inv.push(k);chime()};
+const drop=k=>{s.inv=s.inv.filter(x=>x!==k);if(s.sel===k)s.sel=null};
+const held=k=>s.sel===k;
+
+function act(a){
+  tone(330,.05);
+  switch(a){
+  case 'painting':s.painting=true;say('The painting swings aside on a hinge. Behind it: a small safe with <b>four coloured buttons</b>.');break;
+  case 'safe':openSafe();break;
+  case 'takeKey':give('key');say('You take a <b>brass key</b>.');break;
+  case 'door':
+    if(held('uv')){ if(s.lamp)say('The torch glows faintly violet, but the lamp washes it out. Too bright in here.');
+      else{s.uvDoor=true;chime();say('Hidden ink glows on the door: <b>four coloured squares</b> in a row, and the words “count them”.')} }
+    else say('Locked tight. The keypad beside it wants <b>four digits</b>.');break;
+  case 'keypad':openPad();break;
+  case 'exit':win();return;
+  case 'lamp':s.lamp=!s.lamp;tone(s.lamp?660:220,.1);say(s.lamp?'Click. Warm light fills the room again.':'Click. The room goes dark, save for a little moonlight.');break;
+  case 'clock':if(!s.got.battery){give('battery');say('The clock has stopped. You pop open its back and find a <b>battery</b>.')}else say('Ten past ten, forever. It is happier without its battery than you might think.');break;
+  case 'drawer':
+    if(!s.drawer){ if(held('key')){s.drawer=true;drop('key');chime();say('The brass key turns. The drawer slides open.')} else say('A locked drawer with a small brass keyhole.') }
+    else if(!s.got.torch){give('torch');say('Inside the drawer: a <b>torch with a violet lens</b>. It has no battery.')}
+    else say('The drawer is empty now.');break;
+  case 'curtains':s.curtains=!s.curtains;say(s.curtains?'You draw the curtains. Moonlight spills in, and there is a <b>folded note</b> on the sill.':'You close the curtains.');break;
+  case 'note':modal(`<h2>A note on the sill</h2><div class="paper">The sun rises first,<br>then the apple falls,<br>the leaf follows,<br>and the sky closes it all.</div><button class="btn" data-close>Fold it away</button>`);break;
+  case 'plant':say('A happy fern. Someone waters it. Nothing hidden in the soil.');break;
+  case 'sampler':say('An embroidered sampler: “Some ink only wakes in the dark.”');break;
+  default:if(a&&a.startsWith('book')){const k=a[4];const n={R:'red',B:'blue',G:'green',Y:'yellow',n:'brown',g:'grey',c:'cream'}[k];say(`A ${n} book. Nothing tucked inside.`)}
+  }
+  render();
+}
+
+function modal(h){$('card').onclick=null;$('card').innerHTML=h;$('ov').classList.add('on');const b=$('card').querySelector('button');b&&b.focus()}
+const close=()=>{$('ov').classList.remove('on');render()};
+function openSafe(){
+  const d=()=>`<h2>The colour safe</h2><p>Tap each button to change its colour.</p><div class="dials">${s.safe.map((c,i)=>`<button class="dial" data-i="${i}" style="background:${COLORS[c]}" aria-label="Button ${i+1}: ${CNAME[c]}"></button>`).join('')}</div><div class="row"><button class="btn" data-try>Turn the handle</button><button class="btn" data-close>Step back</button></div>`;
+  modal(d());
+  $('card').onclick=e=>{const t=e.target;
+    if(t.dataset.i!=null){s.safe[+t.dataset.i]=(s.safe[+t.dataset.i]+1)%COLORS.length;tone(440+ +t.dataset.i*60,.05);$('card').innerHTML=d();$('card').querySelector(`[data-i="${t.dataset.i}"]`).focus()}
+    else if('try' in t.dataset){ if(s.safe.join()===SAFE.join()){s.safeOpen=true;say('With a soft clunk, the safe door swings open.');chime();close()} else {tone(140,.25,'square',.05);t.textContent='It won’t budge'} }
+    else if('close' in t.dataset)close()};
+}
+function openPad(){
+  let v='';
+  modal(`<h2>Door keypad</h2><div class="disp" id="disp"></div><div class="pad">${[1,2,3,4,5,6,7,8,9,'C',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="row"><button class="btn" data-close>Step back</button></div>`);
+  $('card').onclick=e=>{const k=e.target.dataset.k;if('close' in e.target.dataset)return close();if(k==null)return;
+    if(k==='C')v='';else if(k==='OK'){ if(v===CODE){s.door=true;chime();say('Green light. The lock clicks open. <b>Tap the door</b> to leave.');return close()} tone(140,.25,'square',.05);v='';$('disp').textContent='----';return}
+    else if(v.length<4){v+=k;tone(520+ +k*30,.05)}
+    $('disp').textContent=v};
+}
+function win(){
+  s.won=true;save();
+  const m=Math.floor(s.t/60),sec=String(s.t%60).padStart(2,'0');
+  modal(`<h2>You escaped!</h2><p>Fresh night air. You made it out of the study in <b>${m}:${sec}</b>.</p><div class="row"><button class="btn" id="again">Play again</button></div>`);
+  $('card').onclick=e=>{if(e.target.id==='again'){s=fresh();$('ov').classList.remove('on');say('The study is locked again. Good luck.');render()}};
+}
+
+$('scene').addEventListener('click',e=>{const g=e.target.closest('[data-a]');if(!g)return say('Nothing interesting there.');act(g.dataset.a)});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(s.sel&&s.sel!==k&&[s.sel,k].sort().join()==='battery,torch'){drop('battery');drop('torch');s.inv.push('uv');s.sel='uv';chime();say('You slot the battery in. The torch hums with <b>violet light</b>.')}
+  else{s.sel=s.sel===k?null:k;tone(500,.04);say(s.sel?`Holding: <b>${ITEMS[k].name}</b>. Tap something to use it.`:'Put it away.')}
+  render()});
+const turn=d=>{s.wall=(s.wall+d+4)%4;tone(260,.06,'sine');render()};
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+document.addEventListener('keydown',e=>{if($('ov').classList.contains('on')){if(e.key==='Escape')close();return}if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1)});
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!s.won)close()});
+$('card').addEventListener('click',e=>{if('close' in e.target.dataset&&!$('card').onclick)close()});
+$('reset').onclick=()=>{s=fresh();say('The study resets. Everything is back where it started.');render()};
+$('hint').onclick=()=>{
+  const h=!s.curtains&&!s.safeOpen?'The window wall feels stuffy. Maybe let some light in.'
+   :!s.painting?'That painting by the door looks a little loose on the wall.'
+   :!s.safeOpen?'The note on the sill describes an order of colours: sun, apple, leaf, sky.'
+   :!s.got.key?'The safe is open. Take what’s inside.'
+   :!s.drawer?'A brass key… the desk drawer has a brass keyhole.'
+   :!s.got.torch?'Look inside the open drawer.'
+   :!s.inv.includes('uv')?(s.got.battery?'Tap the torch, then tap the battery to combine them.':'The torch needs power. What else in the room ran on a battery?')
+   :!s.uvDoor?'Hold the violet torch, turn off the desk lamp, then shine it on the door.'
+   :!s.door?'Four colours glow on the door: yellow, blue, green, red. Count the books of each colour on the shelf, in that order.'
+   :'The door is unlocked. Tap it!';
+  say('<b>Hint:</b> '+h)};
+setInterval(()=>{if(!s.won&&document.visibilityState==='visible'){s.t++;$('time').textContent=Math.floor(s.t/60)+':'+String(s.t%60).padStart(2,'0');if(s.t%5===0)save()}},1000);
+if(s.won){s=fresh()}
+render();
+}
+</script>
+</body>
+</html>
