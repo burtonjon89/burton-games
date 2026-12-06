@@ -73,6 +73,30 @@ button:focus-visible{outline:3px solid #2b2433;outline-offset:2px}
 .wig{animation:wig .25s 3}.shake{animation:wig .15s 2}
 @media(prefers-reduced-motion:reduce){.fly{transition:none}.wig,.shake,.crate.pop,.card{animation:none}}
 @media(max-height:640px){.crate{min-height:76px}.crate svg{width:34px;height:34px}.top{padding:5px 8px}.ib{height:38px}.bb{height:40px}}
+.tabs{display:flex;gap:6px;padding:8px 10px 0;background:var(--cream)}
+.tab{flex:1;height:42px;border-radius:12px 12px 0 0;border:0;background:#eee3d6;font:800 15px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.tab.on{background:#fff;box-shadow:inset 0 3px 0 var(--coral)}
+#home{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.hv{border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 0 #e2cdb5;flex:none;position:sticky;top:-10px;z-index:2;max-height:36dvh}.hv svg{max-height:36dvh}.hv svg{display:block;width:100%;aspect-ratio:600/470}
+.hint2{margin:2px 4px;font-size:14px;color:#6e6372}
+.drow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border-radius:14px;padding:8px}
+.drow b{width:100%;font-size:14px}
+.sw{min-height:40px;border-radius:12px;border:2px solid var(--line);background:#fff8ef;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;font:800 13px Nunito,sans-serif}
+.sw i{width:30px;height:30px;border-radius:8px;display:block;border:1px solid #0002}.sw small{color:#c98b57}
+.sw.sel{border-color:var(--coral);box-shadow:0 0 0 2px #ff7a6b55}
+.daily{display:flex;align-items:center;gap:12px;border:0;border-radius:16px;padding:10px 14px;background:linear-gradient(120deg,#ffd166,#ff9f43);color:#2b2433;font:700 14px Nunito,sans-serif;text-align:left;cursor:pointer;box-shadow:0 4px 0 #e08a2e}
+.daily svg{width:52px;height:52px;flex:none;background:#fff8;border-radius:12px}.daily b{font-size:18px}
+.lv.bonus{background:#fffaf0}.lv .bt{font-size:11px;color:#5c7cfa}
+.soon{background:#fff;border:2px dashed var(--coral);border-radius:16px;padding:12px;text-align:center;font-size:14px;margin:4px 0}
+.card .soon{margin:6px 0 12px}
+.gain{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800}
+.hud{display:flex;align-items:center;gap:8px;padding:0 12px 4px;font-size:12px;font-weight:800;color:#8a7a6e;background:#fff8ef}
+.hud span{white-space:nowrap}.hud .sp{flex:1}
+#timer{display:flex;align-items:center;gap:6px;flex:1}#timer[hidden]{display:none}
+.tb{flex:1;height:8px;background:#eee3d6;border-radius:99px;overflow:hidden}#tbar{display:block;height:100%;background:#7cc4a4;transition:width .25s linear}
+.store{display:flex;align-items:center;gap:6px;min-height:28px;padding:4px 2px 0;font-size:12px;font-weight:700;color:#8a7a6e;flex-wrap:wrap}
+.sb{display:inline-flex;align-items:center;background:#fff;border-radius:99px;padding:0 8px 0 2px;border:2px solid #bfe3f5}.sb svg{width:24px;height:24px}.sb b{font-size:12px}
+.pop{animation:pop .35s}
 </style>
 </head>
 <body>
@@ -86,10 +110,13 @@ button:focus-visible{outline:3px solid #2b2433;outline-offset:2px}
 </defs></svg>
 <div class="app" id="app">
   <div class="top"><button class="ib" id="menu" aria-label="Rooms">☰</button><h1 id="ttl">Tidy House</h1><span class="coins"><i class="coin"></i><span id="coins">0</span></span><button class="ib" id="fs" aria-label="Full screen">⛶</button></div>
+  <div class="tabs" id="tabs"><button class="tab on" data-v="map">Rooms</button><button class="tab" data-v="home">My House</button></div>
   <div id="map"></div>
+  <div id="home" hidden></div>
   <div id="play" hidden>
     <div class="goals" id="goals"></div>
-    <div class="trayw"><div class="tray" id="tray"></div></div>
+    <div class="hud"><span id="queue"></span><span id="timer" hidden><span class="tb"><i id="tbar"></i></span><span id="tleft"></span></span><span class="sp"></span><span id="left"></span></div>
+    <div class="trayw"><div class="tray" id="tray"></div><div class="store" id="store"></div></div>
     <div class="scene" id="sceneW"><svg id="scene" viewBox="0 0 600 760" preserveAspectRatio="xMidYMax meet" aria-label="Heap of things"></svg><div class="msg off" id="msg"></div></div>
     <div class="boost"><button class="bb" id="undo">↶ Undo <b id="nu">3</b></button><button class="bb" id="shuf">⤨ Shuffle <b id="ns">1</b></button><button class="bb" id="hint">💡 Hint</button></div>
   </div>
@@ -149,42 +176,74 @@ const NAME={book:'Books',cushion:'Cushions',ball:'Balls',cup:'Mugs',plate:'Plate
 const PAL={book:['#ff7a6b','#5c7cfa','#5bb873','#ffd166','#9c6b8f'],cushion:['#ffd166','#ff9f43','#f3a6b0','#7cc4a4'],cup:['#ffb36b','#5c7cfa','#f3a6b0','#7cc4a4','#fff'],plate:['#5c7cfa','#ff7a6b','#5bb873','#ffd166'],apple:['#d63b3b','#7bc96f','#e8b23a'],shoe:['#5c7cfa','#ff7a6b','#2b2433','#5bb873'],shirt:['#5bb873','#7c9cff','#ffb36b','#f3a6b0'],pillow:['#fff7d6','#ffd9cf','#d4ecf7'],towel:['#ff7a6b','#ffd166','#7c9cff','#7cc4a4'],duck:['#ffd166','#f3a6b0','#7bc96f'],bottle:['#5c7cfa','#5bb873','#f3a6b0','#ffb36b'],block:['#5c7cfa','#ff7a6b','#5bb873','#ffd166'],car:['#ff7a6b','#5c7cfa','#ffd166','#5bb873'],teddy:['#c98b57','#e6c79c','#a8723f'],donut:['#f3a6b0','#7a4a2a','#fff3e0','#9fd3ec'],cupcake:['#f3a6b0','#fff3e0','#c9b3ff','#9fd3ec'],lollipop:['#ff7a6b','#c9b3ff','#7cc4a4','#ffd166'],candy:['#ff7a6b','#5c7cfa','#ffd166','#5bb873','#c9b3ff'],jar:['#e05656','#ff9f43','#9c6b8f'],notebook:['#5c7cfa','#ff7a6b','#5bb873','#2b2433','#ffd166'],pencil:['#ffd166','#5c7cfa','#ff7a6b','#5bb873'],magazine:['#ff7a6b','#5c7cfa','#9c6b8f'],hat:['#5bb873','#2b2433','#c98b57','#ff7a6b'],tote:['#e6c79c','#5c7cfa','#ff7a6b','#7cc4a4']};
 const RAD={remote:22,pillow:38,pan:34,shirt:30,cushion:30,towel:28,magazine:26,box:28,tote:26,car:26,hat:30,pencil:26,teddy:26};
 const S=1.6;
+PAL.remote=['#2f2b36'];
+const ALLK=Object.keys(NAME).filter(k=>!['paper','can','remote'].includes(k)&&D[k]);
+/* ---------- room furniture, revealed as the heap clears ---------- */
+const leg=(x,y,h=26)=>`<rect x="${x}" y="${y}" width="10" height="${h}" rx="3" fill="#3a3340"/>`;
+const FURN={
+ sofa:c=>`<rect x="110" y="300" width="380" height="110" rx="28" fill="${c}"/><rect x="90" y="370" width="420" height="100" rx="26" fill="${c}"/><rect x="90" y="370" width="420" height="100" rx="26" fill="#fff" opacity=".14"/><rect x="70" y="340" width="60" height="130" rx="24" fill="${c}"/><rect x="470" y="340" width="60" height="130" rx="24" fill="${c}"/><rect x="70" y="340" width="460" height="130" rx="24" fill="url(#soft)"/>${leg(100,470)}${leg(490,470)}<rect x="210" y="520" width="180" height="16" rx="5" fill="#c98b57"/>${leg(222,536,40)}${leg(368,536,40)}`,
+ counter:c=>`<rect x="20" y="300" width="560" height="22" fill="#fff"/><rect x="20" y="322" width="560" height="150" fill="${c}"/><rect x="20" y="322" width="560" height="150" fill="url(#soft)"/>${[0,1,2,3].map(i=>`<rect x="${34+i*138}" y="336" width="124" height="122" rx="8" fill="#fff" opacity=".2"/><rect x="${84+i*138}" y="350" width="24" height="6" rx="3" fill="#fff"/>`).join('')}<rect x="340" y="282" width="150" height="20" rx="4" fill="#4a4250"/><ellipse cx="380" cy="292" rx="24" ry="5" fill="#2b2433"/><ellipse cx="450" cy="292" rx="24" ry="5" fill="#2b2433"/>`,
+ bed:c=>`<rect x="110" y="230" width="380" height="120" rx="20" fill="#9c6b8f"/><rect x="90" y="320" width="420" height="60" rx="14" fill="#fff"/><rect x="90" y="360" width="420" height="140" rx="16" fill="${c}"/><rect x="90" y="360" width="420" height="140" rx="16" fill="url(#soft)"/><path d="M110 400h380" stroke="#fff6" stroke-width="5"/><rect x="140" y="300" width="130" height="44" rx="18" fill="#fff7d6"/><rect x="330" y="300" width="130" height="44" rx="18" fill="#ffd9cf"/>${leg(100,500)}${leg(490,500)}`,
+ tub:c=>`<rect x="40" y="320" width="320" height="150" rx="56" fill="${c}"/><rect x="40" y="320" width="320" height="150" rx="56" fill="url(#soft)"/><rect x="58" y="330" width="284" height="40" rx="20" fill="#bfe3f5"/><path d="M70 270h40v50" stroke="#9aa" stroke-width="9" fill="none"/><rect x="400" y="300" width="170" height="16" rx="5" fill="#fff"/><rect x="420" y="316" width="130" height="160" rx="10" fill="#e9e1d3"/><path d="M480 270v30" stroke="#9aa" stroke-width="9"/>`,
+ toys:c=>`<rect x="70" y="330" width="200" height="140" rx="14" fill="${c}"/><rect x="62" y="318" width="216" height="24" rx="8" fill="${c}"/><rect x="62" y="318" width="216" height="152" rx="10" fill="url(#soft)"/><circle cx="170" cy="400" r="22" fill="#fff" opacity=".4"/><rect x="330" y="380" width="200" height="16" rx="5" fill="#c98b57"/>${leg(345,396,60)}${leg(505,396,60)}<rect x="350" y="300" width="40" height="80" rx="8" fill="#ffd166"/><rect x="470" y="300" width="40" height="80" rx="8" fill="#7cc4a4"/>`,
+ display:c=>`<rect x="40" y="300" width="520" height="180" rx="12" fill="${c}"/><rect x="40" y="300" width="520" height="180" rx="12" fill="url(#soft)"/><rect x="58" y="314" width="484" height="100" rx="8" fill="#e9f6ff" opacity=".85"/><path d="M58 364h484" stroke="#fff" stroke-width="5"/><path d="M80 320l40 90M300 320l40 90" stroke="#fff" stroke-width="6" opacity=".6"/><rect x="40" y="290" width="520" height="14" rx="5" fill="#fff"/>`,
+ desk:c=>`<rect x="70" y="330" width="460" height="24" rx="6" fill="${c}"/><rect x="80" y="354" width="150" height="130" rx="8" fill="${c}"/><rect x="80" y="354" width="150" height="130" rx="8" fill="url(#soft)"/>${[0,1,2].map(i=>`<rect x="140" y="${370+i*38}" width="30" height="6" rx="3" fill="#fff"/>`).join('')}${leg(510,354,130)}<rect x="320" y="250" width="120" height="80" rx="6" fill="#2b2433"/><rect x="328" y="258" width="104" height="64" fill="#9fd3ec"/><rect x="370" y="330" width="20" height="10" fill="#2b2433"/>`,
+ bench:c=>`<rect x="60" y="180" width="480" height="110" rx="8" fill="#c9a676"/>${Array.from({length:40},(_,i)=>`<circle cx="${80+(i%10)*48}" cy="${198+Math.floor(i/10)*26}" r="3" fill="#8a6a4a"/>`).join('')}<rect x="50" y="330" width="500" height="24" rx="5" fill="${c}"/><rect x="50" y="330" width="500" height="24" rx="5" fill="url(#soft)"/>${leg(70,354,120)}${leg(520,354,120)}<rect x="80" y="440" width="440" height="12" rx="4" fill="${c}"/>`,
+ wardrobe:c=>`<rect x="140" y="150" width="320" height="340" rx="12" fill="${c}"/><rect x="140" y="150" width="320" height="340" rx="12" fill="url(#soft)"/><path d="M300 166v310" stroke="#0002" stroke-width="4"/><rect x="160" y="170" width="124" height="300" rx="8" fill="#fff" opacity=".16"/><rect x="316" y="170" width="124" height="300" rx="8" fill="#fff" opacity=".16"/><circle cx="288" cy="330" r="6" fill="#ffd166"/><circle cx="312" cy="330" r="6" fill="#ffd166"/>${leg(160,490,20)}${leg(430,490,20)}`,
+ chest:c=>`<path d="M60 340q0-50 120-50t120 50v130H60z" fill="${c}"/><path d="M60 340q0-50 120-50t120 50v130H60z" fill="url(#soft)"/><path d="M60 360h240" stroke="#3a3340" stroke-width="8"/><rect x="166" y="350" width="28" height="30" rx="4" fill="#ffd166"/><rect x="340" y="200" width="200" height="280" rx="10" fill="#c98b57"/>${[0,1,2].map(i=>`<rect x="352" y="${230+i*84}" width="176" height="8" fill="#a8723f"/>`).join('')}<path d="M420 120l120 60" stroke="#a8723f" stroke-width="14"/>`
+};
+/* ---------- levels ---------- */
 const LV=[
- {name:'Living Room',wall:'#f6d3c0',floor:'#d8b48a',rug:'#9c6b8f',kinds:['book','cushion','cup','remote','ball']},
- {name:'Kitchen',wall:'#f7e7b0',floor:'#c9a676',rug:'#7cc4a4',kinds:['plate','apple','cup','pan','orange','jar']},
- {name:'Bedroom',wall:'#cfe3f0',floor:'#d8b48a',rug:'#f3a6b0',kinds:['pillow','sock','shoe','clock','shirt','book']},
- {name:'Bathroom',wall:'#c9ecec',floor:'#e9e1d3',rug:'#ffd166',kinds:['towel','duck','bottle','brush','tube','sock']},
- {name:"Kids' Room",wall:'#fff1c9',floor:'#d8b48a',rug:'#5c7cfa',kinds:['block','car','ball','teddy','book','pencil']},
- {name:'Bakery',wall:'#ffe1ea',floor:'#c9a676',rug:'#ff9f43',awn:'#ff7a6b',kinds:['donut','cupcake','cookie','cup','plate','jar']},
- {name:'Sweet Shop',wall:'#e8d8f3',floor:'#e9e1d3',rug:'#ff7a6b',awn:'#9c6b8f',kinds:['lollipop','candy','jar','cookie','donut','tote','cupcake']},
- {name:'Study',wall:'#d4ecf7',floor:'#a8723f',rug:'#3fae8f',kinds:['notebook','pencil','book','magazine','clock','cup','plant']},
- {name:'Garden Shed',wall:'#d9ecd0',floor:'#b89a74',rug:'#c98b57',kinds:['plant','carrot','hat','bottle','apple','tote','shoe']},
- {name:'Closet',wall:'#ffd9cf',floor:'#d8b48a',rug:'#5c7cfa',kinds:['hat','tote','shoe','shirt','sock','towel','pillow']},
- {name:'Toy Shop',wall:'#cfe3f0',floor:'#e9e1d3',rug:'#ffd166',awn:'#5c7cfa',kinds:['teddy','car','block','ball','duck','candy','lollipop','book']},
- {name:'Attic',wall:'#e6dccc',floor:'#a8723f',rug:'#9c6b8f',kinds:['book','clock','teddy','jar','magazine','hat','plant','tote','notebook','cushion']}
+ {name:'Living Room',wall:'#f6d3c0',floor:'#d8b48a',rug:'#9c6b8f',acc:'#5c7cfa',furn:'sofa',kinds:['book','cushion','cup','remote','ball']},
+ {name:'Kitchen',wall:'#f7e7b0',floor:'#c9a676',rug:'#7cc4a4',acc:'#7cc4a4',furn:'counter',kinds:['plate','apple','cup','pan','orange','jar']},
+ {name:'Bedroom',wall:'#cfe3f0',floor:'#d8b48a',rug:'#f3a6b0',acc:'#7c9cff',furn:'bed',kinds:['pillow','sock','shoe','clock','shirt','book']},
+ {name:'Bathroom',wall:'#c9ecec',floor:'#e9e1d3',rug:'#ffd166',acc:'#ffffff',furn:'tub',kinds:['towel','duck','bottle','brush','tube','sock']},
+ {name:"Kids' Room",wall:'#fff1c9',floor:'#d8b48a',rug:'#5c7cfa',acc:'#ff7a6b',furn:'toys',kinds:['block','car','ball','teddy','book','pencil']},
+ {name:'Bakery',wall:'#ffe1ea',floor:'#c9a676',rug:'#ff9f43',awn:'#ff7a6b',acc:'#c98b57',furn:'display',kinds:['donut','cupcake','cookie','cup','plate','jar']},
+ {name:'Sweet Shop',wall:'#e8d8f3',floor:'#e9e1d3',rug:'#ff7a6b',awn:'#9c6b8f',acc:'#f3a6b0',furn:'display',kinds:['lollipop','candy','jar','cookie','donut','tote','cupcake']},
+ {name:'Study',wall:'#d4ecf7',floor:'#a8723f',rug:'#3fae8f',acc:'#8a5a3c',furn:'desk',kinds:['notebook','pencil','book','magazine','clock','cup','plant']},
+ {name:'Garden Shed',wall:'#d9ecd0',floor:'#b89a74',rug:'#c98b57',acc:'#8a5a3c',furn:'bench',kinds:['plant','carrot','hat','bottle','apple','tote','shoe']},
+ {name:'Closet',wall:'#ffd9cf',floor:'#d8b48a',rug:'#5c7cfa',acc:'#e6c79c',furn:'wardrobe',kinds:['hat','tote','shoe','shirt','sock','towel','pillow']},
+ {name:'Toy Shop',wall:'#cfe3f0',floor:'#e9e1d3',rug:'#ffd166',awn:'#5c7cfa',acc:'#7cc4a4',furn:'display',kinds:['teddy','car','block','ball','duck','candy','lollipop','book']},
+ {name:'Attic',wall:'#e6dccc',floor:'#a8723f',rug:'#9c6b8f',acc:'#9c6b8f',furn:'chest',kinds:['book','clock','teddy','jar','magazine','hat','plant','tote','notebook','cushion']}
 ];
+const HAND=LV.length;
+const rng=s=>{s=Math.abs(Math.floor(s))%2147483646+1;return()=>(s=(s*16807)%2147483647)/2147483647};
+const pickN=(arr,n,r)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+const ADJ=['Sunny','Cosy','Busy','Messy','Hidden','Grand','Tiny','Dusty','Breezy','Merry'],NOUN=['Loft','Den','Porch','Pantry','Playroom','Studio','Cellar','Library','Workshop','Nursery','Boathouse','Cabin'];
+function level(id){
+  if(id==='daily'){const d=today(),r=rng(d.seed);const b=LV[Math.floor(r()*HAND)];return{...b,id,name:'Daily Room',kinds:pickN(ALLK,7,r),total:64,seed:d.seed}}
+  if(id<HAND)return{...LV[id],id,total:30+id*6,seed:id*7919+101};
+  const r=rng(id*31337+7),b=LV[Math.floor(r()*HAND)];
+  return{...b,id,name:`${ADJ[Math.floor(r()*ADJ.length)]} ${NOUN[Math.floor(r()*NOUN.length)]}`,kinds:pickN(ALLK,6+Math.floor(r()*3),r),total:Math.min(110,96+(id-HAND)*2),seed:id*104729+3};
+}
+function today(){const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return{k,seed:d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}}
 /* ---------- persistence ---------- */
-let P={coins:0,stars:[]};try{const d=JSON.parse(localStorage.getItem('tidy-house-5')||'null');if(d&&d.stars)P=d}catch(e){}
+let P={coins:0,stars:[],best:{},daily:'',streak:0,house:{},owned:{}};
+try{const d=JSON.parse(localStorage.getItem('tidy-house-5')||'null');if(d&&d.stars)P=Object.assign(P,d)}catch(e){}
 const save=()=>{try{localStorage.setItem('tidy-house-5',JSON.stringify(P))}catch(e){}};
 const setCoins=()=>$('coins').textContent=P.coins;
+const unlocked=i=>i===0||!!P.stars[i-1];
 let ac;const tone=(f,d=.08,v=.06,type='sine')=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!f)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
 const chime=()=>[660,880].forEach((f,i)=>setTimeout(()=>tone(f,.15,.06),i*80));
 const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,.06),i*120));
 let msgT;const say=(h,ms=2200)=>{const m=$('msg');m.innerHTML=h;m.classList.remove('off');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.add('off'),ms)};
-/* ---------- level state ---------- */
-const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
-let G=null;
-function start(li){
-  const L=LV[li],r=rng(li*7919+101),total=30+li*6,lo=li<2?3:li<6?4:4,hi=li<2?3:li<6?4:5;
-  const ks=L.kinds.slice();for(let i=ks.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}
-  const goals=[];let sum=0,q=0;while(sum<total){const k=q<ks.length?ks[q]:ks[Math.floor(r()*ks.length)];const n=lo+Math.floor(r()*(hi-lo+1));goals.push([k,n]);sum+=n;q++}
-  let items=[];goals.forEach(([k,n],gi)=>{for(let i=0;i<n;i++){const p=PAL[k];items.push({k,c:p?p[Math.floor(r()*p.length)]:0,score:r()*3.4+(goals.length-gi)})}});
-  const N=items.length,top=Math.max(130,690-(120+N*6));
-  items.sort((a,b)=>a.score-b.score);
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+/* ---------- a round ---------- */
+let G=null,tick=null;
+function start(id,mode='classic'){
+  const L=level(id),r=rng(L.seed),li=typeof id==='number'?Math.min(id,11):8,lo=li<2?3:4,hi=li<2?3:li<6?4:5;
+  const ks=pickN(L.kinds,L.kinds.length,r),goals=[];let sum=0,q=0;
+  while(sum<L.total){const k=q<ks.length?ks[q]:ks[Math.floor(r()*ks.length)];const n=lo+Math.floor(r()*(hi-lo+1));goals.push([k,n]);sum+=n;q++}
+  const items=[];goals.forEach(([k,n],gi)=>{for(let i=0;i<n;i++){const p=PAL[k];items.push({k,c:p?p[Math.floor(r()*p.length)]:0,score:r()*3.4+(goals.length-gi)})}});
+  const N=items.length,top=Math.max(130,690-(120+N*6));items.sort((a,b)=>a.score-b.score);
   items.forEach((t,i)=>{t.n=i;t.x=50+r()*500;t.y=top+r()*(718-top);t.rot=Math.round((r()-.5)*80);t.z=i;t.gone=false});
-  G={li,items,goals:goals.map(([k,n])=>({k,n,got:0})),slots:[0,1,2].map(i=>i<goals.length?i:-1),next:Math.min(3,goals.length),tray:[],hist:[],undo:3,shuf:1,used:0,zt:N,over:false};
-  $('map').hidden=true;$('play').hidden=false;$('ttl').textContent=L.name;$('ov').classList.remove('on');
-  renderAll();say(li===0?'Tap things on top of the heap to fill the crates':`${goals.length} crates to fill. Watch your tray!`,2600);
+  G={id,L,mode,items,N,goals:goals.map(([k,n])=>({k,n,got:0})),slots:[0,1,2].map(i=>i<goals.length?i:-1),next:Math.min(3,goals.length),tray:[],store:[],hist:[],undo:3,shuf:1,used:0,zt:N,over:false,bg:bg(L),
+     left:mode==='timed'?Math.round(N*2.4+25):0,limit:mode==='timed'?Math.round(N*2.4+25):0,t0:Date.now()};
+  show('play');$('ttl').textContent=L.name+(mode==='timed'?' ⏱':'');$('ov').classList.remove('on');$('timer').hidden=mode!=='timed';
+  renderAll();
+  clearInterval(tick);tick=setInterval(()=>{if(!G||G.over||$('ov').classList.contains('on'))return;if(G.mode==='timed'){G.left-=.25;drawTimer();if(G.left<=0){G.over=true;lose('time')}}},250);
+  say(id===0&&mode==='classic'?'Tap things on top of the heap to fill the crates':mode==='timed'?`Beat the clock: ${fmt(G.limit)}`:id==='daily'?'Today’s room. Good luck!':`${goals.length} crates to fill. Watch your tray!`,2600);
 }
 const R=t=>(RAD[t.k]||22)*S;
 const covered=t=>G.items.some(o=>!o.gone&&o!==t&&o.z>t.z&&Math.hypot(o.x-t.x,o.y-t.y)<(R(t)+R(o))*.44);
@@ -198,22 +257,29 @@ function bg(L){
   <rect x="20" y="196" width="140" height="10" rx="3" fill="#c98b57"/><rect x="440" y="196" width="140" height="10" rx="3" fill="#c98b57"/>
   <rect x="-600" y="246" width="1800" height="14" fill="#fff"/><rect x="-600" y="260" width="1800" height="900" fill="${L.floor}"/>
   ${Array.from({length:24},(_,i)=>`<path d="M${-1500+i*150} 1160L${-300+i*50} 260" stroke="#0002" stroke-width="2"/>`).join('')}
-  <ellipse cx="300" cy="520" rx="280" ry="190" fill="${L.rug}" opacity=".8"/><ellipse cx="300" cy="520" rx="250" ry="165" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-dasharray="14 10"/>`;
+  <ellipse cx="300" cy="560" rx="280" ry="170" fill="${L.rug}" opacity=".8"/><ellipse cx="300" cy="560" rx="250" ry="145" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-dasharray="14 10"/>
+  ${(FURN[L.furn]||FURN.sofa)(L.acc||L.rug)}`;
 }
 function drawScene(){
-  const L=LV[G.li],live=G.items.filter(t=>!t.gone).sort((a,b)=>a.z-b.z);
-  $('scene').innerHTML=bg(L)+live.map(t=>{const b=covered(t);return `<g class="it" data-n="${t.n}" data-k="${t.k}" transform="translate(${t.x} ${t.y}) rotate(${t.rot})"><g><g transform="scale(${S})"${b?' filter="url(#dim)"':' filter="url(#drop)"'}><circle r="22" fill="transparent"/>${D[t.k](t.c)}</g></g></g>`}).join('');
+  const live=G.items.filter(t=>!t.gone).sort((a,b)=>a.z-b.z),mess=live.length/G.N;
+  $('scene').innerHTML=G.bg+`<g pointer-events="none" opacity="${(mess*.55).toFixed(2)}"><rect x="-600" y="-400" width="1800" height="1600" fill="#6b5a48" opacity=".45"/>${Array.from({length:40},(_,i)=>`<circle cx="${(i*137)%600}" cy="${(i*251)%760}" r="${3+i%4}" fill="#5a4a3a" opacity=".5"/>`).join('')}</g>`
+   +live.map(t=>{const b=covered(t);return `<g class="it" data-n="${t.n}" data-k="${t.k}" transform="translate(${t.x} ${t.y}) rotate(${t.rot})"><g><g transform="scale(${S})"${b?' filter="url(#dim)"':' filter="url(#drop)"'}><circle r="22" fill="transparent"/>${D[t.k](t.c)}</g></g></g>`}).join('');
+  $('left').textContent=`${Math.round((1-mess)*100)}% tidy`;
 }
 function drawGoals(){
   $('goals').innerHTML=G.slots.map((gi,i)=>{if(gi<0)return `<div class="crate done" data-s="${i}"><div style="height:46px;display:grid;place-items:center;font-size:30px;color:#7cc4a4">✓</div><div class="nm">All done</div></div>`;const g=G.goals[gi];
     return `<div class="crate" data-s="${i}">${icon(g.k)}<div class="nm">${NAME[g.k]||g.k}</div><span class="ct">${g.got}/${g.n}</span></div>`}).join('');
+  $('queue').textContent=`${G.goals.filter(g=>g.got<g.n).length} crates left`;
 }
 function drawTray(){
   $('tray').innerHTML=Array.from({length:7},(_,i)=>{const t=G.tray[i];return `<div class="slot" data-i="${i}">${t?icon(t.k,t.c):''}</div>`}).join('');
   $('tray').classList.toggle('warn',G.tray.length>=5);
+  const grp={};G.store.forEach(t=>grp[t.k]=(grp[t.k]||0)+1);
+  $('store').innerHTML=Object.keys(grp).length?`<span>Set aside:</span>`+Object.entries(grp).map(([k,n])=>`<span class="sb" data-k="${k}">${icon(k)}<b>×${n}</b></span>`).join(''):'<span>Three of a kind in the tray get set aside</span>';
 }
+function drawTimer(){const f=Math.max(0,G.left/G.limit);$('tbar').style.width=(f*100)+'%';$('tbar').style.background=f<.2?'#e05656':f<.45?'#ffb36b':'#7cc4a4';$('tleft').textContent=fmt(Math.max(0,G.left))}
 function drawBoost(){$('nu').textContent=G.undo||'+';$('ns').textContent=G.shuf||'+'}
-function renderAll(){drawScene();drawGoals();drawTray();drawBoost();setCoins()}
+function renderAll(){drawScene();drawGoals();drawTray();drawBoost();setCoins();if(G.mode==='timed')drawTimer()}
 /* ---------- flying ---------- */
 function fly(k,c,from,toEl,rot=0,done){
   const to=toEl.getBoundingClientRect(),s=Math.max(from.width,from.height),d=document.createElement('div');d.className='fly';
@@ -232,32 +298,44 @@ function tap(n){
   const from=itemRect(n);t.gone=true;
   const si=slotFor(t.k);
   if(si>=0){const g=G.goals[G.slots[si]];g.got++;tone(520+g.got*60,.08);drawScene();
-    fly(t.k,t.c,from,$('goals').children[si],t.rot,()=>{drawGoals();bump(si);if(g.got>=g.n)complete(si);});return}
+    fly(t.k,t.c,from,$('goals').children[si],t.rot,()=>{drawGoals();bump(si);if(g.got>=g.n)complete(si)});return}
   let at=G.tray.length;for(let i=G.tray.length-1;i>=0;i--)if(G.tray[i].k===t.k){at=i+1;break}
   G.tray.splice(at,0,t);G.hist.push(t.n);tone(380,.07);drawScene();
+  const same=G.tray.filter(x=>x.k===t.k);
+  if(same.length>=3){const trio=same.slice(0,3);G.tray=G.tray.filter(x=>!trio.includes(x));G.hist=G.hist.filter(h=>!trio.some(x=>x.n===h));G.store.push(...trio);
+    fly(t.k,t.c,from,$('tray').children[Math.min(at,6)],t.rot,()=>{drawTray();chime();say(`Three ${NAME[t.k].toLowerCase()} set aside for later`);const sb=$('store').querySelector(`[data-k="${t.k}"]`);sb&&sb.classList.add('pop')});return}
   const full=G.tray.length>=7;if(full)G.over=true;
-  fly(t.k,t.c,from,$('tray').children[Math.min(at,6)],t.rot,()=>{drawTray();if(full)lose();else if(G.tray.length>=5)say('Careful, the tray is nearly full!')});
+  fly(t.k,t.c,from,$('tray').children[Math.min(at,6)],t.rot,()=>{drawTray();if(full)lose('space');else if(G.tray.length>=5)say('Careful, the tray is nearly full!')});
 }
 function bump(si){const c=$('goals').children[si];c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
 function complete(si){
-  chime();say(['Crate full!','Nice sorting!','Lovely!','Spotless!'][G.li%4]);
-  setTimeout(()=>{G.slots[si]=G.next<G.goals.length?G.next++:-1;drawGoals();bump(si);
-    if(G.slots.every(x=>x<0))return win();
-    pullTray()},380);
+  chime();say(['Crate full!','Nice sorting!','Lovely!','Spotless!'][G.goals.filter(g=>g.got>=g.n).length%4]);
+  setTimeout(()=>{if(!G)return;G.slots[si]=G.next<G.goals.length?G.next++:-1;drawGoals();bump(si);
+    if(G.slots.every(x=>x<0))return win();pullTray()},380);
 }
 function pullTray(){
-  for(let si=0;si<3;si++){const gi=G.slots[si];if(gi<0)continue;const g=G.goals[gi];
-    const idx=G.tray.findIndex(t=>t.k===g.k);
-    if(idx>=0&&g.got<g.n){const t=G.tray[idx],from=$('tray').children[idx].getBoundingClientRect();G.tray.splice(idx,1);G.hist=G.hist.filter(h=>h!==t.n);g.got++;drawTray();tone(600,.07);
+  for(let si=0;si<3;si++){const gi=G.slots[si];if(gi<0)continue;const g=G.goals[gi];if(g.got>=g.n)continue;
+    let idx=G.store.findIndex(t=>t.k===g.k),src='store';if(idx<0){idx=G.tray.findIndex(t=>t.k===g.k);src='tray'}
+    if(idx>=0){const arr=G[src],t=arr[idx],el=src==='tray'?$('tray').children[idx]:($('store').querySelector(`[data-k="${t.k}"]`)||$('store'));const from=el.getBoundingClientRect();
+      arr.splice(idx,1);G.hist=G.hist.filter(h=>h!==t.n);g.got++;drawTray();tone(600,.07);
       fly(t.k,t.c,from,$('goals').children[si],0,()=>{drawGoals();bump(si);if(g.got>=g.n)complete(si);else pullTray()});return}}
 }
 function win(){
-  G.over=true;const st=G.used===0?3:G.used===1?2:1,gain=10+st*5;P.coins+=gain;P.stars[G.li]=Math.max(P.stars[G.li]||0,st);save();setCoins();fanfare();
-  const nx=G.li+1<LV.length;
-  card(`<h2>${LV[G.li].name} tidied!</h2><div class="stars">${[1,2,3].map(i=>i<=st?'★':'<i>★</i>').join('')}</div><p>+${gain} coins${st<3?' · Finish without boosters for 3 stars':''}</p>${nx?`<button class="btn" data-k="next">Next: ${LV[G.li+1].name}</button>`:'<p><b>You tidied every room!</b></p>'}<br><button class="btn alt" data-k="map">All rooms</button>`);
+  G.over=true;clearInterval(tick);const secs=(Date.now()-G.t0)/1000;let h='',gain=0,extra='';
+  if(G.mode==='timed'){const k=String(G.id),best=P.best[k];if(!best||secs<best)P.best[k]=secs;gain=15;
+    h=`<h2>Beat the clock!</h2><p>${G.L.name} in <b>${fmt(secs)}</b>${best?` · best ${fmt(Math.min(best,secs))}`:''}</p>`}
+  else if(G.id==='daily'){const d=today().k;if(P.daily!==d){const y=new Date(Date.now()-864e5),yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;P.streak=P.daily===yk?P.streak+1:1;P.daily=d;gain=30+Math.min(P.streak,7)*5}else gain=5;
+    h=`<h2>Daily room done!</h2><p>${P.streak>1?`🔥 ${P.streak}-day streak!`:'Come back tomorrow for a new room.'}</p>`}
+  else{const st=G.used===0?3:G.used===1?2:1;gain=10+st*5;P.stars[G.id]=Math.max(P.stars[G.id]||0,st);
+    h=`<h2>${G.L.name} tidied!</h2><div class="stars">${[1,2,3].map(i=>i<=st?'★':'<i>★</i>').join('')}</div>${st<3?'<p>Finish without boosters for 3 stars</p>':''}`;
+    if(G.id===HAND-1)extra=`<div class="soon"><b>You tidied every room in the house!</b><br>New hand-made rooms are on the way. Until then, bonus rooms keep coming, and there's a fresh Daily Room every day.</div>`}
+  P.coins+=gain;save();setCoins();fanfare();
+  const nx=G.mode==='classic'&&typeof G.id==='number';
+  card(`${h}${extra}<p class="gain"><i class="coin"></i> +${gain} coins</p>${nx?`<button class="btn" data-k="next">Next: ${level(G.id+1).name}</button>`:''}<br><button class="btn alt" data-k="house">Decorate my house</button> <button class="btn alt" data-k="map">Rooms</button>`);
 }
-function lose(){tone(200,.3,.06,'square');setTimeout(()=>tone(150,.4,.06,'square'),180);
-  card(`<h2>Out of space!</h2><p>The tray is full. Take a few things back out, or start again.</p><button class="btn" data-k="free">Put 3 back (${G.undo>0?'uses Undo':'20 coins'})</button><br><button class="btn alt" data-k="retry">Try again</button> <button class="btn alt" data-k="map">Rooms</button>`)}
+function lose(why){clearInterval(tick);tone(200,.3,.06,'square');setTimeout(()=>tone(150,.4,.06,'square'),180);
+  card(why==='time'?`<h2>Time's up!</h2><p>So close. Have another go?</p><button class="btn" data-k="retry">Try again</button> <button class="btn alt" data-k="map">Rooms</button>`
+   :`<h2>Out of space!</h2><p>The tray is full. Take a few things back out, or start again.</p><button class="btn" data-k="free">Put 3 back (${G.undo>0?'uses Undo':'20 coins'})</button><br><button class="btn alt" data-k="retry">Try again</button> <button class="btn alt" data-k="map">Rooms</button>`)}
 function card(h){$('card').innerHTML=h;$('ov').classList.add('on')}
 function putBack(n){for(let i=0;i<n&&G.tray.length;i++){const t=G.tray.pop();G.hist=G.hist.filter(h=>h!==t.n);t.gone=false;t.z=++G.zt}}
 function pay(kind){if(G[kind]>0){G[kind]--;G.used++;return true}if(P.coins>=20){P.coins-=20;G.used++;save();setCoins();say('Bought a booster for 20 coins');return true}say('Not enough coins. Tidy more rooms to earn some!');tone(150,.15,.05,'square');return false}
@@ -265,23 +343,69 @@ $('scene').addEventListener('click',e=>{tone(0);const g=e.target.closest('.it');
 $('undo').onclick=()=>{if(!G||G.over)return;const last=G.hist[G.hist.length-1];if(last==null)return say('Nothing in the tray to undo');if(!pay('undo'))return;
   const t=G.items[last];G.hist.pop();G.tray=G.tray.filter(x=>x!==t);t.gone=false;t.z=++G.zt;tone(300,.1);renderAll();say('Put it back on the heap')};
 $('shuf').onclick=()=>{if(!G||G.over)return;if(!pay('shuf'))return;const live=G.items.filter(t=>!t.gone),top=Math.max(130,690-(120+live.length*6));
-  live.forEach(t=>{t.x=55+Math.random()*490;t.y=top+Math.random()*(718-top);t.rot=Math.round((Math.random()-.5)*80);t.z=Math.random()*1000});tone(440,.2,.05,'triangle');renderAll();say('Shuffled the heap')};
+  live.forEach(t=>{t.x=50+Math.random()*500;t.y=top+Math.random()*(718-top);t.rot=Math.round((Math.random()-.5)*80);t.z=Math.random()*1000});tone(440,.2,.05,'triangle');renderAll();say('Shuffled the heap')};
 $('hint').onclick=()=>{if(!G||G.over)return;const free=G.items.filter(t=>!t.gone&&!covered(t));const good=free.find(t=>slotFor(t.k)>=0);const t=good||free[0];if(!t)return;
   const g=$('scene').querySelector(`.it[data-n="${t.n}"]>g`);g.style.transformBox='fill-box';g.style.transformOrigin='center';g.classList.remove('wig');void g.getBBox();g.classList.add('wig');
-  say(good?`That one goes in a crate`:'Nothing free matches a crate, so park one in the tray')};
-$('card').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;
-  if(k==='next')start(G.li+1);if(k==='retry')start(G.li);if(k==='map')showMap();
+  say(good?'That one goes in a crate':'Nothing free matches a crate, so park one in the tray')};
+$('card').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k==='next')start(G.id+1);if(k==='retry')start(G.id,G.mode);if(k==='map')showMap();if(k==='house')showHouse();if(k==='close')$('ov').classList.remove('on');
+  if(k==='play')start(+b.dataset.l,'classic');if(k==='timed')start(+b.dataset.l,'timed');
   if(k==='free'){if(!pay('undo'))return;putBack(3);G.over=false;$('ov').classList.remove('on');renderAll();say('Three things went back on the heap')}});
+/* ---------- screens ---------- */
+function show(v){['map','play','home'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));$('tabs').hidden=v==='play'}
 function showMap(){
-  G=null;$('play').hidden=true;$('map').hidden=false;$('ov').classList.remove('on');$('ttl').textContent='Tidy House';setCoins();
-  const done=P.stars.filter(Boolean).length;
-  $('map').innerHTML=`<div class="intro"><h2>Pick a room</h2><p>Tap things on top of the heap. Matching things fly into the crates; anything else waits in the tray. Fill all the crates before the tray runs out of space.</p></div>
-   <div class="grid">${LV.map((L,i)=>{const lock=i>done,st=P.stars[i]||0;return `<button class="lv${lock?' lock':''}" data-l="${i}" ${lock?'aria-disabled="true"':''}><span class="n">${i+1}</span><svg viewBox="-42 -42 84 84" style="background:${L.wall}">${lock?'<path d="M-12-2v-8a12 12 0 0 1 24 0v8" stroke="#9a8c80" stroke-width="5" fill="none"/><rect x="-16" y="-2" width="32" height="24" rx="4" fill="#9a8c80"/>':D[L.kinds[0]](PAL[L.kinds[0]]?PAL[L.kinds[0]][1]:0)}</svg>${L.name}<span class="st">${[1,2,3].map(j=>j<=st?'★':'<i>★</i>').join('')}</span></button>`}).join('')}</div>`;
+  G=null;clearInterval(tick);show('map');$('ov').classList.remove('on');$('ttl').textContent='Tidy House';setCoins();
+  let n=0;while(P.stars[n])n++;const shown=Math.max(HAND,n+1),d=today().k,dd=P.daily===d;
+  $('map').innerHTML=`<button class="daily" data-l="daily"><svg viewBox="-42 -42 84 84">${D.lollipop('#ffd166')}</svg><span><b>Daily Room</b><br>${dd?'Done today! Play again for practice':'A new heap every day · bonus coins'}${P.streak>1?` · 🔥 ${P.streak}`:''}</span></button>
+   <div class="grid">${Array.from({length:shown},(_,i)=>{const L=level(i),lock=!unlocked(i),st=P.stars[i]||0,bonus=i>=HAND,k=L.kinds[0];
+     return `<button class="lv${lock?' lock':''}${bonus?' bonus':''}" data-l="${i}"><span class="n">${i+1}</span><svg viewBox="-42 -42 84 84" style="background:${L.wall}">${lock?'<path d="M-12-2v-8a12 12 0 0 1 24 0v8" stroke="#9a8c80" stroke-width="5" fill="none"/><rect x="-16" y="-2" width="32" height="24" rx="4" fill="#9a8c80"/>':D[k](PAL[k]?PAL[k][1]||PAL[k][0]:0)}</svg>${L.name}<span class="st">${[1,2,3].map(j=>j<=st?'★':'<i>★</i>').join('')}</span>${P.best[i]?`<span class="bt">⏱ ${fmt(P.best[i])}</span>`:''}</button>`}).join('')}</div>
+   ${n>=HAND?'<div class="soon"><b>More hand-made rooms are coming soon!</b><br>Bonus rooms keep going until then.</div>':''}`;
 }
-$('map').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const i=+b.dataset.l;if(i>P.stars.filter(Boolean).length){tone(150,.1,.05,'square');return}tone(0);start(i)});
-$('menu').onclick=()=>showMap();
+$('map').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;tone(0);const v=b.dataset.l;
+  if(v==='daily')return start('daily');const i=+v;if(!unlocked(i)){tone(150,.1,.05,'square');return}
+  if(P.stars[i])card(`<h2>${level(i).name}</h2><p>How do you want to play?</p><button class="btn" data-k="play" data-l="${i}">Classic</button> <button class="btn" data-k="timed" data-l="${i}" style="background:#5c7cfa;box-shadow:0 3px 0 #3b5bdb">⏱ Beat the clock</button>${P.best[i]?`<p style="margin-top:8px">Best time ${fmt(P.best[i])}</p>`:''}<br><button class="btn alt" data-k="close">Back</button>`);
+  else start(i)});
+/* ---------- my house ---------- */
+const DECO=[
+ {k:'wall',n:'Walls',o:[['Plain','#efe6d8',0],['Peach','#f6d3c0',40],['Sky','#cfe3f0',40],['Mint','#d9ecd0',40],['Lilac','#e8d8f3',40]]},
+ {k:'floor',n:'Floor',o:[['Boards','#c9a676',0],['Oak','#d8b48a',40],['Walnut','#8a5a3c',40],['Tiles','tile',60]]},
+ {k:'sofa',n:'Sofa',o:[['None',0,0],['Blue','#5c7cfa',60],['Coral','#ff7a6b',60],['Teal','#3fae8f',60],['Mustard','#e8b23a',60]]},
+ {k:'rug',n:'Rug',o:[['None',0,0],['Berry','#9c6b8f',40],['Sun','#ffd166',40],['Sea','#7cc4a4',40]]},
+ {k:'lamp',n:'Lamp',o:[['None',0,0],['Floor lamp',1,50],['Hanging',2,50]]},
+ {k:'plant',n:'Plant',o:[['None',0,0],['Fern',1,40],['Tall palm',2,60]]},
+ {k:'art',n:'Picture',o:[['None',0,0],['Hills','#5bb873',50],['Sunset','#ff9f43',50],['Sea','#5c7cfa',50]]},
+ {k:'shelf',n:'Shelf',o:[['None',0,0],['Bookshelf',1,70]]},
+ {k:'pet',n:'Pet bed',o:[['None',0,0],['Cosy basket',1,80]]}
+];
+const hv=k=>{const d=DECO.find(x=>x.k===k),i=P.house[k]||0;return d.o[i][1]};
+function houseSVG(){
+  const w=hv('wall'),f=hv('floor'),so=hv('sofa'),rg=hv('rug'),lp=hv('lamp'),pl=hv('plant'),ar=hv('art'),sh=hv('shelf'),pet=hv('pet');
+  return `<rect width="600" height="420" fill="${w}"/><rect width="600" height="420" fill="url(#soft)" opacity=".4"/>
+   <rect y="300" width="600" height="200" fill="${f==='tile'?'#e9e1d3':f}"/>${f==='tile'?Array.from({length:40},(_,i)=>`<rect x="${(i%10)*60+((Math.floor(i/10))%2)*30}" y="${300+Math.floor(i/10)*50}" width="30" height="50" fill="#9aa3b5" opacity=".5"/>`).join(''):Array.from({length:8},(_,i)=>`<path d="M0 ${312+i*24}H600" stroke="#0002" stroke-width="2"/>`).join('')}
+   <rect y="292" width="600" height="12" fill="#fff"/>
+   <rect x="380" y="50" width="160" height="120" rx="6" fill="#fff"/><rect x="390" y="60" width="140" height="100" fill="#a8d8f0"/><path d="M460 60v100M390 110h140" stroke="#fff" stroke-width="5"/>
+   ${ar?`<rect x="90" y="70" width="110" height="84" rx="4" fill="#c98b57"/><rect x="98" y="78" width="94" height="68" fill="#fff8ef"/><circle cx="170" cy="96" r="9" fill="#ffd166"/><path d="M98 146l30-36 22 22 14-12 28 26z" fill="${ar}"/>`:''}
+   ${sh?`<rect x="30" y="170" width="120" height="130" rx="4" fill="#a8723f"/>${[0,1].map(r=>`<rect x="38" y="${180+r*60}" width="104" height="52" fill="#6b4330"/>${[0,1,2,3,4].map(i=>`<rect x="${44+i*18}" y="${192+r*60}" width="14" height="40" fill="${['#ff7a6b','#5c7cfa','#5bb873','#ffd166','#9c6b8f'][(i+r)%5]}"/>`).join('')}`).join('')}`:''}
+   ${rg?`<ellipse cx="320" cy="420" rx="220" ry="54" fill="${rg}"/><ellipse cx="320" cy="420" rx="190" ry="40" fill="none" stroke="#fff8" stroke-width="4" stroke-dasharray="12 8"/>`:''}
+   ${so?`<rect x="190" y="250" width="280" height="80" rx="22" fill="${so}"/><rect x="170" y="300" width="320" height="80" rx="22" fill="${so}"/><rect x="170" y="250" width="320" height="130" rx="22" fill="url(#soft)"/>${leg(184,378,18)}${leg(466,378,18)}<rect x="210" y="282" width="60" height="44" rx="14" fill="#ffd166"/><rect x="390" y="282" width="60" height="44" rx="14" fill="#fff7d6"/>`:''}
+   ${lp===1?`<path d="M530 400V200" stroke="#3a3340" stroke-width="5"/><path d="M500 210h60l-12-50h-36z" fill="#fff3b0"/><ellipse cx="530" cy="402" rx="22" ry="5" fill="#3a3340"/><circle cx="530" cy="190" r="80" fill="#fff3b0" opacity=".15"/>`:lp===2?`<path d="M300 0v60" stroke="#3a3340" stroke-width="3"/><path d="M270 86l10-28h40l10 28z" fill="#ff7a6b"/><circle cx="300" cy="92" r="9" fill="#fff3b0"/><path d="M270 92L200 300h200L330 92z" fill="#fff6c8" opacity=".2"/>`:''}
+   ${pl===1?`<g transform="translate(110 400) scale(2)">${D.plant()}</g>`:pl===2?`<path d="M110 400l-14-60h28z" fill="#c98b57"/><path d="M110 344q-40-60-70-50M110 344q0-90 10-110M110 344q40-60 80-50M110 344q-30-80-50-90M110 344q30-80 60-80" stroke="#3e9a5a" stroke-width="8" fill="none" stroke-linecap="round"/>`:''}
+   ${pet?`<ellipse cx="520" cy="440" rx="54" ry="22" fill="#c98b57"/><ellipse cx="520" cy="432" rx="42" ry="14" fill="#f3a6b0"/>`:''}`;
+}
+function showHouse(){
+  G=null;clearInterval(tick);show('home');$('ov').classList.remove('on');$('ttl').textContent='My House';setCoins();
+  $('home').innerHTML=`<div class="hv"><svg viewBox="0 0 600 470" preserveAspectRatio="xMidYMid slice">${houseSVG()}</svg></div>
+   <p class="hint2">Spend coins you earn tidying rooms to decorate your own place.</p>
+   ${DECO.map(d=>`<div class="drow"><b>${d.n}</b>${d.o.map((o,i)=>{const own=(P.owned[d.k]||[0]).includes(i),sel=(P.house[d.k]||0)===i;const sw=typeof o[1]==='string'?(o[1]==='tile'?'conic-gradient(#9aa3b5 25%,#e9e1d3 0 50%,#9aa3b5 0 75%,#e9e1d3 0) 0 0/14px 14px':o[1]):o[1]?'#e6c79c':'repeating-linear-gradient(45deg,#eee 0 4px,#fff 4px 8px)';
+     return `<button class="sw${sel?' sel':''}" data-d="${d.k}" data-v="${i}"><i style="background:${sw}"></i>${o[0]}${own?'':` <small>${o[2]}</small>`}</button>`}).join('')}</div>`).join('')}`;
+}
+$('home').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d,v=+b.dataset.v,d=DECO.find(x=>x.k===k),own=P.owned[k]||(P.owned[k]=[0]);
+  if(!own.includes(v)){const pr=d.o[v][2];if(P.coins<pr){tone(150,.15,.05,'square');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);return}P.coins-=pr;own.push(v);fanfare()}else tone(520,.06);
+  P.house[k]=v;save();const sc=$('home').scrollTop;showHouse();$('home').scrollTop=sc});
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;tone(0);t.dataset.v==='home'?showHouse():showMap()});
+$('menu').onclick=()=>{if(G&&!G.over&&G.items.some(t=>t.gone))card(`<h2>Leave this room?</h2><p>Your progress in this round will be lost.</p><button class="btn" data-k="map">Leave</button> <button class="btn alt" data-k="close">Keep playing</button>`);else showMap()};
 const de=document.documentElement;
-$('fs').onclick=async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const q=de.requestFullscreen||de.webkitRequestFullscreen;if(q)await q.call(de,{navigationUI:'hide'});else throw 0}}catch(e){G&&say('Full screen isn’t available here. Open the game in its own browser tab.',3000)}};
+$('fs').onclick=async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const q=de.requestFullscreen||de.webkitRequestFullscreen;if(q)await q.call(de,{navigationUI:'hide'});else throw 0}}catch(e){say('Full screen isn’t available here. Open the game in its own browser tab.',3000)}};
 showMap();
 }
 </script>
