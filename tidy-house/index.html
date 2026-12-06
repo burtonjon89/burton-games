@@ -6,6 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Tidy House</title>
+<meta name="apple-mobile-web-app-title" content="Tidy House">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ff9f68">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -408,6 +415,9 @@ const de=document.documentElement;
 $('fs').onclick=async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const q=de.requestFullscreen||de.webkitRequestFullscreen;if(q)await q.call(de,{navigationUI:'hide'});else throw 0}}catch(e){say('Full screen isn’t available here. Open the game in its own browser tab.',3000)}};
 showMap();
 }
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone)$('fs').hidden=true;
 </script>
 </body>
 </html>
