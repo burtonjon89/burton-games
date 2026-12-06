@@ -98,14 +98,20 @@ const D={
  shoes:()=>`<path d="M-38 10v-16q0-6 8-6h6q4 8 14 10t10 12z" fill="#5c7cfa"/><path d="M2 10v-16q0-6 8-6h6q4 8 14 10t10 12z" fill="#5c7cfa"/><path d="M-38 10h38M2 10h38" stroke="#fff" stroke-width="4"/>`,
  plate:c=>`<circle r="24" fill="#fff" stroke="#d9cfc6" stroke-width="2"/><circle r="15" fill="none" stroke="${c}" stroke-width="3"/>`,
  cup:c=>`<path d="M-14-16h26v24q0 10-13 10t-13-10z" fill="${c}"/><path d="M12-10q12 0 12 9t-12 9" stroke="${c}" stroke-width="5" fill="none"/>`,
- apple:()=>`<circle r="16" fill="#ef4f4f"/><circle cx="-6" cy="-6" r="4" fill="#fff6"/><path d="M0-15q2-8 6-10" stroke="#7a4a2a" stroke-width="3" fill="none"/><path d="M2-18q10-8 14 0q-8 4-14 0" fill="#5bb873"/>`,
+ apple:c=>`<circle r="16" fill="${c||'#ef4f4f'}"/><circle cx="-6" cy="-6" r="4" fill="#fff6"/><path d="M0-15q2-8 6-10" stroke="#7a4a2a" stroke-width="3" fill="none"/><path d="M2-18q10-8 14 0q-8 4-14 0" fill="#5bb873"/>`,
  pan:()=>`<rect x="20" y="-5" width="42" height="10" rx="5" fill="#3a3340"/><circle r="26" fill="#4a4250"/><circle r="20" fill="#5e5566"/>`,
  cushion:c=>`<rect x="-28" y="-26" width="56" height="52" rx="14" fill="${c}"/><circle r="4" fill="#0002"/>`,
  remote:()=>`<rect x="-9" y="-24" width="18" height="48" rx="6" fill="#3a3340"/><circle cy="-14" r="4" fill="#ff7a6b"/><rect x="-5" y="-4" width="10" height="16" rx="2" fill="#888"/>`,
  towel:c=>`<rect x="-20" y="-28" width="40" height="56" rx="5" fill="${c}"/><rect x="-20" y="16" width="40" height="5" fill="#fff8"/>`,
- duck:()=>`<ellipse cy="6" rx="20" ry="13" fill="#ffd166"/><circle cx="-8" cy="-10" r="10" fill="#ffd166"/><path d="M-18-10h-10l10 5z" fill="#ff9f43"/><circle cx="-10" cy="-12" r="2" fill="#2b2433"/>`,
+ duck:(c='#ffd166')=>`<ellipse cy="6" rx="20" ry="13" fill="${c||'#ffd166'}"/><circle cx="-8" cy="-10" r="10" fill="${c||'#ffd166'}"/><path d="M-18-10h-10l10 5z" fill="#ff9f43"/><circle cx="-10" cy="-12" r="2" fill="#2b2433"/>`,
  brush:()=>`<rect x="-4" y="-22" width="8" height="40" rx="4" fill="#5c7cfa"/><rect x="-6" y="-30" width="12" height="10" rx="2" fill="#fff" stroke="#ccc"/>`,
  bottle:c=>`<rect x="-12" y="-16" width="24" height="40" rx="7" fill="${c}"/><rect x="-5" y="-26" width="10" height="11" fill="#fff"/><rect x="-8" y="-2" width="16" height="12" rx="2" fill="#fff9"/>`,
+ ball:()=>`<circle r="18" fill="#ffd166"/><path d="M-18 0h36M0-18q-12 18 0 36" stroke="#ff7a6b" stroke-width="4" fill="none"/>`,
+ block:c=>`<rect x="-16" y="-16" width="32" height="32" rx="5" fill="${c}"/><rect x="-9" y="-9" width="18" height="18" rx="3" fill="#fff6"/>`,
+ car:c=>`<path d="M-12-6l6-10h14l8 10z" fill="${c}"/><path d="M-8-7l4-6h7v6z" fill="#bfe3f5"/><rect x="-24" y="-7" width="48" height="15" rx="5" fill="${c}"/><circle cx="-13" cy="9" r="6" fill="#2b2433"/><circle cx="13" cy="9" r="6" fill="#2b2433"/>`,
+ shoe:c=>`<path d="M-20 10v-16q0-6 8-6h6q4 8 14 10t12 12z" fill="${c}"/><path d="M-20 10h40" stroke="#fff" stroke-width="4"/>`,
+ magazine:c=>`<rect x="-18" y="-24" width="36" height="48" rx="2" fill="${c}"/><rect x="-12" y="-18" width="24" height="6" fill="#fff"/><rect x="-12" y="-6" width="24" height="18" fill="#fff8"/>`,
+ orange:()=>`<circle r="15" fill="#ff9f43"/><circle cx="-5" cy="-5" r="3" fill="#fff6"/><path d="M0-14l4-6" stroke="#3e9a5a" stroke-width="3"/>`,
  /* trash */
  paper:()=>`<circle r="14" fill="#f1eee8" stroke="#cfc8bd" stroke-width="2"/><path d="M-8-4l6 3 5-7M-6 6l8-2 4 5" stroke="#bdb5a8" stroke-width="2" fill="none"/>`,
  can:()=>`<rect x="-9" y="-15" width="18" height="30" rx="3" fill="#e05656"/><rect x="-9" y="-4" width="18" height="8" fill="#fff"/><rect x="-7" y="-15" width="14" height="3" fill="#aaa"/>`,
@@ -139,68 +145,95 @@ const BRK={
 };
 const bCenter=b=>b.t==='bulb'?[b.x,76]:b.t==='shelf'?[b.x+b.w/2,b.y+20]:b.t==='peel'?[b.x+28,b.y+35]:b.t==='tap'?[b.x+8,b.y+12]:[b.x+b.w/2,b.y+b.h/2];
 /* ---------- rooms ---------- */
+const BIN=['trash','bin',10,360,100,120,[]];
 const ROOMS=[
  {name:'Living room',featName:'Sofa',
   walls:[['#c9bfae',0,'Faded'],['#f6d3c0',0,'Peach'],['#cfe3f0',1,'Sky stripes'],['#e8d8f3',2,'Lilac dots']],
   feats:[['#8d8a86','Shabby'],['#5c7cfa','Blue'],['#ff7a6b','Coral'],['#3fae8f','Teal']],
   furn:f=>`<ellipse cx="480" cy="455" rx="250" ry="32" fill="#9c6b8f"/><ellipse cx="480" cy="455" rx="210" ry="22" fill="none" stroke="#f3a6b0" stroke-width="4" stroke-dasharray="12 8"/>
-   <rect x="390" y="230" width="340" height="90" rx="20" fill="${f}"/><rect x="370" y="270" width="380" height="100" rx="24" fill="${f}"/><rect x="370" y="270" width="380" height="100" rx="24" fill="#fff" opacity=".15"/><rect x="380" y="368" width="12" height="30" fill="#3a3340"/><rect x="728" y="368" width="12" height="30" fill="#3a3340"/>
-   <rect x="200" y="380" width="150" height="14" rx="4" fill="#c98b57"/><path d="M212 394v20M338 394v20" stroke="#a8723f" stroke-width="8"/>`,
-  hidden:{x:240,y:394,w:70,h:16,col:'#b37848',k:'sock',sx:275,sy:432,label:'coffee-table drawer'},
-  broken:[{t:'window',x:470,y:70,w:180,h:120,tool:'glass',label:'cracked window'},{t:'shelf',x:100,y:170,w:160,tool:'hammer',label:'fallen shelf'},{t:'bulb',x:300,tool:'bulb',label:'dead light bulb'}],
-  items:[['cushion','#ffd166',150,450,30,450,282,0],['cushion','#ff9f43',620,470,-25,670,282,0],['book','#5bb873',700,300,-40,250,369,90],['remote',0,520,470,60,310,371,90]],
-  trash:[['paper',330,455,0],['can',590,450,80],['box',740,470,10],['peel',560,300,0]],
-  stains:[[420,452,24,0],[150,460,20,0],[770,26,30,1],[700,150,18,0]]},
+   <rect x="110" y="240" width="150" height="160" rx="4" fill="#a8723f"/><rect x="120" y="250" width="130" height="68" fill="#6b4330"/><rect x="120" y="326" width="130" height="66" fill="#6b4330"/><rect x="134" y="352" width="64" height="40" rx="6" fill="#e6c79c"/><path d="M134 364h64" stroke="#c9a676" stroke-width="3"/>
+   <rect x="390" y="230" width="270" height="90" rx="20" fill="${f}"/><rect x="370" y="270" width="310" height="100" rx="24" fill="${f}"/><rect x="370" y="270" width="310" height="100" rx="24" fill="#fff" opacity=".15"/><rect x="380" y="368" width="12" height="30" fill="#3a3340"/><rect x="658" y="368" width="12" height="30" fill="#3a3340"/>
+   <rect x="420" y="416" width="150" height="12" rx="4" fill="#c98b57"/><path d="M432 428v42M558 428v42" stroke="#a8723f" stroke-width="8"/>
+   <rect x="696" y="322" width="98" height="12" rx="4" fill="#e0893a"/>`,
+  front:()=>`<rect x="700" y="334" width="90" height="66" rx="6" fill="#ffb36b"/><path d="M712 362h66" stroke="#fff8" stroke-width="5"/>`,
+  zones:[BIN,['books','bookcase',105,232,160,100,[[142,288,0],[166,288,0],[190,288,0],[214,288,0]]],['sofa','sofa',365,225,320,150,[[430,284,-6],[520,282,4],[610,284,-4]]],
+   ['table','coffee table',410,380,170,64,[[446,398,0],[496,407,90],[548,392,0]]],['toys','toy box',690,280,110,125,[[720,332,-10],[748,328,0],[774,332,12],[738,318,20]]]],
+  things:[['book','#5bb873','books'],['book','#ff7a6b','books'],['book','#5c7cfa','books'],['book','#ffd166','books'],['cushion','#ffd166','sofa'],['cushion','#ff9f43','sofa'],['cushion','#f3a6b0','sofa'],
+   ['remote',0,'table'],['cup','#5c7cfa','table'],['magazine','#ff7a6b','table'],['ball',0,'toys'],['block','#5c7cfa','toys'],['car','#ff7a6b','toys'],['duck',0,'toys'],
+   ['paper',0,'trash'],['can',0,'trash'],['box',0,'trash'],['peel',0,'trash'],['wrapper',0,'trash']],
+  piles:[[230,450],[560,456],[360,455]],
+  hidden:{x:460,y:428,w:70,h:14,col:'#b37848',k:'paper',sx:495,sy:474,label:'coffee-table drawer'},
+  broken:[{t:'window',x:470,y:70,w:180,h:120,tool:'glass',label:'cracked window'},{t:'shelf',x:100,y:140,w:160,tool:'hammer',label:'fallen shelf'},{t:'bulb',x:300,tool:'bulb',label:'dead light bulb'}],
+  stains:[[230,456,24,0],[560,462,22,0],[770,26,30,1],[720,200,18,0]]},
  {name:'Kitchen',featName:'Cupboards',
   walls:[['#c9bfae',0,'Faded'],['#f7e7b0',0,'Butter'],['#d4ecf7',2,'Sky dots'],['#ffd9cf',1,'Rose stripes']],
   feats:[['#8d8a86','Shabby'],['#7cc4a4','Mint'],['#5c7cfa','Blue'],['#f3a6b0','Pink']],
   furn:f=>`<rect x="0" y="160" width="800" height="130" fill="#fdf8ee"/>${Array.from({length:20},(_,i)=>`<path d="M${i*40} 160v130" stroke="#ece3d2"/>`).join('')}<path d="M0 225h800" stroke="#ece3d2"/>
-   <rect x="420" y="190" width="100" height="8" rx="4" fill="#c98b57"/><path d="M445 198v14M495 198v14" stroke="#888" stroke-width="3"/>
+   <rect x="420" y="190" width="100" height="8" rx="4" fill="#c98b57"/><path d="M440 198v14M475 198v14M510 198v14" stroke="#888" stroke-width="3"/>
    <rect x="0" y="290" width="800" height="18" fill="#fff"/><rect x="0" y="308" width="800" height="82" fill="${f}"/><rect x="0" y="308" width="800" height="82" fill="#000" opacity=".12"/>
    ${[1,3,4,5].map(i=>`<rect x="${12+i*133}" y="318" width="118" height="62" rx="6" fill="${f}"/><rect x="${12+i*133}" y="318" width="118" height="62" rx="6" fill="#fff" opacity=".18"/><rect x="${57+i*133}" y="326" width="28" height="6" rx="3" fill="#fff"/>`).join('')}
-   <rect x="110" y="240" width="110" height="50" rx="6" fill="none" stroke="#9aa" stroke-width="4"/>${[0,1,2,3,4].map(i=>`<path d="M${125+i*20} 290v-48" stroke="#9aa" stroke-width="3"/>`).join('')}
-   <ellipse cx="400" cy="286" rx="40" ry="8" fill="#c98b57"/><path d="M360 282q40 24 80 0" fill="#c98b57"/>
+   <ellipse cx="400" cy="282" rx="42" ry="8" fill="#a8723f"/>
    <rect x="560" y="276" width="160" height="16" rx="4" fill="#4a4250"/><ellipse cx="600" cy="284" rx="26" ry="5" fill="#2b2433"/><ellipse cx="680" cy="284" rx="26" ry="5" fill="#2b2433"/>
    <circle cx="700" cy="80" r="28" fill="#fff" stroke="#c98b57" stroke-width="6"/><path d="M700 80v-16M700 80h12" stroke="#2b2433" stroke-width="3"/>`,
+  front:()=>`<path d="M356 280q44 30 88 0z" fill="#c98b57"/><rect x="110" y="240" width="110" height="50" rx="6" fill="none" stroke="#9aa" stroke-width="4"/>${[0,1,2,3,4].map(i=>`<path d="M${125+i*20} 290v-48" stroke="#9aa" stroke-width="3"/>`).join('')}`,
+  zones:[BIN,['dishes','dish rack',100,200,135,100,[[128,262,0],[152,262,0],[176,262,0],[200,262,0]]],['cups','cup hooks',405,175,130,80,[[440,226,0],[475,226,0],[510,226,0]]],
+   ['pans','stove',550,220,180,80,[[600,262,0],[680,262,0]]],['fruit','fruit bowl',345,225,110,70,[[384,274,-10],[416,274,10],[400,262,0]]]],
+  things:[['plate','#5c7cfa','dishes'],['plate','#ff7a6b','dishes'],['plate','#5bb873','dishes'],['plate','#ffd166','dishes'],['cup','#ffb36b','cups'],['cup','#5c7cfa','cups'],['cup','#f3a6b0','cups'],
+   ['pan',0,'pans'],['pan',0,'pans'],['apple','#ef4f4f','fruit'],['apple','#7bc96f','fruit'],['orange',0,'fruit'],
+   ['peel',0,'trash'],['can',0,'trash'],['paper',0,'trash'],['wrapper',0,'trash'],['box',0,'trash']],
+  piles:[[250,452],[540,456],[720,458]],
   hidden:{x:278,y:318,w:118,h:62,col:'feat',k:'tube',sx:340,sy:440,label:'cupboard under the counter'},
   broken:[{t:'cabdoor',x:12,y:318,w:118,h:62,tool:'screwdriver',label:'loose cupboard door'},{t:'bulb',x:560,tool:'bulb',label:'dead light bulb'},{t:'peel',x:160,y:50,tool:'roller',label:'peeling wallpaper'}],
-  items:[['plate','#5c7cfa',110,455,0,140,262,0],['plate','#ff7a6b',460,470,0,190,262,0],['cup','#ffb36b',380,462,40,445,226,0],['pan',0,690,465,-30,600,262,0],['apple',0,520,470,0,400,270,0]],
-  trash:[['peel',240,455,0],['can',770,455,90],['paper',300,278,0],['wrapper',610,460,15]],
-  stains:[[340,210,22,0],[480,350,20,0],[600,462,22,0],[770,26,30,1]]},
+  stains:[[250,458,22,0],[540,460,24,0],[770,26,30,1],[480,350,20,0]]},
  {name:'Bedroom',featName:'Bedding',
   walls:[['#c9bfae',0,'Faded'],['#cfe3f0',0,'Sky'],['#e8d8f3',1,'Lilac stripes'],['#fff1c9',2,'Lemon dots']],
   feats:[['#8d8a86','Shabby'],['#f3a6b0','Pink'],['#ffd166','Sunny'],['#7c9cff','Periwinkle']],
-  furn:f=>`<rect x="300" y="300" width="80" height="100" rx="6" fill="#c98b57"/>
+  furn:f=>`<rect x="320" y="300" width="80" height="100" rx="6" fill="#c98b57"/>
    <rect x="420" y="190" width="30" height="210" rx="8" fill="#9c6b8f"/><rect x="440" y="262" width="330" height="40" rx="12" fill="#fff"/><rect x="440" y="290" width="330" height="90" rx="14" fill="${f}"/><path d="M460 320h290" stroke="#fff6" stroke-width="4"/><rect x="440" y="360" width="330" height="40" fill="#9c6b8f"/><rect x="752" y="250" width="26" height="150" rx="8" fill="#9c6b8f"/>
-   <path d="M210 400l-14-70h70l-14 70z" fill="#e6c79c"/><path d="M196 330h70" stroke="#c9a676" stroke-width="6"/>
-   <rect x="70" y="372" width="120" height="10" rx="3" fill="#b37848"/>`,
-  hidden:{x:310,y:330,w:60,h:26,col:'#b37848',k:'sock',sx:340,sy:440,label:'nightstand drawer'},
+   <rect x="100" y="372" width="140" height="10" rx="3" fill="#b37848"/><path d="M106 382v18M234 382v18" stroke="#b37848" stroke-width="6"/>
+   <path d="M244 330h76l-4 8h-68z" fill="#c9a676"/>`,
+  front:()=>`<path d="M246 336h72l-10 64h-52z" fill="#e6c79c"/><path d="M246 338h72" stroke="#c9a676" stroke-width="6"/><path d="M264 350l4 44M282 350v44M300 350l-4 44" stroke="#c9a676" stroke-width="2"/>`,
+  zones:[BIN,['shoes','shoe rack',95,325,140,70,[[124,362,0],[160,362,0],[196,362,0],[228,362,0]]],['clothes','laundry hamper',238,280,78,125,[[268,334,-12],[294,330,10],[280,322,0],[300,340,18]]],
+   ['stand','nightstand',315,240,90,65,[[342,280,0],[384,284,0]]],['bed','bed',435,230,340,140,[[500,278,0],[590,278,0],[680,278,0]]]],
+  things:[['shoe','#5c7cfa','shoes'],['shoe','#5c7cfa','shoes'],['shoe','#ff7a6b','shoes'],['shoe','#ff7a6b','shoes'],['shirt','#5bb873','clothes'],['shirt','#7c9cff','clothes'],['sock',0,'clothes'],['sock',0,'clothes'],
+   ['pillow','#fff7d6','bed'],['pillow','#ffd9cf','bed'],['pillow','#d4ecf7','bed'],['clock',0,'stand'],['cup','#ffb36b','stand'],
+   ['paper',0,'trash'],['wrapper',0,'trash'],['can',0,'trash'],['peel',0,'trash']],
+  piles:[[200,452],[440,458],[650,455]],
+  hidden:{x:330,y:330,w:60,h:26,col:'#b37848',k:'wrapper',sx:360,sy:440,label:'nightstand drawer'},
   broken:[{t:'window',x:100,y:80,w:160,h:120,tool:'glass',label:'cracked window'},{t:'shelf',x:510,y:130,w:180,tool:'hammer',label:'fallen shelf'},{t:'peel',x:330,y:120,tool:'roller',label:'peeling wallpaper'}],
-  items:[['pillow','#fff7d6',200,450,30,540,280,0],['clock',0,110,455,-25,340,280,0],['shirt','#5bb873',650,310,25,231,322,0],['shoes',0,560,470,-12,130,362,0]],
-  trash:[['paper',400,460,0],['wrapper',710,455,-20],['can',470,470,85]],
-  stains:[[290,450,22,0],[680,462,24,0],[770,26,30,1],[620,220,18,0]]},
+  stains:[[200,458,22,0],[650,460,24,0],[770,26,30,1],[620,220,18,0]]},
  {name:'Bathroom',featName:'Bathtub',
   walls:[['#c9bfae',0,'Faded'],['#c9ecec',0,'Aqua'],['#ffe1ea',2,'Blush dots'],['#d4ecf7',1,'Sky stripes']],
   feats:[['#8d8a86','Shabby'],['#ffffff','White'],['#ffb3c1','Pink'],['#7cc4a4','Mint']],
   furn:f=>`<rect x="0" y="250" width="800" height="140" fill="#fff" opacity=".5"/>${Array.from({length:20},(_,i)=>`<path d="M${i*40} 250v140" stroke="#0001"/>`).join('')}<path d="M0 290h800M0 330h800M0 370h800" stroke="#0001"/>
-   <rect x="60" y="260" width="300" height="130" rx="40" fill="${f}" stroke="#0001" stroke-width="2"/><rect x="72" y="268" width="276" height="34" rx="16" fill="#bfe3f5"/><path d="M80 210h40v50" stroke="#9aa" stroke-width="8" fill="none"/>
+   <rect x="60" y="260" width="300" height="130" rx="40" fill="${f}" stroke="#0001" stroke-width="2"/><rect x="72" y="268" width="276" height="30" rx="14" fill="#bfe3f5"/><path d="M80 210h40v50" stroke="#9aa" stroke-width="8" fill="none"/>
    <rect x="400" y="248" width="200" height="14" rx="4" fill="#fff"/><rect x="420" y="262" width="160" height="128" rx="8" fill="#e9e1d3"/>
    <rect x="430" y="196" width="140" height="10" rx="3" fill="#c98b57"/>
    <rect x="650" y="120" width="120" height="8" rx="4" fill="#9aa"/><path d="M680 128v12M740 128v12" stroke="#9aa" stroke-width="3"/>
-   <path d="M690 400l-10-50h60l-10 50z" fill="#e6c79c"/><path d="M680 350h60" stroke="#c9a676" stroke-width="5"/>`,
+   <path d="M680 346h60" stroke="#c9a676" stroke-width="5"/>`,
+  front:f=>`<rect x="60" y="286" width="300" height="104" rx="34" fill="${f}"/><rect x="60" y="286" width="300" height="104" rx="34" fill="#fff" opacity=".12"/><path d="M682 350h56l-8 50h-40z" fill="#e6c79c"/><path d="M682 352h56" stroke="#c9a676" stroke-width="5"/>`,
+  zones:[BIN,['towels','towel rail',640,105,145,105,[[672,168,0],[710,168,0],[748,168,0]]],['shelf','shelf under the mirror',420,130,160,75,[[452,178,0],[482,172,0],[512,172,0],[542,172,0]]],
+   ['tub','bathtub',55,225,310,80,[[130,282,-8],[200,284,6],[270,282,-4]]],['laundry','laundry basket',655,290,110,110,[[700,344,-10],[722,338,12],[710,330,0]]]],
+  things:[['towel','#ff7a6b','towels'],['towel','#ffd166','towels'],['towel','#7c9cff','towels'],['brush',0,'shelf'],['bottle','#5c7cfa','shelf'],['bottle','#5bb873','shelf'],['bottle','#f3a6b0','shelf'],
+   ['duck','#ffd166','tub'],['duck','#f3a6b0','tub'],['duck','#7bc96f','tub'],['sock',0,'laundry'],['shirt','#ffb36b','laundry'],['sock',0,'laundry'],
+   ['paper',0,'trash'],['can',0,'trash'],['wrapper',0,'trash'],['paper',0,'trash']],
+  piles:[[220,452],[430,458],[620,456]],
   hidden:{x:440,y:272,w:120,h:108,col:'#d9cfc0',k:'tube',sx:500,sy:440,label:'cabinet under the sink'},
   broken:[{t:'mirror',x:440,y:70,w:120,h:118,tool:'glass',label:'cracked mirror'},{t:'tap',x:492,y:220,tool:'screwdriver',label:'dripping tap'},{t:'bulb',x:250,tool:'bulb',label:'dead light bulb'}],
-  items:[['towel','#ff7a6b',200,450,70,680,168,0],['towel','#ffd166',620,460,-50,740,168,0],['duck',0,720,455,30,200,272,0],['brush',0,330,470,80,470,175,0],['bottle','#5c7cfa',160,455,-90,530,172,0]],
-  trash:[['paper',400,465,0],['can',770,470,90],['wrapper',270,440,20]],
-  stains:[[180,345,20,0],[610,455,24,0],[770,26,30,1],[640,240,18,0]]}
+  stains:[[220,458,22,0],[620,458,24,0],[770,26,30,1],[640,240,18,0]]}
 ];
 /* ---------- state ---------- */
-const fresh=ri=>{const r=ROOMS[ri];return{phase:'clean',items:r.items.map(([k,c,x,y,rot,tx,ty,tr],n)=>({n,k,c,x,y,rot,tx,ty,tr,done:false})),
-  trash:r.trash.map(([k,x,y,rot],n)=>({n,k,x,y,rot,gone:false})).concat([{n:r.trash.length,k:r.hidden.k,x:r.hidden.sx,y:r.hidden.sy,rot:15,gone:false,hid:true}]),
+const EXTRA=[['paper',0,'trash'],['can',0,'trash'],['wrapper',0,'trash'],['paper',0,'trash'],['box',0,'trash']];
+const OFF=[[0,0],[-24,-8],[22,-12],[-6,-26],[18,10],[-26,14],[4,-40],[30,-30],[-34,-30],[-14,-54],[20,-58],[38,0]],ROT=[15,-30,60,-10,80,-55,25,-75,40,-20];
+const shuf=(a,s)=>{a=a.slice();for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=ri=>{const r=ROOMS[ri],P=r.piles.length;
+  const things=shuf(r.things.concat(EXTRA),ri*31+7).map(([k,c,cat],i)=>{const pl=r.piles[i%P],off=OFF[Math.floor(i/P)%OFF.length];return{n:i,k,c,cat,x:pl[0]+off[0],y:Math.min(482,pl[1]+off[1]),rot:ROT[(i*3)%ROT.length],z:i,done:false,gone:false}});
+  things.push({n:things.length,k:r.hidden.k,c:0,cat:'trash',x:r.hidden.sx,y:r.hidden.sy,rot:15,z:999,done:false,gone:false,hid:true});
+  return{phase:'clean',things,filled:r.zones.map(()=>0),zt:1000,
   stains:r.stains.map(([x,y,rad,w],n)=>({n,x,y,r:rad,w,hp:100})),open:false,fixed:r.broken.map(()=>false),deco:{w:0,f:0,x:0},owned:{w:[0],f:[0],x:[0]}}};
 let G={coins:0,rooms:[null,null,null,null]};
-try{const d=JSON.parse(localStorage.getItem('tidy-house-2')||'null');if(d&&d.rooms)G=d}catch(e){}
-const save=()=>{try{localStorage.setItem('tidy-house-2',JSON.stringify(G))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem('tidy-house-3')||'null');if(d&&d.rooms)G=d}catch(e){}
+const save=()=>{try{localStorage.setItem('tidy-house-3',JSON.stringify(G))}catch(e){}};
 let view='house',R=0,S=null,drag=null,scrub=false,lastP=null,tool=null,hold=null;
 const doneCount=()=>G.rooms.filter(r=>r&&r.phase==='done').length;
 const unlocked=i=>i<=doneCount()||(G.rooms[i]&&true);
@@ -221,12 +254,12 @@ function roomSVG(ri,s,p,live){
   r.broken.forEach((b,i)=>{o+=`<g class="${live&&s.phase==='fix'&&!s.fixed[i]?'brk':''}" data-b="${i}">${BRK[b.t](b,s.fixed[i],fe)}${live&&s.phase==='fix'&&!s.fixed[i]?`<rect x="${bCenter(b)[0]-50}" y="${bCenter(b)[1]-50}" width="100" height="100" fill="transparent"/>`:''}</g>`});
   const h=r.hidden,hc=h.col==='feat'?fe:h.col;
   o+=s.open&&s.phase==='clean'?`<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" fill="#2b2433"/>`:`<g class="${live?'hid':''}" data-h="${s.open?'':1}"><rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="4" fill="${hc}"/><rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="4" fill="#fff" opacity=".15"/><rect x="${h.x+h.w/2-12}" y="${h.y+Math.min(8,h.h/2-3)}" width="24" height="6" rx="3" fill="#fff"/></g>`;
-  if(live&&s.phase==='clean')o+=s.items.map(t=>t.done?'':`<g class="ghost" id="g${t.n}" transform="translate(${t.tx} ${t.ty}) rotate(${t.tr})">${D[t.k](t.c)}</g>`).join('');
   o+=s.stains.filter(t=>t.hp>0).map(t=>t.w?`<g data-s="${t.n}" opacity="${t.hp/100}"><path d="M${t.x-30} ${t.y-26}l60 52M${t.x+30} ${t.y-26}l-60 52M${t.x} ${t.y-30}v60M${t.x-34} ${t.y}h68" stroke="#fff" stroke-width="1.5"/>${[10,20,30].map(q=>`<circle cx="${t.x}" cy="${t.y}" r="${q}" fill="none" stroke="#fff" stroke-width="1.5"/>`).join('')}</g>`
      :`<g data-s="${t.n}" opacity="${t.hp/100}"><circle cx="${t.x}" cy="${t.y}" r="${t.r}" fill="#7a5a3a" opacity=".5"/><circle cx="${t.x+t.r*.5}" cy="${t.y-t.r*.3}" r="${t.r*.5}" fill="#6a4a2a" opacity=".5"/><circle cx="${t.x-t.r*.6}" cy="${t.y+t.r*.4}" r="${t.r*.35}" fill="#7a5a3a" opacity=".5"/></g>`).join('');
-  if(live&&s.phase==='clean')o+=`<g id="bin" transform="translate(55 430)"><path d="M-26-24h52l-6 58h-40z" fill="#6b7280"/><path d="M-16-14v40M0-14v40M16-14v40" stroke="#0002" stroke-width="3"/><rect x="-30" y="-32" width="60" height="10" rx="4" fill="#4b5563"/></g>`;
-  o+=s.items.map(t=>{const q=t.done?{x:t.tx,y:t.ty,rot:t.tr}:t;return `<g class="item${t.done||!live?' done':''}" data-i="${t.n}" transform="translate(${q.x} ${q.y}) rotate(${q.rot})"><g><circle r="30" fill="transparent"/>${D[t.k](t.c)}</g></g>`}).join('');
-  o+=s.trash.filter(t=>!t.gone&&(!t.hid||s.open)).map(t=>`<g class="item${live?'':' done'}" data-t="${t.n}" transform="translate(${t.x} ${t.y}) rotate(${t.rot})"><g><circle r="28" fill="transparent"/>${D[t.k]()}</g></g>`).join('');
+  const vis=t=>!t.gone&&(!t.hid||s.open),th=t=>`<g class="item${t.done||!live?' done':''}" data-n="${t.n}" transform="translate(${t.x} ${t.y}) rotate(${t.rot})"><g><circle r="20" fill="transparent"/>${D[t.k](t.c)}</g></g>`;
+  o+=s.things.filter(t=>t.done).map(th).join('')+(r.front?r.front(fe):'');
+  if(live&&s.phase==='clean')o+=`<g id="bin" transform="translate(55 430)"><path d="M-26-24h52l-6 58h-40z" fill="#6b7280"/><path d="M-16-14v40M0-14v40M16-14v40" stroke="#0002" stroke-width="3"/><rect x="-30" y="-32" width="60" height="10" rx="4" fill="#4b5563"/></g>`+r.zones.map((z,i)=>`<rect class="zone" data-z="${i}" x="${z[2]}" y="${z[3]}" width="${z[4]}" height="${z[5]}" rx="18" fill="#fff" opacity="0" pointer-events="none"/>`).join('');
+  o+=s.things.filter(t=>!t.done&&vis(t)).sort((a,b)=>a.z-b.z).map(th).join('');
   if(r.broken.some((b,i)=>b.t==='bulb'&&!s.fixed[i]))o+=`<rect width="800" height="500" fill="#1d1a24" opacity=".28" pointer-events="none"/>`;
   if(live)o+=`<g id="sponge" style="display:none" pointer-events="none"><rect x="-22" y="-14" width="44" height="28" rx="8" fill="#ffd166" stroke="#e0a800" stroke-width="2"/><circle cx="-8" cy="-2" r="3" fill="#e0a800"/></g><g id="fx"></g>`;
   return o;
@@ -252,7 +285,7 @@ function tray(){
   const t=$('tray');
   if(view==='house'){const n=doneCount();t.innerHTML=`<div class="chips"><span class="chip${n===4?' ok':''}">${n}/4 rooms made over</span><span class="chip">Tap a room to work on it</span></div>${n?'<button class="btn alt" id="wipe">Start a new house</button>':''}`;return}
   if(S.phase==='clean'){const c=(a,b,l)=>`<span class="chip${a===b?' ok':''}">${l} ${a}/${b}</span>`;
-    t.innerHTML=`<div class="chips">${c(S.trash.filter(x=>x.gone).length,S.trash.length,'Trash')}${c(S.items.filter(x=>x.done).length,S.items.length,'Put away')}${c(S.stains.filter(x=>x.hp<=0).length,S.stains.length,'Scrub')}${c(+S.open,1,'Secret')}</div>`;return}
+    t.innerHTML=`<div class="chips">${c(S.things.filter(x=>x.done||x.gone).length,S.things.length,'Sorted')}${c(S.stains.filter(x=>x.hp<=0).length,S.stains.length,'Scrub')}${c(+S.open,1,'Secret')}</div>`;return}
   if(S.phase==='fix'){t.innerHTML=`<div class="tools">${Object.entries(TOOLS).map(([k,v])=>`<button class="tool${tool===k?' sel':''}" data-tool="${k}" aria-label="${v.n}"><svg viewBox="0 0 44 44">${v.svg}</svg></button>`).join('')}</div><span class="chip">${S.fixed.filter(Boolean).length}/${S.fixed.length} fixed</span>`;return}
   const r=ROOMS[R],row=(key,lab,opts,sw)=>`<div class="drow"><b>${lab}</b>${opts.map((o,i)=>`<button class="sw${S.deco[key]===i?' sel':''}" data-d="${key}" data-v="${i}"><i style="background:${sw(o)}"></i>${o.length===2?o[1]:o[2]} <small>${S.owned[key].includes(i)?'':PRICE[i]+'c'}</small></button>`).join('')}</div>`;
   t.innerHTML=`<div class="deco">${row('w','Walls',r.walls,o=>o[1]===1?`repeating-linear-gradient(90deg,#fff6 0 10px,${o[0]} 10px 24px)`:o[1]===2?`radial-gradient(#fffb 3px,${o[0]} 4px) 0 0/12px 12px`:o[0])}${row('f','Floor',FLOORS,o=>o[1]==='t'?'conic-gradient(#9aa3b5 25%,#e9e1d3 0 50%,#9aa3b5 0 75%,#e9e1d3 0) 0 0/16px 16px':`repeating-linear-gradient(#0002 0 2px,${o[0]} 2px 8px)`)}${row('x',r.featName,r.feats,o=>o[0])}</div><button class="btn" id="finish">${S.phase==='done'?'Done':'Finish room'}</button>`;
@@ -261,7 +294,7 @@ function full(){draw();tray();setCoins()}
 function enter(i){
   if(!unlocked(i)){say('Finish the rooms before this one to unlock it.');tone(180,.15,.05,'square');return}
   R=i;G.rooms[i]=G.rooms[i]||fresh(i);S=G.rooms[i];view='room';tool=null;save();full();
-  say(S.phase==='clean'?`The ${ROOMS[i].name.toLowerCase()} is a mess! Drag trash to the bin, put things back on their outlines, scrub the dirt, and look for something hidden.`
+  say(S.phase==='clean'?`The ${ROOMS[i].name.toLowerCase()} is a mess! Dig through the piles: lift what's on top, put each thing where it belongs, bin the rubbish, scrub the dirt underneath, and look for something hidden.`
     :S.phase==='fix'?'Pick a tool below, then press and hold on something broken.':'Spend your coins on new colours, then press Finish room.');
 }
 function goHouse(){view='house';$('ov').classList.remove('on');full();say(doneCount()===4?'Your whole house is made over. It looks wonderful!':'Welcome home. Tap a room to start fixing it up.')}
@@ -272,7 +305,7 @@ const earn=(n,x,y)=>{G.coins+=n;setCoins();fx(x,y-30,`<circle r="10" fill="#f0b4
 function card(h){$('card').innerHTML=h;$('ov').classList.add('on')}
 function check(){
   tray();save();
-  if(S.phase==='clean'&&S.items.every(t=>t.done)&&S.trash.every(t=>t.gone)&&S.stains.every(t=>t.hp<=0)){
+  if(S.phase==='clean'&&S.things.every(t=>t.done||t.gone)&&S.stains.every(t=>t.hp<=0)){
     S.phase='fix';save();fanfare();setTimeout(()=>card(`<h2>Sparkling clean!</h2><p>Now let's fix what's broken. Pick the right tool, then press and hold on each broken thing.</p><button class="btn" data-k="go">Get the toolbox</button>`),500)}
   else if(S.phase==='fix'&&S.fixed.every(Boolean)){S.phase='deco';save();fanfare();setTimeout(()=>card(`<h2>Good as new!</h2><p>Time to decorate. You have <b>${G.coins}</b> coins to spend on walls, floors and furniture.</p><button class="btn" data-k="go">Let's decorate</button>`),500)}
 }
@@ -284,9 +317,10 @@ svg.addEventListener('pointerdown',e=>{
   const p=pt(e);
   if(S.phase==='clean'){
     const g=e.target.closest('.item');
-    if(g&&!g.classList.contains('done')){const isT=g.dataset.t!=null,o=isT?S.trash[+g.dataset.t]:S.items[+g.dataset.i];
-      drag={o,g,isT,dx:o.x-p.x,dy:o.y-p.y};svg.insertBefore(g,$('sponge'));o.rot*=.3;g.setAttribute('transform',`translate(${o.x} ${o.y}) rotate(${o.rot})`);
-      if(!isT)$('g'+o.n).classList.add('glow');tone(440,.06);svg.setPointerCapture(e.pointerId);return}
+    if(g&&!g.classList.contains('done')){const o=S.things[+g.dataset.n];
+      if(covered(o)){wiggle(g);tone(160,.12,.05,'square');say(['Something is on top of that. Move the things above it first.','It\'s stuck under the pile. Clear the top first.','Dig from the top down!'][o.n%3]);return}
+      o.z=++S.zt;drag={o,g,dx:o.x-p.x,dy:o.y-p.y,p,from:{x:o.x,y:o.y,rot:o.rot}};svg.insertBefore(g,$('sponge'));o.rot*=.3;g.setAttribute('transform',`translate(${o.x} ${o.y}) rotate(${o.rot})`);
+      tone(440,.06);svg.setPointerCapture(e.pointerId);return}
     if(e.target.closest('[data-h="1"]')){S.open=true;tone(300,.1);setTimeout(()=>tone(500,.1),80);const h=ROOMS[R].hidden;draw();sparkle(h.sx,h.sy);earn(10,h.sx,h.sy);say(`You open the ${h.label}. Something was hiding in there!`);check();return}
     scrub=true;lastP=p;svg.setPointerCapture(e.pointerId);sponge(p);rub(p,8);return}
   if(S.phase==='fix'){
@@ -303,23 +337,30 @@ svg.addEventListener('pointerdown',e=>{
 });
 svg.addEventListener('pointermove',e=>{
   if(view!=='room')return;const p=pt(e);
-  if(drag){drag.o.x=p.x+drag.dx;drag.o.y=p.y+drag.dy;drag.g.setAttribute('transform',`translate(${drag.o.x} ${drag.o.y}) rotate(${drag.o.rot})`);return}
+  if(drag){drag.p=p;drag.o.x=p.x+drag.dx;drag.o.y=p.y+drag.dy;drag.g.setAttribute('transform',`translate(${drag.o.x} ${drag.o.y}) rotate(${drag.o.rot})`);const zi=zoneAt(p);svg.querySelectorAll('.zone').forEach(z=>z.setAttribute('opacity',+z.dataset.z===zi?.28:0));return}
   if(scrub){const d=Math.hypot(p.x-lastP.x,p.y-lastP.y);lastP=p;sponge(p);rub(p,d)}
 });
 const end=()=>{
   if(hold){hold.ring.remove();hold=null;say('Keep holding until the ring fills up.')}
-  if(drag){const {o,g,isT}=drag;drag=null;
-    if(isT){if(Math.hypot(o.x-55,o.y-425)<70){o.gone=true;g.remove();const b=$('bin');b.classList.add('pop');b.style.transformBox='fill-box';b.style.transformOrigin='center';sparkle(55,400,'#9aa3b5');tone(200,.1,.07,'triangle');earn(5,55,400);say(['Into the bin!','Bye-bye, rubbish.','Gone!','Much better.'][o.n%4]);check()}else tone(220,.08,.04)}
-    else{$('g'+o.n).classList.remove('glow');
-      if(Math.hypot(o.x-o.tx,o.y-o.ty)<45){o.done=true;o.x=o.tx;o.y=o.ty;o.rot=o.tr;g.setAttribute('transform',`translate(${o.x} ${o.y}) rotate(${o.rot})`);g.classList.add('done');const c=g.firstChild;c.style.transformBox='fill-box';c.style.transformOrigin='center';c.classList.add('pop');
-        $('g'+o.n).remove();sparkle(o.tx,o.ty-20);ding();earn(5,o.tx,o.ty);say(['Perfect.','Just right.','That belongs there.','Neat!','Lovely.'][o.n%5]);check()}
-      else tone(220,.08,.04)}}
+  if(drag){const {o,g,p,from}=drag;drag=null;svg.querySelectorAll('.zone').forEach(z=>z.setAttribute('opacity',0));
+    const zi=zoneAt(p),z=ROOMS[R].zones[zi];
+    if(z&&z[0]===o.cat){
+      if(o.cat==='trash'){o.gone=true;g.remove();const b=$('bin');b.classList.remove('pop');void b.getBBox();b.classList.add('pop');b.style.transformBox='fill-box';b.style.transformOrigin='center';sparkle(55,400,'#9aa3b5');tone(200,.1,.07,'triangle');earn(3,55,400);say(['Into the bin!','Bye-bye, rubbish.','Gone!','Much better.'][o.n%4])}
+      else{const sl=z[6][S.filled[zi]++]||z[6][z[6].length-1];o.done=true;o.x=sl[0];o.y=sl[1];o.rot=sl[2];draw();const c=svg.querySelector(`[data-n="${o.n}"]>g`);if(c){c.style.transformBox='fill-box';c.style.transformOrigin='center';c.classList.add('pop')}
+        sparkle(o.x,o.y-20);ding();earn(3,o.x,o.y);say(['Perfect.','Just right.','That belongs there.','Neat!','Lovely.'][o.n%5])}
+      check()}
+    else if(z&&zi!==undefined&&z[0]!==o.cat){o.x=from.x;o.y=from.y;o.rot=from.rot;g.setAttribute('transform',`translate(${o.x} ${o.y}) rotate(${o.rot})`);tone(180,.15,.05,'square');say(`Hmm, that doesn't go ${z[0]==='trash'?'in the bin':'on the '+z[1]}.`)}
+    else{o.x=Math.max(20,Math.min(780,o.x));o.y=Math.max(30,Math.min(485,o.y));g.setAttribute('transform',`translate(${o.x} ${o.y}) rotate(${o.rot})`);tone(260,.06,.04);save()}}
   if(scrub){scrub=false;const s=$('sponge');if(s)s.style.display='none'}
 };
 svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+function zoneAt(p){if(!p)return;const zs=ROOMS[R].zones;for(let i=zs.length-1;i>=0;i--){const z=zs[i];if(p.x>=z[2]&&p.x<=z[2]+z[4]&&p.y>=z[3]&&p.y<=z[3]+z[5])return i}}
+const loose=o=>!o.done&&!o.gone&&(!o.hid||S.open);
+const covered=t=>S.things.some(o=>o!==t&&loose(o)&&o.z>t.z&&Math.hypot(o.x-t.x,o.y-t.y)<34);
+function wiggle(g){const c=g.firstChild||g;c.style.transformBox='fill-box';c.style.transformOrigin='center';c.classList.remove('wig');void c.getBBox();c.classList.add('wig')}
 function sponge(p){const s=$('sponge');if(!s)return;s.style.display='';s.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${(p.x+p.y)%20-10})`)}
 function rub(p,d){
-  for(const s of S.stains){if(s.hp<=0)continue;if(Math.hypot(p.x-s.x,p.y-s.y)<s.r+22){s.hp-=Math.min(d,30)*1.1+1;const el=svg.querySelector(`[data-s="${s.n}"]`);
+  for(const s of S.stains){if(s.hp<=0)continue;if(Math.hypot(p.x-s.x,p.y-s.y)<s.r+22){if(S.things.some(o=>loose(o)&&Math.hypot(o.x-s.x,o.y-s.y)<s.r+18)){if(!rub.w){rub.w=1;say('There\'s stuff piled on that mess. Clear it away first.');setTimeout(()=>rub.w=0,1500)}continue}s.hp-=Math.min(d,30)*1.1+1;const el=svg.querySelector(`[data-s="${s.n}"]`);
     if(s.hp<=0){el&&el.remove();sparkle(s.x,s.y,'#bfe3f5');tone(990,.12,.05);earn(5,s.x,s.y);say(s.w?'Cobweb gone!':'Squeaky clean.');check()}
     else{el&&el.setAttribute('opacity',Math.max(.15,s.hp/100));if(Math.random()<.25)tone(1400+Math.random()*400,.03,.015,'triangle')}}}
 }
@@ -346,10 +387,9 @@ $('home').onclick=goHouse;
 $('hint').onclick=()=>{
   if(view==='house')return say(doneCount()<4?`Tap the ${ROOMS[Math.min(doneCount(),3)].name.toLowerCase()} to keep going.`:'Every room is done. You can still pop in and redecorate.');
   if(S.phase==='clean'){
-    const t=S.trash.find(t=>!t.gone&&(!t.hid||S.open)),it=S.items.find(t=>!t.done),st=S.stains.find(t=>t.hp>0);
-    const wig=sel=>{const g=svg.querySelector(sel+'>g');if(g){g.style.transformBox='fill-box';g.style.transformOrigin='center';g.classList.remove('wig');void g.getBBox();g.classList.add('wig')}};
-    if(t){wig(`[data-t="${t.n}"]`);say('That wiggling bit of rubbish goes in the bin, bottom left.')}
-    else if(it){wig(`[data-i="${it.n}"]`);const gh=$('g'+it.n);gh.classList.add('glow');setTimeout(()=>gh.classList.remove('glow'),1600);say('The wiggling one goes where the outline glows.')}
+    const top=S.things.filter(o=>loose(o)&&!covered(o)).sort((a,b)=>b.z-a.z)[0],st=S.stains.find(t=>t.hp>0);
+    if(top){const g=svg.querySelector(`.item[data-n="${top.n}"]`);g&&wiggle(g);const zi=ROOMS[R].zones.findIndex(z=>z[0]===top.cat),z=ROOMS[R].zones[zi],zr=svg.querySelector(`.zone[data-z="${zi}"]`);
+      if(zr){zr.setAttribute('opacity',.35);setTimeout(()=>zr.setAttribute('opacity',0),1400)}say(`That wiggling one goes ${top.cat==='trash'?'in the bin':'on the '+z[1]}.`)}
     else if(st){sparkle(st.x,st.y,'#ff7a6b');say('Rub the sparkly spot until it disappears.')}
     else if(!S.open){const h=ROOMS[R].hidden;sparkle(h.x+h.w/2,h.y+h.h/2,'#ff7a6b');say(`Something rattles in the ${h.label}. Tap it.`)}
   }else if(S.phase==='fix'){const i=S.fixed.findIndex(f=>!f),b=ROOMS[R].broken[i];const [x,y]=bCenter(b);sparkle(x,y,'#ff7a6b');say(`The ${b.label} needs the <b>${TOOLS[b.tool].n.toLowerCase()}</b>.`)}
