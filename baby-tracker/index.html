@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Baby Tracker</title>
+<meta name="theme-color" content="#fbf7f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17161c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Baby Tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -129,6 +138,16 @@ textarea{resize:vertical}
 #toast.show{opacity:1;transform:translateX(-50%)}
 [hidden]{display:none!important}
 .muted{color:var(--muted)}
+#login{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;overflow-y:auto}
+#login.show{display:block}
+#login .box{max-width:400px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 48px) 22px 40px;text-align:center}
+#login .logo{width:84px;height:84px;border-radius:24px;margin:0 auto 14px;display:block}
+#login h1{font-size:26px;font-weight:900;margin:0 0 4px}
+#login p{color:var(--muted);font-weight:600;margin:0 0 20px}
+#login form{text-align:left}
+#login .err{color:#e5484d;font-weight:700;font-size:14px;min-height:20px;margin:8px 0;text-align:center}
+#login input{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px;min-height:48px;outline:none}
+#login input:focus{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -150,6 +169,19 @@ textarea{resize:vertical}
 </div></nav>
 <div id="sheetWrap"><div class="backdrop" data-close></div><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
+<div id="login"><div class="box">
+  <img class="logo" src="icons/icon-192.png" alt="">
+  <h1>Baby Tracker</h1>
+  <p>Sign in to see and log your baby’s day.</p>
+  <form id="loginForm" autocomplete="on">
+    <label class="field"><span class="flabel">Email</span><input type="email" name="email" autocomplete="username" required></label>
+    <label class="field"><span class="flabel">Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+    <div class="err" id="loginErr"></div>
+    <button type="submit" class="btn primary" style="width:100%;padding:14px">Sign in</button>
+    <p class="hint" style="margin-top:14px">Forgot your password? Ask whoever set up the tracker to reset it in Supabase.</p>
+  </form>
+</div></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
 
 <script>
 /* ---------- constants ---------- */
@@ -181,6 +213,9 @@ let tab = 'today';
 let histFilter = 'all';
 let chartRange = 7;
 let sheetState = null;
+let Sync = null;       // Supabase sync module (sync.js); false when not set up
+let userEmail = '';
+let unsubs = [];
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -279,21 +314,27 @@ function startLocal(){
   mode='local';
   entries=lsGet('bt_entries',[]); profile=Object.assign(profile, lsGet('bt_profile',{})); timers=lsGet('bt_timers',{});
   sortEntries();
-  notice('Saving on this device only. Open the tracker from Claude to sync across devices.');
+  notice(Sync===false?'Sync isn’t set up yet: entries are saved on this device only.':'Saving on this device only.');
   renderAll();
 }
 function startDb(d){
   db=d; mode='db';
   let loadedOnce=false;
-  const timer=setTimeout(()=>{ if(!loadedOnce) notice('Can’t reach your saved data yet. Entries may be out of date.') },10000);
-  const fail=e=>{clearTimeout(timer); if(e && e.code==='revoked') notice('This tracker is no longer available to you.'); else notice('Lost connection to saved data. Reload to reconnect.')};
-  db.collection('entries').orderBy('t','desc').limit(1000).onSnapshot(s=>{
+  const timer=setTimeout(()=>{ if(!loadedOnce) notice('Offline: showing what’s saved on this phone. New entries will sync when you’re back online.') },10000);
+  unsubs.push(()=>clearTimeout(timer));
+  const fail=e=>{clearTimeout(timer); if(e && (e.code==='revoked'||e.code==='invalid_argument')) notice('This account can’t open the tracker. Check the Supabase setup.'); else notice('Lost connection to saved data. Reload to reconnect.')};
+  unsubs.push(db.collection('entries').orderBy('t','desc').limit(5000).onSnapshot(s=>{
     entries=s.docs.map(d=>Object.assign({}, d.data(), {id:d.id})); sortEntries();
     if(!s.metadata.fromCache){loadedOnce=true;clearTimeout(timer);notice('')}
     renderAll(true);
-  }, fail);
-  db.doc('meta/profile').onSnapshot(s=>{ if(s.exists) profile=Object.assign({name:'Baby',birth:'',units:'metric'}, s.data()); renderAll(true) }, ()=>{});
-  db.doc('meta/timers').onSnapshot(s=>{ timers = s.exists ? clean(s.data()) : {}; renderTimers(); updateTicks(); if(tab==='today') renderView(); }, ()=>{});
+  }, fail));
+  unsubs.push(db.doc('meta/profile').onSnapshot(s=>{ if(s.exists) profile=Object.assign({name:'Baby',birth:'',units:'metric'}, s.data()); renderAll(true) }, ()=>{}));
+  unsubs.push(db.doc('meta/timers').onSnapshot(s=>{ timers = s.exists ? clean(s.data()) : {}; renderTimers(); updateTicks(); if(tab==='today') renderView(); }, ()=>{}));
+}
+function stopDb(){
+  unsubs.forEach(u=>{try{u()}catch(e){}}); unsubs=[];
+  db=null; mode='loading'; readOnly=false; entries=[]; timers={}; profile={name:'Baby',birth:'',units:'metric'};
+  notice(''); renderAll();
 }
 
 /* ---------- entry descriptions ---------- */
@@ -597,8 +638,10 @@ function renderSettings(){
       ${field('Birth date',`<input type="date" name="birth" value="${esc(profile.birth||'')}">`)}
       ${field('Avatar',seg('emoji',{'👶':'👶','👧':'👧','👦':'👦','🐣':'🐣','🧸':'🧸','🌸':'🌸','⭐':'⭐'},profile.emoji||'👶'))}
       ${field('Units',seg('units',{metric:'Metric (ml, kg, cm, °C)',imperial:'Imperial (oz, lb, in, °F)'},profile.units||'metric'))}
-      ${field('Export',`<button type="button" class="btn ghost" data-export style="width:100%">Copy all entries as CSV</button>`)}
-      <p class="hint">${mode==='db'?'Entries sync across your devices. Share this page with your partner as a Contributor or Editor so you can both log.':'Entries are saved in this browser only.'}</p>
+      ${field('Export',`<button type="button" class="btn ghost" data-export style="width:100%">Copy all entries as CSV</button><button type="button" class="btn ghost" data-backup style="width:100%;margin-top:8px">Download backup (JSON)</button>`)}
+      ${field('Import',`<button type="button" class="btn ghost" data-import style="width:100%">Restore from backup (JSON)</button>`)}
+      <p class="hint">${mode==='db'?'Entries sync between everyone signed in.':'Entries are saved on this device only.'}</p>
+      ${userEmail?`<p class="hint">Signed in as ${esc(userEmail)}</p><button type="button" class="btn ghost" data-signout style="width:100%">Sign out</button>`:''}
     </div>
     <div class="sheet-foot"><button type="submit" class="btn primary">Save</button></div></form>`;
 }
@@ -704,6 +747,25 @@ function exportCSV(){
   navigator.clipboard.writeText(csv).then(()=>toast('Copied '+rows.length+' entries as CSV'),()=>toast('Copy was blocked by the browser'));
 }
 
+/* ---------- backup / restore ---------- */
+function downloadBackup(){
+  const data={app:'baby-tracker',version:1,exported:new Date().toISOString(),profile,entries};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download='baby-tracker-'+dayKey(Date.now())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+const ENTRY_TYPES=new Set(Object.keys(CATS));
+async function restoreBackup(file){
+  let data; try{data=JSON.parse(await file.text())}catch(e){toast('That file isn’t a backup from this app.');return}
+  const list=(Array.isArray(data)?data:data.entries||[]).filter(e=>e&&typeof e==='object'&&ENTRY_TYPES.has(e.type)&&typeof e.t==='number').map(e=>clean(Object.assign({},e,{id:String(e.id||uid())})));
+  if(!list.length&&!data.profile){toast('No entries found in that file.');return}
+  const have=new Set(entries.map(e=>e.id)); const fresh=list.filter(e=>!have.has(e.id));
+  if(mode==='db'&&Sync){ await Sync.importEntries(fresh); }
+  else { entries.push(...fresh); sortEntries(); lsSet('bt_entries',entries); renderAll(); }
+  if(data.profile&&typeof data.profile==='object'&&(profile.name||'Baby')==='Baby'&&!profile.birth) Store.saveProfile(clean(data.profile));
+  closeSheet(); toast(`Imported ${fresh.length} ${fresh.length===1?'entry':'entries'}`+(list.length>fresh.length?` (${list.length-fresh.length} already here)`:''));
+}
+$('#importFile').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f) restoreBackup(f)});
+
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('button, [data-close]'); if(!t) return;
@@ -723,6 +785,9 @@ document.addEventListener('click',ev=>{
   if(d.del!==undefined){if(!sheetState.delArmed){sheetState.delArmed=true;t.classList.add('armed');t.textContent='Tap again to delete';setTimeout(()=>{if(sheetState){sheetState.delArmed=false;t.classList.remove('armed');t.textContent='Delete'}},3000);return}
     if(!Store.ready()) return; const id=sheetState.entry.id;Store.deleteEntry(id);closeSheet();toast('Entry deleted');return}
   if(d.export!==undefined){exportCSV();return}
+  if(d.backup!==undefined){downloadBackup();return}
+  if(d.import!==undefined){if(!Store.ready()) return; $('#importFile').click();return}
+  if(d.signout!==undefined){closeSheet();stopDb();Sync.logOut();return}
 });
 $('#settingsBtn').addEventListener('click',()=>openSheet('settings'));
 document.addEventListener('change',ev=>{
@@ -735,18 +800,33 @@ document.addEventListener('submit',ev=>{
   if(ev.target.id==='settingsForm'){const f=ev.target;if(mode==='loading'){toast('Still connecting, one moment…');return} if(readOnly){toast('This tracker is view-only for you.');return}
     Store.saveProfile({name:val(f,'name').trim()||'Baby',birth:val(f,'birth'),units:val(f,'units')||'metric',emoji:val(f,'emoji')||'👶'});closeSheet();toast('Saved');return}
   if(ev.target.id==='sheetForm') onSubmit(ev.target);
+  if(ev.target.id==='loginForm'){const f=ev.target, btn=f.querySelector('[type=submit]');$('#loginErr').textContent='';btn.disabled=true;btn.textContent='Signing in…';
+    Sync.signIn(f.elements.email.value.trim(), f.elements.password.value).catch(e=>{
+      const c=e&&e.code||'';$('#loginErr').textContent=/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'That email or password isn’t right.':c.includes('too-many-requests')?'Too many tries. Wait a minute and try again.':c.includes('network')?'No connection. Check your internet and try again.':'Couldn’t sign in. Try again.';
+    }).finally(()=>{btn.disabled=false;btn.textContent='Sign in'});}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape') closeSheet()});
 setInterval(updateTicks,1000);
 setInterval(()=>{if(tab==='today'||tab==='history') renderView()},30000);
 
 /* ---------- boot ---------- */
+// Entries logged on this phone before sync was set up are sent up once.
+function moveLocalEntries(){
+  const old=lsGet('bt_entries',[]); if(!old.length) return;
+  Sync.importEntries(old.filter(e=>e&&e.id&&ENTRY_TYPES.has(e.type)).map(clean));
+  localStorage.removeItem('bt_entries'); toast('Moved '+old.length+' entries from this phone into the shared tracker');
+}
 renderAll();
 (async()=>{
-  let d=null;
-  try{ if(window.claude && typeof window.claude.use==='function') d=await window.claude.use('db'); }catch(e){ d=null }
-  if(d) startDb(d); else startLocal();
+  try{ const S=await import('./sync.js'); Sync=S.configured()?S:false; }catch(e){ console.error('Sync failed to load',e); Sync=false; }
+  if(!Sync){ startLocal(); return; }
+  Sync.init(handleWriteError);
+  Sync.onUser(u=>{
+    if(u){ userEmail=u.email||''; $('#login').classList.remove('show'); if(mode!=='db'){ startDb(Sync.db); moveLocalEntries(); } }
+    else { userEmail=''; if(mode==='db') stopDb(); $('#login').classList.add('show'); }
+  });
 })();
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
