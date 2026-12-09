@@ -3,7 +3,7 @@
   "short_name": "Cooking Anita",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ef6f5e",
   "theme_color": "#ef6f5e",

@@ -1,5 +1,5 @@
 // Keeps the game picker and every game playable offline: fresh copy when online, saved copy when not.
-const C='burton-games-v3';
+const C='burton-games-v4';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
  'tidy-house/','tidy-house/index.html','tidy-house/icon-192.png','car-jam/','car-jam/index.html','car-jam/icon-192.png','locked-study/','locked-study/index.html','cooking-anita/','cooking-anita/index.html','cooking-anita/icon-192.png','daily-word/','daily-word/index.html','daily-word/words.js','daily-word/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting();});

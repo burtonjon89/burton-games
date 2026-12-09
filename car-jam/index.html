@@ -22,8 +22,8 @@
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{background:#1d2a36;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none}
-.app{height:100dvh;width:min(100vw,calc(100dvh*.62));margin:0 auto;display:flex;flex-direction:column;background:#8fcf7a;position:relative;overflow:hidden;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.app{height:var(--app-h,100dvh);width:min(100vw,calc(var(--app-h,100dvh)*.62));margin:0 auto;display:flex;flex-direction:column;background:#8fcf7a;position:relative;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) max(env(safe-area-inset-bottom),12px) env(safe-area-inset-left)}
 .top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--sky);color:#fff;z-index:3}
 .top h1{flex:1;margin:0;font:800 22px/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{min-width:44px;height:44px;border-radius:12px;border:0;background:#fff3;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
@@ -82,6 +82,10 @@ button:focus-visible{outline:3px solid #22303d;outline-offset:2px}
 @keyframes cf{to{transform:translate(var(--dx),105dvh) rotate(var(--r))}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
 </style>
+<script>
+/* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
+(function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
