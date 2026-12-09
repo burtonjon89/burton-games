@@ -32,6 +32,12 @@ h1{margin:0;color:#fff;font:800 34px/1 'Baloo 2',sans-serif;text-shadow:0 3px 0 
 .go{margin-left:auto;width:44px;height:44px;border-radius:50%;background:#ffd166;display:grid;place-items:center;font-size:20px;flex:none;box-shadow:0 3px 0 #d9a22b}
 .new{background:#ff7a6b;color:#fff}
 .foot{color:#d9d0ff;text-align:center;font-size:13px;margin-top:22px}
+.inst{margin-top:18px;background:#ffffff1f;border-radius:20px;padding:12px 14px;color:#fff}
+.inst summary{font:800 18px 'Baloo 2',sans-serif;cursor:pointer;list-style:none}
+.inst summary::-webkit-details-marker{display:none}
+.inst h3{margin:12px 0 4px;font:800 16px Nunito,sans-serif}
+.inst ol{margin:0;padding-left:22px;font-size:15px}.inst li{margin:3px 0}
+.inst button{min-height:48px;border-radius:14px;border:0;background:#ffd166;color:#22203a;font:800 16px Nunito,sans-serif;padding:0 18px;margin-top:8px;box-shadow:0 3px 0 #d9a22b;cursor:pointer}
 </style>
 </head>
 <body>
@@ -44,12 +50,22 @@ h1{margin:0;color:#fff;font:800 34px/1 'Baloo 2',sans-serif;text-shadow:0 3px 0 
     <a class="game" href="cooking-anita/" id="g-cook"><img src="cooking-anita/icon-192.png" alt=""><div><h2>Cooking Anita</h2><p>Chop, stir and flip your way through Anita’s recipes.</p><span class="tag new" id="p-cook">New</span></div><span class="go">▶</span></a>
     <a class="game" href="locked-study/"><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#4a2e22"/><rect x="14" y="14" width="64" height="64" rx="6" fill="#b5523b"/><rect x="30" y="34" width="32" height="44" rx="3" fill="#6b4330"/><circle cx="56" cy="58" r="3" fill="#e0b24f"/><path d="M38 22a8 8 0 0 1 16 0v8H38z" fill="none" stroke="#e0b24f" stroke-width="4"/><rect x="34" y="28" width="24" height="12" rx="3" fill="#e0b24f"/></svg><div><h2>The Locked Study</h2><p>Find the clues and escape the room.</p><span class="tag">Puzzle</span></div><span class="go">▶</span></a>
   </div>
+  <details class="inst" id="inst"><summary>📲 Save Game Room to your phone</summary>
+    <button id="instBtn" hidden>Install Game Room</button>
+    <h3>Android (Chrome)</h3><ol><li>Tap <b>⋮</b> at the top right.</li><li>Tap <b>Install app</b> (or <b>Add to Home screen</b> → <b>Install</b>).</li><li>Open <b>Games</b> from your home screen.</li></ol>
+    <h3>iPhone (Safari)</h3><ol><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Games</b> from your home screen.</li></ol>
+    <p style="font-size:13px;margin:10px 0 0">Already have Tidy House saved? Your progress carries over. You can remove the old Tidy House icon once Game Room is installed.</p>
+  </details>
   <p class="foot">Each game saves its own progress on this phone.</p>
 </div>
 <script>
 try{const t=JSON.parse(localStorage.getItem('tidy-house-5')||'null');if(t&&t.stars){const n=t.stars.filter(Boolean).length;if(n)document.getElementById('p-tidy').textContent=`${n} room${n>1?'s':''} tidied`}}catch(e){}
 try{const c=JSON.parse(localStorage.getItem('car-park-jam')||'null');if(c&&c.best){const e=document.getElementById('p-car');e.textContent=`Level ${c.best} reached`;e.classList.remove('new')}}catch(e){}
 try{const k=JSON.parse(localStorage.getItem('cooking-anita')||'null');if(k&&k.medals){const n=Object.keys(k.medals).length;if(n){const e=document.getElementById('p-cook');e.textContent=`${n} recipe${n>1?'s':''} cooked`;e.classList.remove('new')}}}catch(e){}
+{const inApp=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone,d=document.getElementById('inst');
+ if(inApp)d.hidden=true;else if(/[?&]install=1/.test(location.search)){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth'}),300)}
+ let ev=null;const b=document.getElementById('instBtn');addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
+ b.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice.catch(()=>{});ev=null;b.hidden=true}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
