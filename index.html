@@ -65,6 +65,7 @@ html[data-theme=dark] .inst{background:#ffffff12}
     <a class="game" href="car-jam/"><img src="car-jam/icon-192.png" alt=""><div><h2>Car Park Jam</h2><p>Get the cars out and give everyone a ride.</p><span class="tag new" id="p-car">New</span></div><span class="go">▶</span></a>
     <a class="game" href="cooking-anita/" id="g-cook"><img src="cooking-anita/icon-192.png" alt=""><div><h2>Cooking Anita</h2><p>Chop, stir and flip your way through Anita’s recipes.</p><span class="tag new" id="p-cook">New</span></div><span class="go">▶</span></a>
     <a class="game" href="daily-word/"><img src="daily-word/icon-192.png" alt=""><div><h2>Daily Word</h2><p>Guess the five-letter word in six tries. Three new words every day.</p><span class="tag new" id="p-word">New today</span></div><span class="go">▶</span></a>
+    <a class="game" href="cosmic-jellies/"><img src="cosmic-jellies/icon-192.png" alt=""><div><h2>Cosmic Jellies</h2><p>Pop the space jellies before they land on Moon Base.</p><span class="tag new" id="p-jelly">New</span></div><span class="go">▶</span></a>
     <a class="game" href="locked-study/"><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#4a2e22"/><rect x="14" y="14" width="64" height="64" rx="6" fill="#b5523b"/><rect x="30" y="34" width="32" height="44" rx="3" fill="#6b4330"/><circle cx="56" cy="58" r="3" fill="#e0b24f"/><path d="M38 22a8 8 0 0 1 16 0v8H38z" fill="none" stroke="#e0b24f" stroke-width="4"/><rect x="34" y="28" width="24" height="12" rx="3" fill="#e0b24f"/></svg><div><h2>The Locked Study</h2><p>Find the clues and escape the room.</p><span class="tag">Puzzle</span></div><span class="go">▶</span></a>
   </div>
   <details class="inst" id="inst"><summary>📲 Save Game Room to your phone</summary>
@@ -85,6 +86,7 @@ try{const k=JSON.parse(localStorage.getItem('cooking-anita')||'null');if(k&&k.me
  b.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice.catch(()=>{});ev=null;b.hidden=true}}
 try{const w=JSON.parse(localStorage.getItem('daily-word')||'null'),d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,e=document.getElementById('p-word');
  if(w&&w.days){const n=[0,1,2].filter(i=>w.days[`${k}:${i}`]&&w.days[`${k}:${i}`].done).length;if(n){e.textContent=`${n}/3 played today`+(w.streak&&w.last===k?` · 🔥 ${w.streak} day streak`:'');e.classList.remove('new')}else if(w.streak){e.textContent=`🔥 ${w.streak} day streak · play today!`}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem('cosmic-jellies')||'null');if(j&&j.best){const e=document.getElementById('p-jelly');e.textContent=`Best: ${j.best}`;e.classList.remove('new')}}catch(e){}
 {const b=document.getElementById('themeB'),u=()=>b.textContent=GRTheme.label();u();b.onclick=()=>{GRTheme.cycle();u()}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
