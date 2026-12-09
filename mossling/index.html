@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mossling">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3a9a63">
+<title>Mossling</title>
+<script src="../theme.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* Mossling: a pocket virtual pet with an old-school pixel screen.
+   It lives in real time, even while the game is closed: it gets hungry and bored, makes messes, falls ill,
+   goes to bed on its own at night, and grows into different forms depending on how well it was looked after. */
+:root{--ink:#24352b;--bg:#e9f3ea;--card:#fff;--shell:#8fdcab;--shell2:#5fb884}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:#1f5a39;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.app{height:var(--app-h,100dvh);max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) max(env(safe-area-inset-bottom),12px) env(safe-area-inset-left)}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#5cc283,#3a9a63);color:#fff;border-bottom:4px solid var(--ink);flex:none}
+.top h1{flex:1;margin:0;font:800 clamp(18px,6vw,24px)/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0004;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{display:block;font:800 12px/1.2 Nunito,sans-serif;opacity:.9;text-shadow:none}
+.ib{min-width:44px;height:44px;border-radius:12px;border:0;background:#ffffff33;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+button:focus-visible,.ib:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* the handheld */
+.wrap{flex:1;min-height:0;display:grid;place-items:center;padding:10px}
+.shell{width:min(100%,calc((var(--app-h,100dvh) - 90px)*.72));max-height:100%;background:radial-gradient(circle at 30% 15%,#ffffff66,transparent 45%),linear-gradient(var(--shell),var(--shell2));border:4px solid var(--ink);border-radius:42px 42px 56px 56px;padding:14px 14px 16px;box-shadow:0 8px 0 var(--ink),inset 0 -8px 0 #0002;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:center;justify-content:space-between;font:800 13px/1 'Baloo 2',sans-serif;letter-spacing:.18em;color:#24352bcc;padding:0 8px}
+.lamp{width:16px;height:16px;border-radius:50%;background:#7a4040;border:3px solid var(--ink);transition:background .2s}
+.lamp.on{background:#ff4d4d;box-shadow:0 0 10px #ff4d4d;animation:lamp .8s steps(2) infinite}
+@keyframes lamp{50%{background:#7a4040;box-shadow:none}}
+.bezel{background:#3c4640;border:4px solid var(--ink);border-radius:20px;padding:10px;position:relative}
+#lcd{display:block;width:100%;aspect-ratio:5/3;border-radius:6px;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
+.lcdtxt{position:absolute;inset:10px;border-radius:6px;background:#a7b68f;color:#1e2a1c;font:28px/1 VT323,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:6px;cursor:pointer}
+.lcdtxt b{font-weight:400;font-size:clamp(26px,9vw,40px);line-height:1;letter-spacing:.04em}
+.lcdtxt .row{display:flex;gap:6px;justify-content:center;width:100%}
+.lcdtxt button{font:inherit;background:none;border:3px solid #1e2a1c;border-radius:6px;color:#1e2a1c;padding:4px 12px;cursor:pointer;min-height:44px;flex:1;max-width:46%}
+.lcdtxt .meter{width:80%;height:16px;border:3px solid #1e2a1c;padding:2px}.lcdtxt .meter i{display:block;height:100%;background:#1e2a1c}
+.lcdtxt small{font-size:20px;opacity:.8}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.k{aspect-ratio:1;max-height:64px;border:3px solid var(--ink);border-radius:50%;background:#fdfbf2;color:var(--ink);font:800 10px/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;justify-self:center;width:100%}
+.k i{font-style:normal;font-size:clamp(18px,6vw,24px);line-height:1}
+.k:active{translate:0 3px;box-shadow:0 1px 0 var(--ink)}
+.k.dim{opacity:.5}
+.toast{position:absolute;left:50%;top:110px;translate:-50% 0;background:var(--ink);color:#fff;font-weight:800;padding:10px 16px;border-radius:12px;z-index:30;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;max-width:90%}
+.toast.on{opacity:1}
+/* cards */
+.ov{position:absolute;inset:0;background:#24352b99;display:none;place-items:center;padding:16px;z-index:20}
+.ov.on{display:grid}
+.card{background:var(--card);border:4px solid var(--ink);border-radius:22px;padding:18px;text-align:center;width:100%;max-width:380px;max-height:100%;overflow:auto;box-shadow:0 8px 0 var(--ink)}
+.card h2{margin:0 0 6px;font:800 26px/1.1 'Baloo 2',sans-serif}
+.card p{margin:0 0 10px}
+.card img.px{width:160px;image-rendering:pixelated;border-radius:8px;border:3px solid var(--ink);display:block;margin:6px auto 10px}
+.btn{min-height:48px;border-radius:14px;border:3px solid var(--ink);background:linear-gradient(#5cc283,#3a9a63);color:#fff;font:800 16px Nunito,sans-serif;padding:0 18px;cursor:pointer;margin:4px;box-shadow:0 3px 0 var(--ink)}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn.red{background:linear-gradient(#f37a7a,#d64545)}
+.sws{display:flex;justify-content:center;gap:10px;margin:8px 0 12px;flex-wrap:wrap}
+.swc{width:44px;height:44px;border-radius:14px;border:3px solid var(--ink);cursor:pointer}
+.swc.on{box-shadow:0 0 0 4px #fff,0 0 0 7px var(--ink)}
+.nm{width:100%;max-width:240px;min-height:48px;border:3px solid var(--ink);border-radius:14px;font:800 20px Nunito,sans-serif;text-align:center;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:800;margin:10px 0}
+.sw input{width:24px;height:24px;flex:none}
+.sw small{display:block;font-weight:700;color:#5b6b60;font-size:13px}
+.help p,.help li{text-align:left;font-size:15px}.help ul{padding-left:20px;margin:0 0 10px}
+.tree{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.tree div{font-size:12px;font-weight:800}.tree img{width:100%;image-rendering:pixelated;border-radius:6px;border:2px solid var(--ink)}
+@media(prefers-reduced-motion:reduce){.lamp.on{animation:none}}
+/* dark mode: the handheld keeps its colours, the room around it goes dark */
+html[data-theme=dark]{--bg:#121a15;--card:#1b241e}
+html[data-theme=dark] body{background:#08100b;color:#e6f2ea}
+html[data-theme=dark] .top{background:linear-gradient(#2c6b47,#1f5034);border-bottom-color:#000}
+html[data-theme=dark] .shell{border-color:#000;box-shadow:0 8px 0 #000,inset 0 -8px 0 #0003}
+html[data-theme=dark] .card{color:#e6f2ea;border-color:#000;box-shadow:0 8px 0 #000}
+html[data-theme=dark] .btn{border-color:#000;box-shadow:0 3px 0 #000}
+html[data-theme=dark] .btn.alt,html[data-theme=dark] .nm{background:#26322a;color:#e6f2ea;border-color:#000}
+html[data-theme=dark] .toast{background:#e6f2ea;color:#121a15}
+html[data-theme=dark] .sw small{color:#a9bdb0}
+</style>
+<script>
+/* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
+(function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top"><a class="ib" href="../" aria-label="All games">🏠</a><h1 id="title">Mossling<small id="sub"></small></h1><button class="ib" id="helpB" aria-label="How to play">?</button><button class="ib" id="setB" aria-label="Settings">⚙️</button></div>
+  <div class="wrap"><div class="shell" id="shell">
+    <div class="brand"><span>MOSSLING</span><span class="lamp" id="lamp" title="Needs you"></span></div>
+    <div class="bezel"><canvas id="lcd" width="320" height="192" aria-label="Your Mossling"></canvas><div class="lcdtxt" id="txt" hidden></div></div>
+    <div class="pad" id="pad">
+      <button class="k" data-k="feed"><i>🍙</i>Feed</button>
+      <button class="k" data-k="play"><i>🪨</i>Play</button>
+      <button class="k" data-k="clean"><i>🧽</i>Clean</button>
+      <button class="k" data-k="meds"><i>🌿</i>Medicine</button>
+      <button class="k" data-k="light"><i>💡</i>Light</button>
+      <button class="k" data-k="stats"><i>💚</i>Status</button>
+      <button class="k" data-k="scold"><i>✋</i>Scold</button>
+      <button class="k" data-k="care"><i>🧺</i>Day care</button>
+    </div>
+  </div></div>
+  <div class="toast" id="toast"></div>
+  <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const MIN=6e4,HOUR=36e5,DAY=864e5;
+
+/* ---------- sound: square-wave beeps, like a pocket toy ---------- */
+let ac;const AC=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+function tone(f,d,delay=0,v=.035){const a=AC();if(!a||S.mute)return;try{const t=a.currentTime+delay+.005,o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(0,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SFX={click:()=>tone(1800,.03),call:()=>[0,.18,.36].forEach(d=>tone(2400,.09,d)),no:()=>{tone(400,.1);tone(300,.15,.12)},
+  yum:()=>[0,.12,.24].forEach(d=>tone(900,.05,d)),yay:()=>[1047,1319,1568,2093].forEach((f,i)=>tone(f,.1,i*.1)),
+  hop:()=>tone(1200,.05),bump:()=>tone(150,.15),grow:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.12,i*.13))};
+
+/* ---------- pixel art: '#' is a dark pixel, 'e' an eye pixel ---------- */
+const SPR={
+seed:`
+................
+................
+.......##.......
+........#.......
+......####......
+.....#....#.....
+....#......#....
+....#.#..#.#....
+...#........#...
+...#.######.#...
+...#........#...
+...#.######.#...
+....#......#....
+.....######.....
+................
+................`,
+mote:`
+................
+................
+................
+.......##.......
+......#..#......
+.......##.......
+........#.......
+.....######.....
+....#......#....
+...#.e....e.#...
+...#.e....e.#...
+...#..#..#..#...
+...#...##...#...
+....#......#....
+.....######.....
+................`,
+sproutle:`
+................
+....##....##....
+...#..#..#..#...
+....##.##.##....
+.......##.......
+....########....
+...#........#...
+..#..........#..
+..#..ee..ee..#..
+..#..ee..ee..#..
+.#............#.
+.#...#....#...#.
+.#....####....#.
+..#..........#..
+...##########...
+...##......##...`,
+leafkin:`
+......####......
+.....#....#.....
+......####......
+.......##.......
+.....######.....
+....#......#....
+...#..e..e..#...
+...#..e..e..#...
+...#...##...#...
+##..#......#..##
+#.##........##.#
+.#..#......#..#.
+....#......#....
+....#......#....
+.....######.....
+....##....##....`,
+mudlet:`
+................
+................
+................
+..........##....
+.........#..#...
+....######.##...
+..##......##....
+.#............#.
+#...e....e.....#
+#...e....e.....#
+#......##......#
+#.....#..#.....#
+.#............#.
+.#.#.#.#.#.#.#..
+..############..
+................`,
+bloomguard:`
+...#...##...#...
+..#.#.#..#.#.#..
+...#...##...#...
+...##########...
+..#..........#..
+.#..ee....ee..#.
+.#..ee....ee..#.
+.#............#.
+.#....####....#.
+..#..........#..
+#..#........#..#
+.##.#......#.##.
+....#......#....
+....#..##..#....
+....#..##..#....
+...###....###...`,
+thistlepup:`
+.#....#..#....#.
+.##..##..##..##.
+..############..
+.#............#.
+#..ee......ee..#
+#..ee......ee..#
+#..............#
+#...#.#..#.#...#
+#....#.##.#....#
+.#............#.
+..#.#.#..#.#.#..
+..#..........#..
+..#..##..##..#..
+..####....####..
+................
+................`,
+barkback:`
+.....######.....
+...##.#..#.##...
+..#..#....#..#..
+...##########...
+....#......#....
+....#.e..e.#....
+....#.e..e.#....
+....#......#....
+....#..##..#....
+..###......###..
+.#..#..#...#..#.
+....#...#..#....
+....#......#....
+...#........#...
+..#..#....#..#..
+..####....####..`,
+puddlecap:`
+................
+.....######.....
+...##.#..#.##...
+..#.##....##.#..
+.##############.
+...#........#...
+..#..e....e..#..
+..#..e....e..#..
+..#...####...#..
+..#..#....#..#..
+..#...####...#..
+...#........#...
+...#........#...
+....########....
+....##....##....
+................`};
+const ICO={poop:['...#.','..##.','.####','#.#.#','#####'],sick:['#.#.#','.###.','##.##','.###.','#.#.#'],
+  z:['####','..#.','.#..','#...','####'],bang:['##','##','##','..','##'],meal:['.####.','#....#','#.##.#','######','.####.','..##..'],
+  snack:['..#...','.####.','######','#.#.#.','.####.','.####.'],herb:['.###.','..#..','.###.','#...#','#.#.#','#...#','.###.'],
+  rock:['.##.','####','####'],spark:['.#.','###','.#.'],angry:['.#.#.','##.##','.....','##.##','.#.#.'],heart:['.#.#.','#####','#####','.###.','..#..'],
+  nest:['..##.#.##.#.##..','.##############.','#..............#','.#............#.','..############..']};
+const grid=s=>s.trim().split('\n').map(r=>r.padEnd(16,'.').slice(0,16));
+for(const k in SPR)SPR[k]=grid(SPR[k]);
+
+/* forms: what your Mossling can grow into */
+const FORMS={seed:{n:'Seed',st:0},mote:{n:'Mote',st:1},sproutle:{n:'Sproutle',st:2},leafkin:{n:'Leafkin',st:3},mudlet:{n:'Mudlet',st:3},
+  bloomguard:{n:'Bloomguard',st:4,d:'Perfect care and good manners.'},thistlepup:{n:'Thistlepup',st:4,d:'Well cared for, but a bit cheeky.'},
+  barkback:{n:'Barkback',st:4,d:'Missed some care, but well behaved.'},puddlecap:{n:'Puddlecap',st:4,d:'Missed a lot of care. Still loves you!'}};
+/* each life stage: how long it lasts (minutes), minutes per heart lost, minutes between messes, and bedtime (minutes after midnight) */
+const STAGE=[{n:'Seed',dur:1},{n:'Baby',dur:60,hun:6,hap:8,poo:25},{n:'Child',dur:1440,hun:60,hap:50,poo:180,bed:[1170,420]},
+  {n:'Teen',dur:2880,hun:75,hap:65,poo:210,bed:[1230,420]},{n:'Adult',dur:Infinity,hun:90,hap:80,poo:240,bed:[1260,450]}];
+const SHELLS=[['Mint','#8fdcab','#5fb884'],['Sky','#a9d6ff','#6aaee8'],['Peach','#ffc6a0','#f2955e'],['Lilac','#d3bdff','#a184ec'],['Lemon','#ffe68f','#f0c34a']];
+const NAMES=['Pip','Bramble','Fern','Nibs','Sprout','Mochi','Pebble','Juniper','Biscuit','Clover','Tumble','Wisp'];
+
+/* ---------- save ---------- */
+const KEY='mossling2';
+const fresh=()=>({v:2,name:'',shell:0,form:'',born:0,t:0,sm:0,hun:2,hap:2,disc:0,w:0,mist:0,mStage:0,hT:0,pT:0,poT:0,hr:0,starve:0,sickMin:0,
+  sick:0,naughty:0,sleep:false,light:true,poops:[],calls:{},snacks:[],pause:0,gone:null,news:[],gen:1,tree:[],rules:'pause',mute:false,seenHelp:false});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const stg=()=>FORMS[S.form]?FORMS[S.form].st:-1;
+const weight=()=>[1,5,10,20,30][Math.max(0,stg())]+S.w;
+const ageDays=()=>S.born?Math.floor((Date.now()-S.born)/DAY):0;
+const lifeMin=()=>(10-Math.min(5,Math.floor(S.mist/3)))*1440;
+
+/* ---------- time ----------
+   The pet is simulated minute by minute from the last time it was seen, so it carries on while the game is closed.
+   A need that comes up while you're here gives you 15 minutes to answer before it counts as a care mistake;
+   one that came up while the game was closed gives you an hour, since a phone can't beep from a closed web page. */
+function inBed(t,R){if(!R.bed)return false;const d=new Date(t),m=d.getHours()*60+d.getMinutes(),[a,b]=R.bed;return a>b?(m>=a||m<b):(m>=a&&m<b)}
+function minute(t,live){
+  if(S.gone||!S.form)return;
+  if(S.pause){if(t-S.pause<10*HOUR)return;S.pause=0;S.news.push(['care-end'])}
+  const st=stg(),R=STAGE[st];S.sm++;
+  if(st===0){if(S.sm>=R.dur)evolve('mote',t);return}
+  const bed=inBed(t,R);
+  if(bed&&!S.sleep){S.sleep=true;S.naughty=0}
+  if(!bed&&S.sleep){S.sleep=false;S.light=true;S.news.push(['morning'])}
+  if(!S.sleep){
+    if(++S.hT>=R.hun*(S.sick?.7:1)){S.hT=0;S.hun=Math.max(0,S.hun-1)}
+    if(++S.pT>=R.hap*(S.sick?.7:1)){S.pT=0;S.hap=Math.max(0,S.hap-1)}
+    if(++S.poT>=R.poo){S.poT=0;if(S.poops.length<4)S.poops.push(t)}
+    if(++S.hr>=60){S.hr=0;const old=S.poops.filter(p=>t-p>=HOUR).length;
+      if(!S.sick&&old&&Math.random()<.15*old)getSick();
+      if(st>=2&&!S.naughty&&S.disc<100&&S.hun>0&&S.hap>0&&Math.random()<.2){S.naughty=t;if(live)SFX.call()}}
+    S.starve=S.hun===0?S.starve+1:0;if(!S.sick&&S.starve>=180)getSick();
+    if(S.sick)S.sickMin++;
+    if(S.naughty&&t-S.naughty>=15*MIN)S.naughty=0;
+    if(S.rules!=='gentle'){if(S.sickMin>=720)return leave('sick',t);if(S.starve>=720)return leave('hungry',t)}}
+  const need={hunger:!S.sleep&&S.hun===0,happy:!S.sleep&&S.hap===0,light:S.sleep&&S.light};
+  for(const k in need){if(!need[k]){delete S.calls[k];continue}const c=S.calls[k];
+    if(!c){S.calls[k]={s:t,w:live?15:60};if(live)SFX.call()}else if(!c.m&&t-c.s>=c.w*MIN){c.m=1;S.mist++;S.mStage++}}
+  if(S.sm>=R.dur){if(st===1)evolve('sproutle',t);else if(st===2)evolve(S.mStage<=2?'leafkin':'mudlet',t);
+    else if(st===3)evolve(S.mStage<=2?(S.disc>=75?'bloomguard':'thistlepup'):(S.disc>=50?'barkback':'puddlecap'),t)}
+  else if(st===4&&S.sm>=lifeMin())leave('old',t)}
+function getSick(){S.sick=Math.random()<.4?2:1;S.sickMin=0}
+function evolve(f,t){S.form=f;S.sm=0;S.mStage=0;if(f==='mote'){S.born=t;S.hun=2;S.hap=2;S.light=true}S.news.push(['grow',f])}
+function leave(why,t){S.gone={why,t,form:S.form};S.tree.push({name:S.name,form:S.form,days:Math.max(1,Math.round((t-S.born)/DAY)),why});S.news.push(['gone'])}
+function catchUp(){const now=Date.now();if(!S.t)S.t=now;if(now-S.t>14*DAY)S.t=now-14*DAY;
+  const live=now-S.t<3*MIN;while(S.t+MIN<=now){S.t+=MIN;minute(S.t,live)}}
+
+/* ---------- the screen ---------- */
+const W=40,H=24,cv=$('lcd'),cx=cv.getContext('2d');let buf=new Uint8Array(W*H);
+const px=(x,y)=>{if(x>=0&&x<W&&y>=0&&y<H)buf[y*W+x]=1};
+function spr(g,x,y,o={}){let lastEye=-1;g.forEach((r,j)=>{if(r.includes('e'))lastEye=j});
+  g.forEach((r,j)=>[...r].forEach((c,i)=>{const X=o.flip?x+r.length-1-i:x+i;if(c==='#')px(X,y+j);else if(c==='e'&&(!o.closed||j===lastEye))px(X,y+j)}))}
+const PAL={on:['#a7b68f','#9aa984','#1e2a1c'],off:['#27302a','#2d372f','#8fa07a']};
+function flush(dark){const [bg,gh,fg]=dark?PAL.off:PAL.on,s=8;cx.fillStyle=bg;cx.fillRect(0,0,320,192);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){cx.fillStyle=buf[y*W+x]?fg:gh;cx.fillRect(x*s,y*s,s-1,s-1)}}
+let frame=0,pos=12,dir=1,anim=null,gameOn=false;
+function draw(){if(gameOn)return;buf.fill(0);const f=frame;
+  if(!S.form){flush();return}
+  if(S.gone){spr(SPR.seed,12,6+(f%4===0?1:0));spr(ICO.spark,4+(f%3)*2,3);spr(ICO.spark,32-(f%3)*2,6);flush();return}
+  if(anim){const a=anim;a.draw(f);flush(a.dark);return}
+  const st=stg(),g=SPR[S.form];
+  if(S.pause){spr(g,12,3,{closed:true});spr(ICO.nest,12,19);if(f%4<2)spr(ICO.z,32,2);flush();return}
+  if(st===0){spr(g,12+(f%6===0?-1:f%6===1?1:0),6);flush();return}
+  const dark=S.sleep&&!S.light;
+  if(S.sleep){spr(g,12,8,{closed:true});spr(ICO.z,30-(f%3),5-(f%3))}
+  else{const maxX=S.poops.length?13:24;
+    if(!S.sick&&f%2===0){if(Math.random()<.3)dir=-dir;pos=Math.max(0,Math.min(maxX,pos+dir*2))}
+    pos=Math.min(pos,maxX);spr(g,pos,8+(f%2),{flip:dir<0,closed:S.sick&&f%4===0})}
+  S.poops.forEach((p,i)=>{const x=i%2?29:35,y=i<2?19:13;spr(ICO.poop,x,y);if(f%2&&!S.sleep)px(x+2,y-2-(i%2))});
+  if(S.sick)spr(ICO.sick,34,1);
+  if(calling()&&f%2===0)spr(ICO.bang,1,1);
+  flush(dark)}
+setInterval(()=>{frame++;draw()},500);
+
+/* ---------- needs and the attention light ---------- */
+const calling=()=>!S.gone&&!S.pause&&(!!S.naughty||Object.values(S.calls).some(c=>!c.m));
+function hud(){const st=stg();
+  $('title').firstChild.textContent=S.form?S.name:'Mossling';
+  $('sub').textContent=!S.form?'':S.gone?'Gone back to the forest':S.pause?'At day care':st===0?'Hatching…':`${FORMS[S.form].n} · ${STAGE[st].n} · gen ${S.gen}`;
+  $('lamp').classList.toggle('on',calling());
+  document.querySelectorAll('.k').forEach(b=>b.classList.toggle('dim',!S.form||!!S.gone||stg()===0||(S.sleep&&!['light','stats','care'].includes(b.dataset.k))||(!!S.pause&&b.dataset.k!=='care')));
+  const sh=SHELLS[S.shell];$('shell').style.setProperty('--shell',sh[1]);$('shell').style.setProperty('--shell2',sh[2])}
+function toast(t,ms=1800){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms)}
+
+/* ---------- words on the pixel screen ---------- */
+let txtT=0,page=-1;
+function say(html,ms=1600,onTap){const e=$('txt');e.innerHTML=html;e.hidden=false;e.onclick=onTap||(()=>hideTxt());clearTimeout(txtT);if(ms)txtT=setTimeout(hideTxt,ms)}
+function hideTxt(){$('txt').hidden=true;clearTimeout(txtT);page=-1}
+const hearts=n=>'♥'.repeat(n)+'♡'.repeat(4-n);
+
+/* little scenes played on the screen, one step per frame (half a second) */
+function scene(len,fn,dark){return new Promise(done=>{const t0=frame;anim={dark,draw:f=>{const k=f-t0;fn(k);if(k>=len){anim=null;done()}}};draw()})}
+
+/* ---------- buttons ---------- */
+let busy=false;
+$('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;AC();SFX.click();act(b.dataset.k)});
+async function act(k){if(busy)return;
+  if(!S.form){plantCard();return}
+  if(S.gone){goneCard();return}
+  if(stg()===0){say('<b>HATCHING…</b><small>wait a moment</small>');return}
+  if(k==='care')return careBtn();
+  if(S.pause){say('<b>AT DAY CARE</b><small>tap 🧺 to bring it home</small>',2000);return}
+  if(k==='stats')return stats();
+  if(k==='light'){S.light=!S.light;hideTxt();if(!S.light&&!S.sleep)say('<b>LIGHTS OFF</b>',900);if(S.light&&S.sleep)say('<b>Zzz…</b><small>turn me off!</small>',900);save();hud();draw();return}
+  if(S.sleep){SFX.no();say('<b>Zzz…</b><small>sleeping till morning</small>',1500);return}
+  if(!S.light){say('<b>TOO DARK!</b><small>turn the 💡 on</small>');return}
+  if(k==='feed')return say(`<b>FEED</b><div class="row"><button data-f="meal">MEAL</button><button data-f="snack">SNACK</button></div>`,0,ev=>{const f=ev.target.closest('[data-f]');hideTxt();if(f)feed(f.dataset.f)});
+  if(k==='play')return hop();
+  if(k==='clean')return clean();
+  if(k==='meds')return meds();
+  if(k==='scold')return scold()}
+function refuse(){SFX.no();return scene(5,k=>{spr(SPR[S.form],12,8,{flip:k%2===1});spr(ICO.angry,30,2)})}
+async function feed(kind){busy=true;hideTxt();
+  if(S.naughty&&kind==='meal'){await refuse();say('<b>NO!</b><small>being naughty… ✋?</small>');busy=false;return}
+  if(kind==='meal'&&S.hun>=4){await refuse();say('<b>FULL!</b>');busy=false;return}
+  const food=kind==='meal'?ICO.meal:ICO.snack;
+  await scene(6,k=>{spr(SPR[S.form],18,8,{flip:true,closed:k%2===1});if(k<6)spr(food.map(r=>r.slice(0,Math.max(0,6-k))),6,14);if(k%2===1)SFX.yum()});
+  if(kind==='meal'){S.hun=Math.min(4,S.hun+1);S.w+=1}
+  else{S.hap=Math.min(4,S.hap+1);S.w+=2;S.snacks=S.snacks.filter(t=>Date.now()-t<HOUR);S.snacks.push(Date.now());
+    if(!S.sick&&S.snacks.length>=4&&Math.random()<.5){getSick();say('<b>TUMMY ACHE!</b><small>too many snacks</small>',2000)}}
+  busy=false;save();hud()}
+async function clean(){if(!S.poops.length){say('<b>ALL CLEAN</b>');return}busy=true;S.poops=[];
+  await scene(10,k=>{const x=W-k*4;spr(SPR[S.form],pos,8);for(let y=0;y<H;y++){px(x,y);px(x+1,y)}if(k%3===0)tone(600+k*80,.05)});
+  await scene(3,()=>{spr(SPR[S.form],pos,8);spr(ICO.spark,4,3);spr(ICO.spark,33,5)});busy=false;save();hud()}
+async function meds(){if(!S.sick){busy=true;await refuse();busy=false;say('<b>NOT SICK!</b>');return}busy=true;
+  await scene(5,k=>{spr(SPR[S.form],18,8,{closed:true});spr(ICO.herb,8+(k%2),10-k)});S.sick--;
+  if(!S.sick){S.sickMin=0;say('<b>ALL BETTER!</b>');SFX.yay()}else say('<b>ONE MORE DOSE</b>');busy=false;save();hud()}
+async function scold(){busy=true;await scene(4,k=>{spr(SPR[S.form],12,8,{closed:k%2===0});spr(ICO.angry,30,2)});
+  if(S.naughty){S.naughty=0;S.disc=Math.min(100,S.disc+25);say('<b>GOOD!</b><small>manners up</small>')}
+  else{S.hap=Math.max(0,S.hap-1);say('<b>?!</b><small>it wasn’t being naughty</small>')}busy=false;save();hud()}
+function careBtn(){if(S.pause){S.pause=0;S.t=Date.now();say('<b>WELCOME HOME!</b>');SFX.yay();save();hud();return}
+  if(S.rules==='classic'){say('<b>NO DAY CARE</b><small>turned off in ⚙️</small>',2000);return}
+  card(`<h2>Day care 🧺</h2><p>Drop ${S.name} at day care while you’re at school or work. Time stops for them: no hunger, no mess, no care mistakes.</p><p>Day care keeps them for up to <b>10 hours</b>, then sends them home. Tap 🧺 again to pick them up early.</p><button class="btn" id="dc">Drop off</button><button class="btn alt" data-c="close">Not now</button>`);
+  $('dc').onclick=()=>{close();catchUp();S.pause=Date.now();S.naughty=0;save();hud();say('<b>SEE YOU SOON!</b>')}}
+
+/* status pages: tap the screen or 💚 to flip through */
+const PAGES=[()=>`<b>${S.name.toUpperCase()}</b><small>${FORMS[S.form].n} · gen ${S.gen}</small><small>AGE ${ageDays()} · ${weight()}g</small>`,
+  ()=>`<small>HUNGRY</small><b>${hearts(S.hun)}</b>`,()=>`<small>HAPPY</small><b>${hearts(S.hap)}</b>`,
+  ()=>`<small>MANNERS</small><div class="meter"><i style="width:${S.disc}%"></i></div><small>${S.disc}%</small>`,
+  ()=>`<small>CARE MISTAKES</small><b>${S.mist}</b>${S.sick?'<small>feeling poorly 🌿</small>':''}`];
+function stats(){const p=(page+1)%(PAGES.length+1);if(p===PAGES.length){hideTxt();return}say(PAGES[p](),0,()=>stats());page=p}
+
+/* ---------- the hop game: jump the rolling pebbles ---------- */
+async function hop(){if(S.naughty){busy=true;await refuse();say('<b>WON’T PLAY!</b><small>being naughty… ✋?</small>');busy=false;return}
+  if(S.sick){say('<b>TOO POORLY</b><small>give medicine 🌿</small>');return}
+  busy=true;gameOn=true;let score=0,n=0,jump=-1,rock=null,dead=0;const ROCKS=8;
+  const jumpNow=()=>{if(jump<0){jump=0;SFX.hop()}};cv.onclick=jumpNow;hideTxt();
+  const kd=e=>{if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();jumpNow()}};addEventListener('keydown',kd);
+  const pad=e=>{if(e.target.closest('.k')){e.stopPropagation();jumpNow()}};$('pad').addEventListener('click',pad,true);
+  const JUMP=18,jy=()=>jump<0?0:Math.round(Math.sin(Math.PI*jump/JUMP)*8);
+  await new Promise(done=>{let last=performance.now(),acc=0;
+    const step=now=>{acc+=now-last;last=now;while(acc>=70){acc-=70;
+        if(!rock&&n<ROCKS){rock={x:W+Math.floor(Math.random()*12),hit:false};n++}
+        if(rock){rock.x--;if(!rock.hit&&rock.x<=11&&rock.x>=4&&jy()<2){rock.hit=true;dead=6;SFX.bump()}
+          if(rock.x<-4){if(!rock.hit){score++;SFX.click()}rock=null}}
+        if(jump>=0&&++jump>JUMP)jump=-1;if(dead)dead--}
+      buf.fill(0);spr(SPR[S.form],1,8-jy(),{closed:dead>0});if(rock)spr(ICO.rock,rock.x,21);window.__mlRock=rock;for(let x=0;x<W;x+=3)px(x,23);
+      for(let i=0;i<score;i++)px(W-2-i*2,0);flush();
+      if(n>=ROCKS&&!rock){done();return}requestAnimationFrame(step)};requestAnimationFrame(step)});
+  cv.onclick=null;removeEventListener('keydown',kd);$('pad').removeEventListener('click',pad,true);gameOn=false;
+  const win=score>=5;S.w=Math.max(0,S.w-1);if(win)S.hap=Math.min(4,S.hap+1);
+  if(win){SFX.yay();await scene(4,k=>{spr(SPR[S.form],12,8-(k%2)*3);spr(ICO.heart,32,3)})}else SFX.no();
+  say(`<b>${score}/${ROCKS}</b><small>${win?'YOU WIN! ♥':'TRY AGAIN!'}</small>`,1800);busy=false;save();hud()}
+
+/* ---------- cards ---------- */
+function card(h){$('card').innerHTML=h;$('ov').classList.add('on')}
+const close=()=>$('ov').classList.remove('on');
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'&&S.form&&!S.gone){close();return}const b=e.target.closest('[data-c]');if(b&&b.dataset.c==='close')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.form&&!S.gone)close()});
+/* a picture of a form, drawn like the pixel screen */
+function pic(form,closed){const c=document.createElement('canvas');c.width=160;c.height=160;const g=c.getContext('2d'),s=10;
+  g.fillStyle='#a7b68f';g.fillRect(0,0,160,160);SPR[form].forEach((r,j)=>[...r].forEach((ch,i)=>{g.fillStyle=ch==='#'||(ch==='e'&&!closed)?'#1e2a1c':'#9aa984';g.fillRect(i*s,j*s,s-1,s-1)}));return c.toDataURL()}
+
+function plantCard(){let sh=S.shell,name=NAMES[Math.floor(Math.random()*NAMES.length)];
+  const draw=()=>{card(`<h2>${S.gen>1?'A new seed! 🌱':'A Mossling seed! 🌱'}</h2><p>Pick a colour for your handheld and a name for your new friend.</p>
+    <div class="sws">${SHELLS.map(([n,a,b],i)=>`<button class="swc ${i===sh?'on':''}" data-sh="${i}" style="background:linear-gradient(${a},${b})" aria-label="${n}"></button>`).join('')}</div>
+    <img class="px" src="${pic('seed')}" alt="">
+    <input class="nm" id="nm" maxlength="12" value="${name}" aria-label="Name"><p style="margin-top:8px"><button class="btn alt" id="dice">🎲 Another name</button></p>
+    <button class="btn" id="plant">Plant the seed</button>`);
+    $('card').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{name=$('nm').value;sh=+b.dataset.sh;S.shell=sh;hud();draw()});
+    $('dice').onclick=()=>{let n;do n=NAMES[Math.floor(Math.random()*NAMES.length)];while(n===name);name=n;$('nm').value=n};
+    $('plant').onclick=()=>{AC();name=$('nm').value.trim().slice(0,12)||'Pip';const keep={shell:sh,gen:S.gen,tree:S.tree,rules:S.rules,mute:S.mute,seenHelp:S.seenHelp};
+      S=Object.assign(fresh(),keep);S.name=name[0].toUpperCase()+name.slice(1);S.form='seed';S.t=Date.now();save();close();hud();
+      say('<b>PLANTED!</b><small>it hatches in a minute</small>',2500);if(!S.seenHelp){S.seenHelp=true;save();setTimeout(helpCard,2600)}}};
+  draw()}
+function goneCard(){const g=S.gone,days=Math.max(1,Math.round((g.t-S.born)/DAY));
+  const why={old:`${S.name} lived a long, happy life (${days} day${days>1?'s':''}) and has gone back to the forest. 🌲`,
+    sick:`${S.name} was poorly for too long and went back to the forest to get better. 🌲`,hungry:`${S.name} got too hungry and went off to the forest to find food. 🌲`}[g.why];
+  card(`<h2>Goodbye, ${S.name}</h2><img class="px" src="${pic(g.form,g.why!=='old')}" alt=""><p>${why}</p><p>They left a seed behind for you!</p><button class="btn" id="again">Plant the seed</button>`);
+  $('again').onclick=()=>{S.gen++;S.gone=null;S.form='';save();plantCard()}}
+function growCard(f){const st=FORMS[f].st;SFX.grow();
+  card(`<h2>${f==='mote'?`${S.name} hatched! 🎉`:`${S.name} grew up! 🎉`}</h2><img class="px" src="${pic(f)}" alt=""><p>${S.name} is now a <b>${FORMS[f].n}</b> (${STAGE[st].n}).</p>${FORMS[f].d?`<p>${FORMS[f].d}</p>`:''}
+   ${st===1?'<p>Babies get hungry fast! Keep an eye on it for the next hour.</p>':''}${st===2?'<p>From now on it goes to bed at night. Turn the 💡 off when it’s asleep.</p>':''}<button class="btn" data-c="close">Yay!</button>`)}
+const helpCard=()=>card(`<div class="help"><h2>Looking after a Mossling</h2>
+  <p>Your Mossling lives on its own clock, even when this game is closed, just like an old pocket pet.</p>
+  <ul><li>🍙 <b>Meal</b> fills hunger, <b>snack</b> adds happiness (too many snacks gives a tummy ache).</li>
+  <li>🪨 <b>Play</b>: tap to jump the pebbles. Win to add happiness.</li>
+  <li>🧽 <b>Clean</b> up messes, or it may fall ill. 🌿 <b>Medicine</b> makes it better.</li>
+  <li>💡 It goes to bed by itself at night. Turn the light off, and it wakes up in the morning.</li>
+  <li>✋ Sometimes it’s naughty: it calls you but refuses food and games. <b>Scold</b> it then to teach manners.</li>
+  <li>🔴 The red light means it needs you. Answer within 15 minutes (an hour if the game was closed) or it’s a <b>care mistake</b>.</li>
+  <li>🧺 <b>Day care</b> stops time for up to 10 hours, for school or work.</li></ul>
+  <p>🌱 It grows from Seed to Baby (1 hour) to Child (1 day) to Teen (2 days) to Adult. Fewer care mistakes and better manners make a better grown-up. There are 4 different adults to find!</p><button class="btn" data-c="close">Got it</button></div>`);
+$('helpB').onclick=helpCard;
+$('setB').onclick=()=>{card(`<h2>Settings</h2>
+  <label class="sw">Look<button class="btn alt" id="sTheme" style="min-height:40px;margin:0">${GRTheme.label()}</button></label>
+  <label class="sw">Sound<input type="checkbox" id="sSnd" ${S.mute?'':'checked'}></label>
+  <label class="sw"><span>Can run away<small>If it’s left sick or starving for 12 hours it goes back to the forest</small></span><input type="checkbox" id="sRun" ${S.rules!=='gentle'?'checked':''}></label>
+  <label class="sw"><span>Day care<small>Lets you pause time for up to 10 hours</small></span><input type="checkbox" id="sCare" ${S.rules!=='classic'?'checked':''}></label>
+  ${S.tree.length?`<p style="text-align:left;font-weight:800;margin:12px 0 0">Family tree</p><div class="tree">${S.tree.map(p=>`<div><img src="${pic(p.form,p.why!=='old')}" alt="">${p.name}<br>${FORMS[p.form].n} · ${p.days}d</div>`).join('')}</div>`:''}
+  ${S.form&&!S.gone?`<button class="btn alt" id="sNew">🌱 Start again with a new seed</button>`:''}<br><button class="btn" data-c="close">Done</button>`);
+  $('sTheme').onclick=e=>{e.preventDefault();GRTheme.cycle();e.target.textContent=GRTheme.label()};$('sSnd').onchange=e=>{S.mute=!e.target.checked;save()};
+  const rules=()=>{const run=$('sRun').checked,care=$('sCare').checked;S.rules=!run?'gentle':care?'pause':'classic';$('sCare').checked=S.rules!=='classic';if(S.rules==='classic'&&S.pause){S.pause=0;S.t=Date.now()}save();hud()};$('sRun').onchange=rules;$('sCare').onchange=rules;
+  if($('sNew'))$('sNew').onclick=()=>{card(`<h2>Start again?</h2><p>${S.name} will wave goodbye 👋 and you’ll get a new seed. This can’t be undone.</p><button class="btn red" id="sYes">Yes, new seed</button><button class="btn alt" data-c="close">Keep ${S.name}</button>`);
+    $('sYes').onclick=()=>{S.gen++;S.form='';save();plantCard()}}};
+
+/* ---------- the clock ---------- */
+function news(){const n=S.news;S.news=[];let shown=false;
+  for(const [k,f] of n){if(k==='gone'){goneCard();shown=true}}
+  if(!shown){const g=n.filter(([k])=>k==='grow').pop();if(g){growCard(S.form);shown=true}}
+  if(!shown&&n.some(([k])=>k==='morning'))toast(`Good morning, ${S.name}! ☀️`);if(!shown&&n.some(([k])=>k==='care-end'))toast(`${S.name} is home from day care`)}
+function tick(){if(busy)return;catchUp();news();hud();save()}
+setInterval(tick,5000);
+cv.addEventListener('click',()=>{if(busy||anim||gameOn)return;AC();if(!S.form)return plantCard();if(S.gone)return goneCard();if(stg()===0){SFX.click();frame++;draw();return}
+  if(!S.sleep&&!S.pause){SFX.click();dir=-dir}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else tick()});addEventListener('pagehide',save);
+const away=S.form&&!S.gone?(Date.now()-S.t)/HOUR:0;
+tick();draw();
+if(!S.form)plantCard();else if(S.gone&&!$('ov').classList.contains('on'))goneCard();else if(!S.gone&&away>3&&!S.pause&&!$('ov').classList.contains('on'))toast(`${S.name} missed you! 💚`,2200);
+window.__ml={get S(){return S},set S(v){S=v},minute,catchUp,tick,hud,draw,act,pic,FORMS,SPR};
+}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
