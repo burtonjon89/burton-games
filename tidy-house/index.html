@@ -610,7 +610,6 @@ function hintNow(quiet){if(!G||G.over)return;const free=G.items.filter(t=>!t.gon
   if(!quiet)say(good?'That one goes in a crate':'Nothing free matches a crate, so park one in the tray')}
 $('hint').onclick=()=>{SFX.click();hintNow()};
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
-  if(k==='gate'){if(b.dataset.v==='1'){$('ov').classList.remove('on');setWho('grown')}else{SFX.blocked();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400)}return}
   if(k==='next')start(G.id+1);if(k==='retry')start(G.id,G.mode);if(k==='map')showMap();if(k==='house')showHouse();if(k==='close')$('ov').classList.remove('on');
   if(k==='play')start(+b.dataset.l,'classic');if(k==='timed')start(+b.dataset.l,'timed');
   if(k==='free'){if(!pay('undo'))return;putBack(3);G.over=false;$('ov').classList.remove('on');renderAll();say('Three things went back on the heap')}});
@@ -620,13 +619,13 @@ function showMap(){
   G=null;clearInterval(tick);show('map');$('ov').classList.remove('on');$('ttl').textContent='Tidy House';setCoins();
   let n=0;while(P.stars[n])n++;const shown=Math.max(HAND,n+1),d=today().k,dd=P.daily===d;
   $('app').dataset.who=who;
-  $('map').innerHTML=`<div class="who"><button data-who="kids" class="${kid()?'on':''}">🧸 Kids</button><button data-who="grown" class="${kid()?'':'on'}">🏠 Grown-up</button></div>${kid()?'<p class="whohint">Grown-ups: tap Grown-up to switch back</p>':''}
+  $('map').innerHTML=`<div class="who"><button data-who="kids" class="${kid()?'on':''}">🧸 Kids</button><button data-who="grown" class="${kid()?'':'on'}">🏠 Grown-up</button></div>
    <button class="daily" data-l="daily"><svg viewBox="-42 -42 84 84">${D.lollipop('#ffd166')}</svg><span><b>Daily Room</b><br>${dd?'Done today! Play again for practice':'A new heap every day · bonus coins'}${P.streak>1?` · 🔥 ${P.streak}`:''}</span></button>
    <div class="grid">${Array.from({length:shown},(_,i)=>{const L=level(i),lock=!unlocked(i),st=P.stars[i]||0,bonus=i>=HAND,k=L.kinds[0];
      return `<button class="lv${lock?' lock':''}${bonus?' bonus':''}" data-l="${i}"><span class="n">${i+1}</span><svg viewBox="-42 -42 84 84" style="background:${L.wall}">${lock?'<path d="M-12-2v-8a12 12 0 0 1 24 0v8" stroke="#9a8c80" stroke-width="5" fill="none"/><rect x="-16" y="-2" width="32" height="24" rx="4" fill="#9a8c80"/>':D[k](PAL[k]?PAL[k][1]||PAL[k][0]:0)}</svg>${L.name}<span class="st">${[1,2,3].map(j=>j<=st?'★':'<i>★</i>').join('')}</span>${P.best[i]?`<span class="bt">⏱ ${fmt(P.best[i])}</span>`:''}</button>`}).join('')}</div>
    ${n>=HAND&&!kid()?'<div class="soon"><b>More hand-made rooms are coming soon!</b><br>Bonus rooms keep going until then.</div>':''}`;
 }
-$('map').addEventListener('click',e=>{const w=e.target.closest('button[data-who]');if(w){AC();if(w.dataset.who==='kids'&&!kid()){SFX.click();setWho('kids')}else if(w.dataset.who==='grown'&&kid()){SFX.click();grownGate()}return}
+$('map').addEventListener('click',e=>{const w=e.target.closest('button[data-who]');if(w){AC();if(w.dataset.who==='kids'&&!kid()){SFX.click();setWho('kids')}else if(w.dataset.who==='grown'&&kid()){SFX.click();setWho('grown')}return}
   const b=e.target.closest('[data-l]');if(!b)return;SFX.click();const v=b.dataset.l;
   if(v==='daily')return start('daily');const i=+v;if(!unlocked(i)){SFX.blocked();return}
   if(P.stars[i]&&!kid())card(`<h2>${level(i).name}</h2><p>How do you want to play?</p><button class="btn" data-k="play" data-l="${i}">Classic</button> <button class="btn" data-k="timed" data-l="${i}" style="background:#5c7cfa;box-shadow:0 3px 0 #3b5bdb">⏱ Beat the clock</button>${P.best[i]?`<p style="margin-top:8px">Best time ${fmt(P.best[i])}</p>`:''}<br><button class="btn alt" data-k="close">Back</button>`);
@@ -672,9 +671,6 @@ $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)re
 $('menu').onclick=()=>{if(G&&!G.over&&G.items.some(t=>t.gone))card(`<h2>Leave this room?</h2><p>Your progress in this round will be lost.</p><button class="btn" data-k="map">Leave</button> <button class="btn alt" data-k="close">Keep playing</button>`);else showMap()};
 /* ---------- players, sound toggle, confetti ---------- */
 function setWho(w){who=w;try{localStorage.setItem('tidy-house-who',w)}catch(e){}loadP();showMap();if(w==='grown')SFX.coin()}
-function grownGate(){const a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6),ans=a+b,opts=[ans];while(opts.length<4){const o=ans+Math.floor(Math.random()*9)-4;if(o>0&&!opts.includes(o))opts.push(o)}opts.sort((x,y)=>x-y);
-  card(`<h2>Grown-ups only</h2><p>To switch to the Grown-up player, what is <b>${a} + ${b}</b>?</p>${opts.map(o=>`<button class="btn${o===ans?'':' alt'}" style="min-width:64px" data-k="gate" data-v="${o===ans?1:0}">${o}</button>`).join('')}<br><button class="btn alt" data-k="close">Cancel</button>`);
-  $('card').querySelectorAll('[data-k="gate"]').forEach(x=>x.classList.add('alt'))}
 const sndUI=()=>{$('snd').textContent=muted?'🔇':'🔊';$('snd').setAttribute('aria-label',muted?'Sound off':'Sound on')};
 $('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('tidy-house-mute',muted?'1':'0')}catch(e){}sndUI();SFX.click()};sndUI();
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const app=$('app'),cs=['#ff7a6b','#ffd166','#5c7cfa','#5bb873','#f3a6b0','#9c6b8f'];
