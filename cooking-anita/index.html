@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ef6f5e">
 <title>Cooking Anita</title>
+<script src="../theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -82,6 +83,18 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @keyframes bob{50%{transform:translateY(-4px)}}
 .bob{animation:bob 1.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.card,.pop,.bob{animation:none}}
+/* dark mode: evening kitchen; the cooking scenes stay bright so food is easy to see */
+html[data-theme=dark] {--ink:#f3e6dc}
+html[data-theme=dark] body{background:#1a1210}
+html[data-theme=dark] .bubble,.bubble::after,.rc,.opt,.card{background:#2b211d;color:#f3e6dc}
+html[data-theme=dark] .bubble,.bubble::after,.rc,.opt,.card,.big,.steps i,.tbar,#stage{border-color:#000}
+html[data-theme=dark] .rc,.opt{box-shadow:0 4px 0 #000}
+html[data-theme=dark] .rc.bonus{background:linear-gradient(#3a2f1e,#2b211d)}
+html[data-theme=dark] .rc .st{color:#c7b2a4}
+html[data-theme=dark] .big.alt{background:linear-gradient(#3a2e29,#2b211d);color:#f3e6dc}
+html[data-theme=dark] .sw{background:#3a2e29;color:#f3e6dc}
+html[data-theme=dark] .steps i{background:#3a2e29}.tbar{background:#3a2e29}
+html[data-theme=dark] .hint{color:#f3e6dc}
 </style>
 <script>
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
@@ -321,7 +334,7 @@ const OPTS=[
  {k:'hat',n:'Chef’s hat',o:[[0,'No'],[1,'Yes',5]]},
  {k:'kitchen',n:'Kitchen',o:[['cream','Cream'],['mint','Mint',2],['pink','Pink',7],['sunny','Sunny',10],['night','Night',15]]}
 ];
-function applyKitchen(){const k=KITCHEN[P.look.kitchen]||KITCHEN.cream;$('app').style.background=`${k[0]} repeating-linear-gradient(90deg,transparent 0 47px,${k[1]} 47px 49px)`}
+function applyKitchen(){const dk=window.GRTheme&&GRTheme.isDark(),k=dk&&(P.look.kitchen||'cream')==='cream'?KITCHEN.night:KITCHEN[P.look.kitchen]||KITCHEN.cream;$('app').style.background=`${k[0]} repeating-linear-gradient(90deg,transparent 0 47px,${k[1]} 47px 49px)`}
 function showEdit(){show('edit');$('ttl').textContent='Make Anita';drawEdit()}
 function drawEdit(){const L=P.look,pts=points();
   $('edit').innerHTML=`<div class="scroll"><div class="ed"><svg class="pv" viewBox="0 0 200 240">${anita('smile')}</svg>
@@ -564,6 +577,7 @@ function timingGame(o){return new Promise(res=>{let i=0,a=0,dir=1,raf,scores=[],
     if(i>=o.n){TT.stop();cancelAnimationFrame(raf);ctl('');res(scores.reduce((x,y)=>x+y,0)/scores.length);return}a=0;dir=1;lock=false;setCoach('smile',o.line(o.n-i))};
   $('tg').onclick=hitIt;stage.onpointerdown=hitIt})}
 
+addEventListener('themechange',()=>applyKitchen());
 showHome();
 window.__ca={GAMES,R,get RUN(){return RUN},cook,demo:(g,st,ri)=>{RUN={r:R[ri],i:ri,lvl:0,tops:[],scores:[]};show("play");GAMES[g](st,R[ri])}};
 }
