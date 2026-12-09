@@ -25,7 +25,7 @@ body{background:#5a3328;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--in
 .app{height:100dvh;width:min(100vw,calc(100dvh*.62));margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;
  background:#f7efe2 repeating-linear-gradient(90deg,transparent 0 47px,#e9dcc7 47px 49px),#f7efe2;background-size:auto;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--coral);color:#fff;z-index:3}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#ff8b7a,#ef6f5e 55%,#e35a48);border-bottom:4px solid #2a1d18;color:#fff;z-index:3}
 .top h1{flex:1;margin:0;font:800 22px/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{min-width:44px;height:44px;border-radius:12px;border:0;background:#fff3;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -34,15 +34,15 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 /* home */
 .hello{display:flex;align-items:flex-end;gap:6px;padding:8px 12px 0}
 .hello svg{width:140px;height:168px;flex:none}
-.bubble{position:relative;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 4px 0 #0001;font-weight:800;margin-bottom:40px}
-.bubble::after{content:"";position:absolute;left:-10px;bottom:16px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.bubble{position:relative;background:#fff;border-radius:18px;padding:10px 14px;border:3px solid #2a1d18;box-shadow:0 4px 0 #2a1d1840;font-weight:800;margin-bottom:40px}
+.bubble::after{content:"";position:absolute;left:-13px;bottom:14px;width:16px;height:16px;background:#fff;border-left:3px solid #2a1d18;border-bottom:3px solid #2a1d18;transform:rotate(45deg)}
 .btnrow{display:flex;gap:8px;padding:6px 12px}
-.big{flex:1;min-height:52px;border-radius:16px;border:0;background:var(--coral);color:#fff;font:800 17px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c24e3f}
-.big.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #e2d3bd}
+.big{flex:1;min-height:52px;border-radius:16px;border:3px solid #2a1d18;background:linear-gradient(#ff8b7a,#ef6f5e 60%,#de5444);color:#fff;font:800 17px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 #2a1d18,inset 0 3px 0 #ffffff55;text-shadow:0 2px 0 #0004}
+.big.alt{background:linear-gradient(#fff,#f3ebe0);color:var(--ink);text-shadow:none}
 .big:active{translate:0 2px;box-shadow:0 2px 0 #0002}
 .book{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 12px 16px}
-.rc{border:0;border-radius:18px;background:#fff;box-shadow:0 4px 0 #e2d3bd;padding:8px 8px 10px;cursor:pointer;font:800 15px 'Baloo 2',sans-serif;color:var(--ink);position:relative;text-align:center}
-.rc svg{width:100%;height:auto;aspect-ratio:1;display:block;border-radius:12px;background:#fdf4e6}
+.rc{border:3px solid #2a1d18;border-radius:18px;background:#fff;box-shadow:0 4px 0 #2a1d18;padding:8px 8px 10px;cursor:pointer;font:800 15px 'Baloo 2',sans-serif;color:var(--ink);position:relative;text-align:center}
+.rc svg{width:100%;height:auto;aspect-ratio:1;display:block;border-radius:12px;background:repeating-linear-gradient(45deg,#ffe7b3 0 14px,#ffdd9a 14px 28px);border:2px solid #2a1d1830}
 .rc .md{position:absolute;right:8px;top:8px;width:28px;height:28px}
 .rc.lock{opacity:.5}.rc.lock svg{filter:grayscale(1) brightness(1.1)}
 .rc .st{display:block;font:700 12px Nunito,sans-serif;color:#8a7466}
@@ -50,27 +50,27 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 /* avatar editor */
 .ed{display:flex;flex-direction:column;align-items:center;padding:8px 12px 16px;gap:8px}
 .ed .pv{width:190px;height:228px}
-.opt{width:100%;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 3px 0 #e2d3bd}
+.opt{width:100%;background:#fff;border-radius:16px;padding:8px 10px;border:3px solid #2a1d18;box-shadow:0 3px 0 #2a1d18}
 .opt b{display:block;font-size:14px;margin-bottom:4px}
 .sw{display:inline-grid;place-items:center;min-width:42px;height:42px;border-radius:12px;border:3px solid transparent;margin:2px;cursor:pointer;font:800 13px Nunito,sans-serif;background:#f6eee2;padding:0 8px;color:var(--ink)}
-.sw.sel{border-color:var(--coral)}
+.sw.sel{border-color:var(--coral);box-shadow:0 0 0 2px #2a1d18}
 .sw i{width:26px;height:26px;border-radius:50%;display:block;border:2px solid #0002}
 /* play */
 .coach{display:flex;align-items:flex-end;gap:4px;padding:6px 10px 0;min-height:104px}
 .coach svg{width:86px;height:104px;flex:none}
 .coach .bubble{margin-bottom:26px;font-size:15px;flex:1}
 .steps{display:flex;justify-content:center;gap:6px;padding:4px 0}
-.steps i{width:12px;height:12px;border-radius:50%;background:#e2d3bd}.steps i.on{background:var(--coral)}.steps i.ok{background:var(--mint)}
-.tbar{height:10px;margin:2px 14px 6px;background:#e9dcc7;border-radius:99px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--mint);width:100%}
+.steps i{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #2a1d18}.steps i.on{background:var(--coral)}.steps i.ok{background:var(--mint)}
+.tbar{height:16px;margin:2px 14px 6px;background:#fff;border-radius:99px;overflow:hidden;border:3px solid #2a1d18}.tbar i{display:block;height:100%;background:var(--mint);width:100%}
 .stagew{flex:1;min-height:0;display:grid;place-items:center;padding:0 10px}
-#stage{width:100%;max-height:100%;aspect-ratio:1;touch-action:none;display:block;border-radius:24px;background:#fff8ee;box-shadow:inset 0 0 0 4px #e9dcc7}
+#stage{width:100%;max-height:100%;aspect-ratio:1;touch-action:none;display:block;border-radius:24px;background:#ffd98a;border:4px solid #2a1d18;box-shadow:0 5px 0 #2a1d18;overflow:hidden}
 .hint{text-align:center;font-weight:800;padding:4px 12px;min-height:30px}
 .ctl{display:flex;gap:8px;padding:6px 12px 10px;min-height:64px}
 .ctl .big{min-height:54px}
 /* overlays */
 .ov{position:absolute;inset:0;background:#3a2a2499;display:none;place-items:center;padding:16px;z-index:9}
 .ov.on{display:grid}
-.card{background:#fff;border-radius:22px;padding:18px;max-height:100%;overflow:auto;text-align:center;width:100%;max-width:340px;box-shadow:0 20px 40px #0005;animation:pop .3s}
+.card{background:#fff;border-radius:22px;padding:18px;border:4px solid #2a1d18;max-height:100%;overflow:auto;text-align:center;width:100%;max-width:340px;box-shadow:0 20px 40px #0005;animation:pop .3s}
 .card h2{margin:0 0 6px;font:800 28px/1.1 'Baloo 2',sans-serif}.card p{margin:0 0 10px}
 .card svg.anita{width:120px;height:144px}
 .card .dish{width:200px;height:200px}
@@ -85,6 +85,19 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <filter id="ink" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="3.2" result="d"/><feFlood flood-color="#2a1d18"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="ink2" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feFlood flood-color="#2a1d18"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="gPot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7b66"/><stop offset=".5" stop-color="#e8372c"/><stop offset="1" stop-color="#b8201b"/></linearGradient>
+ <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfd6dd"/><stop offset="1" stop-color="#9aa5b1"/></linearGradient>
+ <radialGradient id="gPan" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#6a7682"/><stop offset=".7" stop-color="#3a434d"/><stop offset="1" stop-color="#252c33"/></radialGradient>
+ <linearGradient id="gStove" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f9cf7"/><stop offset="1" stop-color="#3f68d8"/></linearGradient>
+ <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#e9e3d6"/></linearGradient>
+ <linearGradient id="gWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0a35e"/><stop offset="1" stop-color="#b9773a"/></linearGradient>
+ <radialGradient id="gGloss" cx=".35" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <pattern id="pCounter" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#ffd98a"/><path d="M0 0h40v40" fill="none" stroke="#f2c46a" stroke-width="3"/></pattern>
+ <pattern id="pStove" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#gStove)"/><path d="M0 50L50 0" stroke="#ffffff22" stroke-width="10"/></pattern>
+</defs></svg>
 <div class="app" id="app">
   <div class="top"><a class="ib" href="../" aria-label="All games">🏠</a><button class="ib" id="back" aria-label="Back" hidden>‹</button><h1 id="ttl">Cooking Anita</h1><button class="ib" id="snd" aria-label="Sound on">🔊</button></div>
   <div class="screen" id="home"></div>
@@ -158,7 +171,7 @@ function anita(mood='smile',L=P.look){
   const mouth=mood==='happy'||mood==='wow'?`<path d="M84 126q16 22 32 0z" fill="#7a2d2a"/><path d="M90 133q10 6 20 0" fill="#e8807a"/>`:mood==='oops'?`<path d="M88 132q6-6 12 0t12 0" stroke="#7a2d2a" stroke-width="4" fill="none" stroke-linecap="round"/>`:`<path d="M86 126q14 12 28 0" stroke="${L.lips}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   const glasses=L.glasses===1?`<g fill="#fff3" stroke="#3a2a24" stroke-width="3.5"><circle cx="78" cy="104" r="15"/><circle cx="122" cy="104" r="15"/><path d="M93 104q7-5 14 0" fill="none"/></g>`:L.glasses===2?`<g fill="#fff3" stroke="#3a2a24" stroke-width="3.5"><rect x="62" y="92" width="32" height="24" rx="6"/><rect x="106" y="92" width="32" height="24" rx="6"/><path d="M94 102h12" fill="none"/></g>`:'';
   const hat=L.hat?`<path d="M58 70q-16-30 12-36q6-22 30-18q24-4 30 18q28 6 12 36z" fill="#fff"/><rect x="60" y="62" width="80" height="16" rx="5" fill="#fff"/><path d="M60 72h80" stroke="#e6ddd0" stroke-width="3"/>`:'';
-  return `${back}
+  return `<g filter="url(#ink2)">${back}
    <path d="M30 240q0-56 70-60q70 4 70 60z" fill="${L.top}"/><path d="M30 240q0-56 70-60q70 4 70 60z" fill="${shade}" opacity=".3"/>
    <rect x="88" y="152" width="24" height="32" fill="${s}"/><path d="M88 168q12 8 24 0v10q-12 6-24 0z" fill="${shade}"/>
    <path d="M56 240v-44q0-12 14-14h60q14 2 14 14v44z" fill="${L.apron}"/><path d="M70 182l-10-18M130 182l10-18" stroke="${L.apron}" stroke-width="6"/><rect x="80" y="208" width="40" height="24" rx="6" fill="#fff" opacity=".35"/><path d="M84 206h32" stroke="#fff" stroke-width="3" opacity=".5"/>
@@ -166,7 +179,7 @@ function anita(mood='smile',L=P.look){
    <ellipse cx="100" cy="104" rx="54" ry="58" fill="${s}"/>
    ${front}${hat}
    <circle cx="66" cy="122" r="9" fill="#f08a8a" opacity=".4"/><circle cx="134" cy="122" r="9" fill="#f08a8a" opacity=".4"/>
-   ${brows}${eyes}<path d="M98 112q-3 6 2 8" stroke="#0003" stroke-width="3" fill="none" stroke-linecap="round"/>${mouth}${glasses}`;
+   ${brows}${eyes}<path d="M98 112q-3 6 2 8" stroke="#0003" stroke-width="3" fill="none" stroke-linecap="round"/>${mouth}${glasses}</g>`;
 }
 const setCoach=(mood,text)=>{$('coachA').innerHTML=anita(mood);if(text!=null){$('say').textContent=text;$('say').classList.remove('pop');void $('say').offsetWidth;$('say').classList.add('pop')}};
 
@@ -193,6 +206,7 @@ function foodShape(f){const w=f.w,h=f.h;
 /* ---------- dishes (also used on the recipe cards) ---------- */
 const plate=(c='#fff')=>`<ellipse cx="200" cy="230" rx="170" ry="120" fill="#0001"/><ellipse cx="200" cy="220" rx="165" ry="115" fill="${c}"/><ellipse cx="200" cy="220" rx="130" ry="88" fill="none" stroke="#e8ddcc" stroke-width="4"/>`;
 const bowl=(c='#fff',fill='#e98a3a')=>`<ellipse cx="200" cy="300" rx="120" ry="30" fill="#0002"/><path d="M50 190q10 130 150 130t150-130z" fill="${c}"/><ellipse cx="200" cy="190" rx="150" ry="52" fill="${c}"/><ellipse cx="200" cy="192" rx="132" ry="42" fill="${fill}"/>`;
+const dishSVG=id=>INK(DISH[id]());
 const DISH={
  pancakes:()=>plate()+[0,1,2,3].map(i=>`<ellipse cx="200" cy="${250-i*22}" rx="110" ry="40" fill="#c98a3c"/><ellipse cx="200" cy="${244-i*22}" rx="106" ry="36" fill="#e9b05a"/>`).join('')+`<path d="M130 170q70 30 140 0q-10 40-30 60q-40 10-80 0q-20-20-30-60z" fill="#b5651d" opacity=".55"/>`,
  stirfry:()=>bowl('#2f3a4a','#c97b2f')+[...Array(16)].map((_,i)=>`<rect x="${100+(i*53)%200}" y="${170+(i*29)%40}" width="30" height="9" rx="4" fill="${['#f08a24','#e0453a','#3e9a4f','#f6d24a'][i%4]}" transform="rotate(${i*37} ${115+(i*53)%200} ${174+(i*29)%40})"/>`).join(''),
@@ -265,7 +279,7 @@ function showHome(){RUN&&RUN.stop&&RUN.stop();RUN=null;show('home');$('ttl').tex
   $('home').innerHTML=`<div class="scroll" style="padding:0"><div class="hello"><svg viewBox="0 0 200 240" class="bob">${anita('happy')}</svg><div class="bubble">${P.seen?lines[Math.floor(Math.random()*lines.length)]:'Hi! I’m Anita. Let’s cook something yummy together!'}</div></div>
    <div class="btnrow"><button class="big alt" id="toEdit">✏️ Dress up Anita</button></div>
    <p style="margin:2px 14px 6px;font-weight:800;text-align:center">⭐ ${points()} medal points${P.daily===today()?' · today’s special done ✓':''}</p>
-   <div class="book">${R.map((r,i)=>{const lock=!unlocked(i),m=P.medals[r.id]||0;const dly=!lock&&i===DI;return `<button class="rc${lock?' lock':''}${r.bonus?' bonus':''}" data-r="${i}" ${dly?'style="box-shadow:0 0 0 4px #f2b632,0 4px 0 #e2d3bd"':''}>${dly?'<span style="position:absolute;left:6px;top:6px;background:#f2b632;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">⭐ Today’s special</span>':''}<svg viewBox="0 0 400 400">${DISH[r.dish]()}</svg>${m?medalSVG(m).replace('class="medal"','class="md"'):''}${lock?'🔒 ':''}${r.name}<span class="st">${lock?(r.gold?`${r.why} (${golds}/${MAIN.length})`:r.bonus?r.why:'Finish the one before'):m?MEDN[m]+' medal':r.steps.length+' steps'}</span></button>`}).join('')}</div></div>`;
+   <div class="book">${R.map((r,i)=>{const lock=!unlocked(i),m=P.medals[r.id]||0;const dly=!lock&&i===DI;return `<button class="rc${lock?' lock':''}${r.bonus?' bonus':''}" data-r="${i}" ${dly?'style="box-shadow:0 0 0 4px #f2b632,0 4px 0 #e2d3bd"':''}>${dly?'<span style="position:absolute;left:6px;top:6px;background:#f2b632;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">⭐ Today’s special</span>':''}<svg viewBox="0 0 400 400">${dishSVG(r.dish)}</svg>${m?medalSVG(m).replace('class="medal"','class="md"'):''}${lock?'🔒 ':''}${r.name}<span class="st">${lock?(r.gold?`${r.why} (${golds}/${MAIN.length})`:r.bonus?r.why:'Finish the one before'):m?MEDN[m]+' medal':r.steps.length+' steps'}</span></button>`}).join('')}</div></div>`;
   P.seen=1;save();
   $('toEdit').onclick=()=>{SFX.click();showEdit()}}
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;AC();const i=+b.dataset.r;if(!unlocked(i)){SFX.miss();return}SFX.click();cook(i)});
@@ -311,7 +325,7 @@ const PRAISE=[[90,'Perfect!','wow'],[70,'Lovely!','happy'],[50,'Not bad!','smile
 async function cook(i){AC();const r=R[i];show('play');$('ttl').textContent=r.name;
   RUN={r,i,scores:[],helped:0,done:false,tops:[],stop:null,daily:dailyIdx(),lvl:P.medals[r.id]||0};askMotion();
   $('steps').innerHTML=r.steps.map(()=>'<i></i>').join('');
-  setCoach('happy',`Let’s make ${r.name}!`);hint('');ctl('');stage.innerHTML=DISH[r.dish]();await sleep(1300);
+  setCoach('happy',`Let’s make ${r.name}!`);hint('');ctl('');stage.innerHTML=COUNTER+dishSVG(r.dish);await sleep(1300);
   for(let s=0;s<r.steps.length;s++){if(!RUN||RUN.r!==r)return;const st=r.steps[s];
     $('steps').children[s].className='on';
     let sc=await GAMES[st.g](st,r);if(!RUN||RUN.r!==r)return;
@@ -332,7 +346,7 @@ function finish(){const r=RUN.r,avg=RUN.scores.reduce((a,b)=>a+b,0)/RUN.scores.l
   if(pts1>=STICK&&pts0<STICK)news.push('🎁 Unlocked: <b>heart & star stickers</b> for decorating');
   const nextI=R.findIndex((x,j)=>j>RUN.i&&unlocked(j)&&!P.medals[x.id]);
   SFX.fanfare();if(m>=2)confetti();
-  const dish=`<svg class="dish" viewBox="0 0 400 400">${DISH[r.dish]()}${RUN.tops.join('')}</svg>`;
+  const dish=`<svg class="dish" viewBox="0 0 400 400">${dishSVG(r.dish)}<g filter="url(#ink2)">${RUN.tops.join('')}</g></svg>`;
   card(`<h2>${['','Well done!','Great job!','Amazing!'][m]}</h2>${dish}<div>${medalSVG(m)}</div><p><b>${MEDN[m]} medal</b>${m>prev&&prev?' · new best!':''}<br>${RUN.helped?`Anita helped with ${RUN.helped} step${RUN.helped>1?'s':''}.`:'You did it all by yourself!'}${star?'<br>⭐ Today’s special: +1 bonus point!':''}</p>
     ${news.length?`<div style="background:#fff7d6;border-radius:12px;padding:6px 8px;margin-bottom:8px;text-align:left;font-size:14px">${news.join('<br>')}</div>`:''}
     <svg class="anita" viewBox="0 0 200 240">${anita(m===3?'wow':'happy')}</svg><br>
@@ -349,7 +363,15 @@ let MOTION=false,onFlick=null,onShake=null,lastM=0;
 function askMotion(){if(MOTION||!window.DeviceMotionEvent)return;const go=()=>{MOTION=true;addEventListener('devicemotion',e=>{const a=e.acceleration||{};const m=Math.hypot(a.x||0,a.y||0,a.z||0),now=performance.now();if(m>16&&now-lastM>350){lastM=now;if(onShake)onShake();else if(onFlick&&(a.y||0)>12)onFlick()}})};
   if(typeof DeviceMotionEvent.requestPermission==='function')DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')go()}).catch(()=>{});else if('ontouchstart' in window)go()}
 /* ---------- the mini-games: each resolves with a score out of 100 ---------- */
-const board=`<rect x="20" y="70" width="360" height="260" rx="26" fill="#d9a86a"/><rect x="20" y="70" width="360" height="260" rx="26" fill="none" stroke="#b9854a" stroke-width="6"/><path d="M40 110h320M40 290h320" stroke="#c99458" stroke-width="3" opacity=".6"/>`;
+/* cartoon scenery: counter with a chopping board, or the blue stovetop with a gas ring */
+const INK=h=>`<g filter="url(#ink)">${h}</g>`;
+const COUNTER=`<rect width="400" height="400" fill="url(#pCounter)"/><rect y="0" width="400" height="46" fill="#ffb3a6"/><path d="M0 46h400" stroke="#2a1d18" stroke-width="4"/>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${25+i*50}" cy="23" r="7" fill="#fff" opacity=".6"/>`).join('')}`;
+const STOVE=`<rect width="400" height="400" fill="url(#pStove)"/>${INK(`<path d="M-20 -20h90q20 0 20 20v40q0 20-20 20h-90z" fill="#2b333b"/><path d="M-10 30h70M30 -10v70" stroke="#59636e" stroke-width="10" stroke-linecap="round"/>`)}<rect x="0" y="372" width="400" height="28" fill="#ffe9a8"/><path d="M0 372h400" stroke="#2a1d18" stroke-width="4"/>`;
+const burner=(cx,cy,r,flame=0)=>INK(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2b333b"/>${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return `<path d="M${cx+Math.cos(a)*r*.35} ${cy+Math.sin(a)*r*.35}L${cx+Math.cos(a)*r*1.05} ${cy+Math.sin(a)*r*1.05}" stroke="#59636e" stroke-width="12" stroke-linecap="round"/>`}).join('')}<circle cx="${cx}" cy="${cy}" r="${r*.3}" fill="#59636e"/>`)+
+  (flame?[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,x=cx+Math.cos(a)*r*.32,y=cy+Math.sin(a)*r*.32,l=10+flame*22;return `<path d="M${x-5} ${y}q5 ${-l} 10 0z" fill="#4fa3ff" transform="rotate(${i*30+90} ${x} ${y})"/><path d="M${x-3} ${y}q3 ${-l*.6} 6 0z" fill="#ffd166" transform="rotate(${i*30+90} ${x} ${y})"/>`}).join(''):'');
+const gloss=(cx,cy,rx,ry)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#gGloss)"/>`;
+const board=COUNTER+INK(`<rect x="20" y="78" width="360" height="256" rx="30" fill="url(#gBoard)"/><rect x="330" y="180" width="22" height="56" rx="11" fill="#ffd98a"/>`)+`<path d="M44 110q10-12 30-12" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+const _unused=`<rect x="20" y="70" width="360" height="260" rx="26" fill="#d9a86a"/><rect x="20" y="70" width="360" height="260" rx="26" fill="none" stroke="#b9854a" stroke-width="6"/><path d="M40 110h320M40 290h320" stroke="#c99458" stroke-width="3" opacity=".6"/>`;
 const once=fn=>{let d=false;return v=>{if(!d){d=true;fn(v)}}};
 const GAMES={
  /* swipe down through each dotted line */
@@ -357,7 +379,7 @@ const GAMES={
    setCoach('smile',`Slice the ${f.name}! Swipe down through each dotted line.`);hint('Swipe down on the lines');
    const draw=()=>{const xs=[x0,...done.slice().sort((a,b)=>a-b),x0+f.w];let pieces='';
      for(let i=0;i<xs.length-1;i++){const off=(i-(xs.length-2)/2)*7;pieces+=`<clipPath id="cp${i}"><rect x="${xs[i]}" y="0" width="${xs[i+1]-xs[i]}" height="400"/></clipPath><g clip-path="url(#cp${i})" transform="translate(${off} 0)"><g transform="translate(${x0} 200)" fill="${f.c}">${foodShape(f)}</g>${i>0?`<rect x="${xs[i]}" y="${200-f.h/2}" width="5" height="${f.h}" fill="${f.in||f.c}" opacity=".9"/>`:''}${f.top&&i===xs.length-2?`<path d="M${x0+f.w-6} 196l40-26M${x0+f.w-6} 200l46-4M${x0+f.w-6} 204l40 22" stroke="${f.top}" stroke-width="8" stroke-linecap="round"/>`:''}</g>`}
-     stage.innerHTML=board+`<defs></defs>`+pieces+cuts.filter(c=>!done.includes(c)).map(c=>`<path d="M${c} ${200-f.h/2-26}V${200+f.h/2+26}" stroke="#fff" stroke-width="5" stroke-dasharray="9 8" stroke-linecap="round"/>`).join('')+`<g id="knife" opacity="0"><rect x="-6" y="-120" width="12" height="70" rx="5" fill="#3a2a24"/><path d="M-10 -50h20v110q-10 14-20 0z" fill="#d8dee4"/><path d="M-10 -50h6v118q-6-6-6-8z" fill="#fff" opacity=".6"/></g>`};
+     stage.innerHTML=board+INK(pieces)+gloss(x0+f.w*.35,200-f.h*.22,f.w*.25,f.h*.14)+`<g filter="url(#ink2)">${cuts.filter(c=>!done.includes(c)).map(c=>`<path d="M${c} ${200-f.h/2-26}V${200+f.h/2+26}" stroke="#fff" stroke-width="6" stroke-dasharray="9 8" stroke-linecap="round"/>`).join('')}</g><g id="knife" opacity="0"><g filter="url(#ink)"><rect x="-9" y="-130" width="18" height="78" rx="8" fill="#3d6fd6"/><path d="M-12 -52h24v118q-12 16-24 0z" fill="url(#gSteel)"/></g><path d="M-8 -48h6v108q-6-6-6-8z" fill="#fff" opacity=".8"/></g>`};
    draw();let sx=null,sy=null;const T=timer((9+n*.6)*(1-RUN.lvl*.12),()=>end());
    const end=once(()=>{T.stop();stage.onpointerdown=stage.onpointerup=null;const acc=cuts.map(c=>{const k=done.indexOf(c);return k<0?0:err[k]});res(acc.reduce((a,b)=>a+b,0)/n*100-misses*6)});
    stage.onpointerdown=e=>{const p=pt(e);sx=p.x;sy=p.y};
@@ -370,28 +392,29 @@ const GAMES={
  stir(st){return new Promise(res=>{const turns=5;let ang=0,last=null,prog=0;
    setCoach('smile',`Stir the ${st.what}! Draw circles round the ${st.wok?'wok':'bowl'}.`);hint('Circle your finger round and round');
    const blobs=[...Array(14)].map((_,i)=>[200+Math.cos(i*2.4)*rnd(20,90),205+Math.sin(i*2.4)*rnd(15,70),['#fff','#f6d24a','#e0453a','#5bb873','#c97b2f'][i%5]]);
-   const draw=(sx,sy)=>{const mix=clamp(prog,0,1);stage.innerHTML=`<ellipse cx="200" cy="300" rx="150" ry="30" fill="#0002"/><circle cx="200" cy="205" r="160" fill="${st.wok?'#2f3a4a':'#d8dee4'}"/><circle cx="200" cy="205" r="140" fill="${st.wok?'#3e4a5a':'#eef2f5'}"/><circle cx="200" cy="205" r="124" fill="${st.col}"/>
+   const draw=(sx,sy)=>{const mix=clamp(prog,0,1);const spin=performance.now()/9;stage.innerHTML=STOVE+burner(200,205,150)+INK(st.wok?`<rect x="330" y="190" width="80" height="30" rx="15" fill="#c98b57"/><circle cx="200" cy="205" r="158" fill="url(#gPan)"/>`:`<rect x="12" y="180" width="50" height="50" rx="20" fill="url(#gPot)"/><rect x="338" y="180" width="50" height="50" rx="20" fill="url(#gPot)"/><circle cx="200" cy="205" r="158" fill="url(#gPot)"/>`)+`<circle cx="200" cy="205" r="140" fill="url(#gSteel)"/><circle cx="200" cy="205" r="128" fill="${st.col}" stroke="#2a1d18" stroke-width="3"/>`+gloss(140,120,60,26)+`
      <g transform="rotate(${ang*57.3} 200 205)" opacity="${1-mix*.9}">${blobs.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="14" fill="${c}"/>`).join('')}</g>
      <g transform="rotate(${ang*57.3} 200 205)"><path d="M200 120q60 30 40 90" stroke="#fff" stroke-width="6" fill="none" opacity="${.15+mix*.35}"/><path d="M200 290q-60-30-40-90" stroke="#fff" stroke-width="6" fill="none" opacity="${.15+mix*.35}"/></g>
-     ${sx!=null?`<g transform="translate(${sx} ${sy}) rotate(25)"><rect x="-7" y="-150" width="14" height="140" rx="7" fill="#c98b57"/><ellipse cx="0" cy="0" rx="20" ry="28" fill="#b9793f"/></g>`:''}
+     <g transform="rotate(${spin} 200 205)" opacity="${.9-mix*.6}"><path d="M200 120A85 85 0 1 1 115 205" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="M200 120A85 85 0 1 1 115 205" fill="none" stroke="#ff4d4d" stroke-width="18" stroke-linecap="round"/><path d="M92 196l23 34 24-34z" fill="#ff4d4d" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>
+     ${sx!=null?INK(`<g transform="translate(${sx} ${sy}) rotate(25)"><rect x="-8" y="-160" width="16" height="150" rx="8" fill="url(#gWood)"/><ellipse cx="0" cy="0" rx="22" ry="30" fill="url(#gWood)"/></g>`):''}
      <rect x="100" y="372" width="200" height="14" rx="7" fill="#e9dcc7"/><rect x="100" y="372" width="${200*mix}" height="14" rx="7" fill="#5ec4a8"/>`};
-   draw();const T=timer(9,()=>end());let lastS=0;
-   const end=once(()=>{T.stop();stage.onpointermove=stage.onpointerdown=stage.onpointerup=null;res(prog>=1?60+40*T.left()/.45:prog*70)});
+   draw();const T=timer(9,()=>end());let lastS=0,lx=null,ly=null,spinR;const spinLoop=()=>{draw(lx,ly);spinR=requestAnimationFrame(spinLoop)};spinLoop();
+   const end=once(()=>{T.stop();cancelAnimationFrame(spinR);stage.onpointermove=stage.onpointerdown=stage.onpointerup=null;res(prog>=1?60+40*T.left()/.45:prog*70)});
    stage.onpointerdown=e=>{const p=pt(e);last=Math.atan2(p.y-205,p.x-200)};stage.onpointerup=()=>{last=null};
    stage.onpointermove=e=>{if(last==null)return;const p=pt(e),r=Math.hypot(p.x-200,p.y-205);const a=Math.atan2(p.y-205,p.x-200);let d=a-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;last=a;
      if(r>30&&r<190){ang+=d;prog=Math.abs(ang)/(turns*2*Math.PI);if(performance.now()-lastS>260){SFX.swish();lastS=performance.now()}}
-     draw(p.x,p.y);if(prog>=1)setTimeout(end,200)}})},
+     lx=p.x;ly=p.y;if(prog>=1)setTimeout(end,200)}})},
  /* flip when it turns golden */
  flip(st){return new Promise(res=>{let side=0,cook=0,t0=performance.now(),raf,scores=[],flipping=false;const speed=rnd(.22,.3);
    setCoach('smile',`Watch the ${st.what}. Flip it when it’s golden!`);hint('Tap Flip! when the needle is in the gold');
    ctl(`<button class="big" id="flipB">🍳 Flip!</button>`);SFX.sizzle();
    const colAt=c=>{const stops=[[0,[245,226,170]],[.6,[236,196,110]],[.9,[214,150,60]],[1.15,[150,90,40]],[1.5,[60,40,30]]];let a=stops[0],b=stops[stops.length-1];for(let i=0;i<stops.length-1;i++)if(c>=stops[i][0]&&c<=stops[i+1][0]){a=stops[i];b=stops[i+1];break}const k=b[0]===a[0]?0:(c-a[0])/(b[0]-a[0]);return `rgb(${a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*clamp(k,0,1))).join(',')})`};
    const shape=st.what==='burger'?`<circle cx="200" cy="190" r="70"/>`:st.what==='omelette'?`<ellipse cx="200" cy="190" rx="100" ry="70"/>`:`<circle cx="200" cy="190" r="86"/>`;
-   const draw=(lift=0)=>{const c=colAt(cook);stage.innerHTML=`<ellipse cx="200" cy="290" rx="150" ry="30" fill="#0002"/><rect x="300" y="170" width="100" height="26" rx="13" fill="#3a2a24"/><circle cx="200" cy="190" r="140" fill="#2f3a4a"/><circle cx="200" cy="190" r="122" fill="#45525f"/>
-     <g transform="translate(0 ${-lift})" fill="${c}">${shape}</g>${cook>1.15?`<g opacity="${clamp((cook-1.15)*2,0,.8)}">${[0,1,2].map(i=>`<path d="M${170+i*30} 120q-10-20 0-40" stroke="#888" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}</g>`:''}
-     <path d="M70 360A150 150 0 0 1 330 360" stroke="#e9dcc7" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M${200+150*Math.cos(Math.PI*(1-.75/1.5))} ${360-150*Math.sin(Math.PI*(1-.75/1.5))}A150 150 0 0 1 ${200+150*Math.cos(Math.PI*(1-1.05/1.5))} ${360-150*Math.sin(Math.PI*(1-1.05/1.5))}" stroke="#f2b632" stroke-width="22" fill="none"/>
+   const draw=(lift=0)=>{const c=colAt(cook);stage.innerHTML=STOVE+burner(200,190,130,.6)+INK(`<rect x="300" y="170" width="110" height="30" rx="15" fill="url(#gPot)"/><circle cx="200" cy="190" r="140" fill="#e8372c"/><circle cx="200" cy="190" r="126" fill="url(#gPan)"/>`)+gloss(150,120,50,22)+`
+     <g transform="translate(0 ${-lift})" filter="url(#ink)" fill="${c}">${shape}</g>${cook>1.15?`<g opacity="${clamp((cook-1.15)*2,0,.8)}">${[0,1,2].map(i=>`<path d="M${170+i*30} 120q-10-20 0-40" stroke="#888" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}</g>`:''}
+     <path d="M70 360A150 150 0 0 1 330 360" stroke="#2a1d18" stroke-width="30" fill="none" stroke-linecap="round"/><path d="M70 360A150 150 0 0 1 330 360" stroke="#fff" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M${200+150*Math.cos(Math.PI*(1-.75/1.5))} ${360-150*Math.sin(Math.PI*(1-.75/1.5))}A150 150 0 0 1 ${200+150*Math.cos(Math.PI*(1-1.05/1.5))} ${360-150*Math.sin(Math.PI*(1-1.05/1.5))}" stroke="#f2b632" stroke-width="22" fill="none"/>
      <path d="M200 360L${200+130*Math.cos(Math.PI*(1-clamp(cook,0,1.5)/1.5))} ${360-130*Math.sin(Math.PI*(1-clamp(cook,0,1.5)/1.5))}" stroke="#3a2a24" stroke-width="7" stroke-linecap="round"/><circle cx="200" cy="360" r="10" fill="#3a2a24"/>
-     <text x="200" y="395" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">Side ${side+1} of 2</text>`};
+     <text x="200" y="393" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#2a1d18">Side ${side+1} of 2</text>`};
    const loop=()=>{if(!flipping){cook=(performance.now()-t0)/1000*speed;if(cook>=1.5)doFlip();else draw()}raf=requestAnimationFrame(loop)};loop();
    const doFlip=async()=>{if(flipping)return;flipping=true;const c=cook;scores.push(clamp(100-Math.abs(c-.9)*330,0,100));SFX.flip();
      for(let i=0;i<=10;i++){draw(Math.sin(i/10*Math.PI)*90);await sleep(28)}
@@ -402,9 +425,9 @@ const GAMES={
  knead(st){return new Promise(res=>{let prog=0,lastSide=null,squish=0;
    setCoach('smile',`Knead the ${st.what}! Tap left, right, left, right!`);hint('Tap the left and right hands in turn');
    ctl(`<button class="big alt" id="kl">👈 Left</button><button class="big alt" id="kr">Right 👉</button>`);
-   const draw=()=>{const sq=squish;stage.innerHTML=board+`<ellipse cx="200" cy="${215+sq*6}" rx="${110+sq*20}" ry="${70-sq*14}" fill="${st.what.includes('patty')?'#b6573c':'#f3dcae'}"/><ellipse cx="185" cy="${195+sq*6}" rx="${60+sq*10}" ry="${24-sq*5}" fill="#fff" opacity=".25"/>
-     <g opacity="${lastSide==='l'?1:.45}"><ellipse cx="${120+(lastSide==='l'?squish*14:0)}" cy="170" rx="34" ry="26" fill="${P.look.skin}"/></g><g opacity="${lastSide==='r'?1:.45}"><ellipse cx="${280-(lastSide==='r'?squish*14:0)}" cy="170" rx="34" ry="26" fill="${P.look.skin}"/></g>
-     <rect x="100" y="352" width="200" height="14" rx="7" fill="#e9dcc7"/><rect x="100" y="352" width="${200*clamp(prog,0,1)}" height="14" rx="7" fill="#5ec4a8"/>`};
+   const draw=()=>{const sq=squish;const hand=(x,on,flip)=>INK(`<g transform="translate(${x} 160) scale(${flip?-1:1} 1)" opacity="${on?1:.55}"><ellipse cx="0" cy="0" rx="36" ry="28" fill="${P.look.skin}"/>${[-22,-8,6,20].map(fx=>`<ellipse cx="${fx}" cy="26" rx="8" ry="12" fill="${P.look.skin}"/>`).join('')}<rect x="-30" y="-46" width="60" height="26" rx="10" fill="${P.look.top}"/></g>`);stage.innerHTML=board+INK(`<ellipse cx="200" cy="${215+sq*6}" rx="${110+sq*20}" ry="${70-sq*14}" fill="${st.what.includes('patty')?'#b6573c':'#f3dcae'}"/>`)+`<ellipse cx="185" cy="${195+sq*6}" rx="${60+sq*10}" ry="${24-sq*5}" fill="#fff" opacity=".25"/>
+     ${hand(120+(lastSide==='l'?squish*14:0),lastSide==='l',0)}${hand(280-(lastSide==='r'?squish*14:0),lastSide==='r',1)}
+     <rect x="100" y="352" width="200" height="14" rx="7" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="100" y="352" width="${200*clamp(prog,0,1)}" height="14" rx="7" fill="#5ec4a8"/>`};
    draw();const T=timer(8,()=>end());
    const end=once(()=>{T.stop();ctl('');res(prog>=1?60+40*clamp(T.left()/.4,0,1):prog*70)});
    const hit=s=>{if(s!==lastSide)prog+=.06;else prog+=.012;lastSide=s;squish=1;SFX.squish();draw();let k=0;const dec=()=>{squish=Math.max(0,squish-.2);draw();if(squish>0&&++k<6)setTimeout(dec,30)};setTimeout(dec,30);if(prog>=1)setTimeout(end,150)};
@@ -414,27 +437,27 @@ const GAMES={
  pour(st){return new Promise(res=>{const target=rnd(.55,.8);let lvl=0,pouring=false,raf,t=performance.now(),released=false;
    setCoach('smile',`Pour the ${st.what} up to the red line. Hold, then let go!`);hint('Hold the button, let go at the line');
    ctl(`<button class="big" id="pourB">🫗 Hold to pour</button>`);
-   const draw=()=>{const top=330-lvl*230;stage.innerHTML=`<rect x="120" y="90" width="160" height="250" rx="16" fill="#e6f4fb" stroke="#9cc7dc" stroke-width="6"/>${[.25,.5,.75].map(k=>`<path d="M122 ${330-k*230}h22" stroke="#9cc7dc" stroke-width="4"/>`).join('')}
+   const draw=()=>{const top=330-lvl*230;stage.innerHTML=COUNTER+INK(`<rect x="120" y="90" width="160" height="250" rx="16" fill="#e6f4fb"/><path d="M280 140q40 0 40 50t-40 50" fill="none" stroke="#e6f4fb" stroke-width="18"/>`)+`${[.25,.5,.75].map(k=>`<path d="M122 ${330-k*230}h22" stroke="#9cc7dc" stroke-width="4"/>`).join('')}
      <clipPath id="cupc"><rect x="123" y="93" width="154" height="244" rx="13"/></clipPath><rect x="123" y="${top}" width="154" height="${340-top}" fill="${st.col}" clip-path="url(#cupc)"/><rect x="123" y="${top}" width="154" height="6" fill="#fff" opacity=".6" clip-path="url(#cupc)"/>
      <path d="M110 ${330-target*230}h180" stroke="#e0453a" stroke-width="5" stroke-dasharray="12 6"/>
-     <g transform="translate(250 20) rotate(${pouring?-40:-10})"><rect x="-10" y="0" width="90" height="70" rx="12" fill="#f6eee2" stroke="#c9b79c" stroke-width="5"/><text x="35" y="44" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#8a7466">${st.what}</text></g>
+     <g transform="translate(250 20) rotate(${pouring?-40:-10})"><g filter="url(#ink)"><rect x="-10" y="0" width="90" height="70" rx="12" fill="#fff"/><rect x="-10" y="44" width="90" height="26" fill="#5c7cfa"/></g><text x="35" y="34" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#2a1d18">${st.what}</text></g>
      ${pouring?`<path d="M240 60Q225 120 220 ${top}" stroke="${st.col}" stroke-width="12" fill="none" stroke-linecap="round" opacity=".95"/>`:''}`};
    const loop=()=>{const now=performance.now(),dt=(now-t)/1000;t=now;if(pouring){lvl+=dt*.32;if(Math.random()<.15)SFX.pour()}draw();if(lvl>=1.02){done();return}raf=requestAnimationFrame(loop)};loop();
    const done=once(()=>{cancelAnimationFrame(raf);ctl('');pouring=false;draw();const d=Math.abs(lvl-target);res(lvl>1?0:clamp(100-d*480,0,100))});
    const b=$('pourB');const start=e=>{e.preventDefault();if(released)return;pouring=true};const stop=()=>{if(!pouring)return;pouring=false;released=true;setTimeout(done,350)};
    b.onpointerdown=start;b.onpointerup=b.onpointerleave=b.onpointercancel=stop;stage.onpointerdown=start;stage.onpointerup=stop})},
  /* tap when the needle is in the green: eggs */
- crack(st){return timingGame({n:st.n,line:n=>`Crack ${n} egg${n>1?'s':''}! Tap when the needle is in the green.`,btn:'🥚 Crack!',draw:(i,good)=>`<ellipse cx="200" cy="300" rx="150" ry="30" fill="#0002"/><path d="M60 220q10 100 140 100t140-100z" fill="#5ec4a8"/><ellipse cx="200" cy="220" rx="140" ry="42" fill="#7fd6bd"/><ellipse cx="200" cy="222" rx="124" ry="32" fill="#fff8ee"/>${[...Array(i)].map((_,k)=>`<ellipse cx="${160+k*40}" cy="222" rx="22" ry="12" fill="#fff"/><circle cx="${160+k*40}" cy="222" r="9" fill="#f6b632"/>`).join('')}${i<st.n?`<g transform="translate(200 120)"><ellipse rx="30" ry="38" fill="#fff4e0" stroke="#e8d7b8" stroke-width="3"/></g>`:''}`,sfx:SFX.crack,good:'Perfect crack!',bad:'Bits of shell! I’ll fish those out.'})},
+ crack(st){return timingGame({n:st.n,line:n=>`Crack ${n} egg${n>1?'s':''}! Tap when the needle is in the green.`,btn:'🥚 Crack!',draw:(i,good)=>COUNTER+INK(`<path d="M60 220q10 100 140 100t140-100z" fill="#5ec4a8"/><ellipse cx="200" cy="220" rx="140" ry="42" fill="#7fd6bd"/>`)+`<ellipse cx="200" cy="222" rx="124" ry="32" fill="#fff8ee"/>${[...Array(i)].map((_,k)=>`<ellipse cx="${160+k*40}" cy="222" rx="22" ry="12" fill="#fff"/><circle cx="${160+k*40}" cy="222" r="9" fill="#f6b632"/>`).join('')}${i<st.n?`<g transform="translate(200 120)" filter="url(#ink)"><ellipse rx="30" ry="38" fill="#fff4e0"/></g><ellipse cx="190" cy="106" rx="9" ry="13" fill="#fff"/>`:''}`,sfx:SFX.crack,good:'Perfect crack!',bad:'Bits of shell! I’ll fish those out.'})},
  /* oven: tap when the needle is in the green */
- oven(st){return timingGame({n:1,line:()=>`Bake the ${st.what}! Take it out when the needle is in the green.`,btn:'🔥 Take it out!',draw:()=>`<rect x="70" y="60" width="260" height="250" rx="22" fill="#dfe5ea"/><rect x="96" y="110" width="208" height="150" rx="14" fill="#2f3a4a"/><rect x="106" y="120" width="188" height="130" rx="10" fill="#ff9f43" opacity=".35"/><rect x="90" y="74" width="220" height="22" rx="8" fill="#c9d2da"/>${[0,1,2].map(i=>`<circle cx="${130+i*70}" cy="85" r="7" fill="#3a2a24"/>`).join('')}<ellipse cx="200" cy="220" rx="70" ry="16" fill="#d9a45a"/>`,sfx:SFX.ding,good:'Baked to perfection!',bad:'Hmm, not quite right. I’ll rescue it!'})},
+ oven(st){return timingGame({n:1,line:()=>`Bake the ${st.what}! Take it out when the needle is in the green.`,btn:'🔥 Take it out!',draw:()=>COUNTER+`<g filter="url(#ink)"><rect x="70" y="60" width="260" height="250" rx="22" fill="url(#gSteel)"/></g><rect x="96" y="110" width="208" height="150" rx="14" fill="#2f3a4a"/><rect x="106" y="120" width="188" height="130" rx="10" fill="#ff9f43" opacity=".35"/><rect x="90" y="74" width="220" height="22" rx="8" fill="#c9d2da"/>${[0,1,2].map(i=>`<circle cx="${130+i*70}" cy="85" r="7" fill="#3a2a24"/>`).join('')}<ellipse cx="200" cy="220" rx="70" ry="16" fill="#d9a45a"/>`,sfx:SFX.ding,good:'Baked to perfection!',bad:'Hmm, not quite right. I’ll rescue it!'})},
  /* trace round the dotted ring to peel */
  peel(st){return new Promise(res=>{const f=FOOD[st.food],R0=118,bins=new Array(30).fill(0);let inb=0,tot=0,down=false;
    setCoach('smile',`Peel the ${f.name}! Trace round the dotted ring.`);hint('Keep your finger on the dotted ring, all the way round');
    const wedge=k=>{const a0=k/30*2*Math.PI,a1=(k+1)/30*2*Math.PI+.02;return `M200 205L${200+R0*Math.cos(a0)} ${205+R0*Math.sin(a0)}A${R0} ${R0} 0 0 1 ${200+R0*Math.cos(a1)} ${205+R0*Math.sin(a1)}z`};
-   const draw=()=>{const cov=bins.filter(Boolean).length/30;stage.innerHTML=board+`<circle cx="200" cy="205" r="${R0-8}" fill="${f.c}"/>${f.name==='potato'?[[160,170],[240,190],[190,250],[245,245]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#8a6535"/>`).join(''):''}
+   const draw=()=>{const cov=bins.filter(Boolean).length/30;stage.innerHTML=board+INK(`<circle cx="200" cy="205" r="${R0-8}" fill="${f.c}"/>${f.name==='apple'?'<path d="M200 98q4-24 16-30" stroke="#6b3a24" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M206 92q26-22 44-4q-22 18-44 4z" fill="#4fae4f"/>':''}`)+gloss(165,160,44,26)+`${f.name==='potato'?[[160,170],[240,190],[190,250],[245,245]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#8a6535"/>`).join(''):''}
      <clipPath id="pc"><circle cx="200" cy="205" r="${R0-8}"/></clipPath><g clip-path="url(#pc)" fill="${f.in}">${bins.map((b,k)=>b?`<path d="${wedge(k)}"/>`:'').join('')}</g>
-     <circle cx="200" cy="205" r="${R0}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="10 9"/>
-     <rect x="100" y="352" width="200" height="14" rx="7" fill="#e9dcc7"/><rect x="100" y="352" width="${200*cov}" height="14" rx="7" fill="#5ec4a8"/>`};
+     <circle cx="200" cy="205" r="${R0}" fill="none" stroke="#2a1d18" stroke-width="11" stroke-dasharray="12 7" stroke-dashoffset="-1"/><circle cx="200" cy="205" r="${R0}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="10 9"/>
+     <rect x="100" y="352" width="200" height="14" rx="7" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="100" y="352" width="${200*cov}" height="14" rx="7" fill="#5ec4a8"/>`};
    draw();const T=timer(12*(1-RUN.lvl*.1),()=>end());let lastS=0;
    const end=once(()=>{T.stop();stage.onpointermove=stage.onpointerdown=stage.onpointerup=null;const cov=bins.filter(Boolean).length/30,acc=tot?inb/tot:0;res(cov*55+acc*45-(cov<1?15:0))});
    stage.onpointerdown=e=>{down=true;mv(e)};stage.onpointerup=()=>{down=false};
@@ -444,11 +467,12 @@ const GAMES={
  heat(st){return new Promise(res=>{let temp=.3,drift=0,inZone=0,t=performance.now(),raf,el=0;const dur=8,z=[.45,.7];
    setCoach('smile',`Simmer the ${st.what}! Keep the heat in the green zone.`);hint('Use − and + to keep the needle in the green');
    ctl(`<button class="big alt" id="hm">➖ Lower</button><button class="big" id="hp">➕ Higher</button>`);
-   const draw=()=>{const hot=temp>z[1],cold=temp<z[0];stage.innerHTML=`<rect x="40" y="250" width="320" height="40" rx="12" fill="#3a2a24"/><ellipse cx="200" cy="250" rx="${60+temp*60}" ry="10" fill="#ff7a2a" opacity="${.3+temp*.6}"/>
-     <path d="M80 150q0 100 120 100t120-100z" fill="#b9c2cc"/><ellipse cx="200" cy="150" rx="120" ry="30" fill="#d8dee4"/><ellipse cx="200" cy="152" rx="104" ry="22" fill="${st.what==='rice'?'#fbf8ef':st.what==='curry'?'#c9782a':st.what==='wok'?'#c97b2f':'#e0533a'}"/>
+   const draw=()=>{const hot=temp>z[1],cold=temp<z[0];stage.innerHTML=STOVE+`<g transform="translate(0 70) scale(1 .45)" style="transform-origin:200px 250px">${burner(200,250,120,temp)}</g>`+`
+     ${INK(`<rect x="40" y="150" width="50" height="28" rx="14" fill="url(#gPot)"/><rect x="310" y="150" width="50" height="28" rx="14" fill="url(#gPot)"/><path d="M80 150v70q0 40 120 40t120-40v-70z" fill="url(#gPot)"/><ellipse cx="200" cy="150" rx="120" ry="30" fill="url(#gSteel)"/>`)}
+     ${gloss(130,200,30,40)}<ellipse cx="200" cy="152" rx="104" ry="22" fill="${st.what==='rice'?'#fbf8ef':st.what==='curry'?'#c9782a':st.what==='wok'?'#c97b2f':'#e0533a'}"/>
      ${[...Array(Math.round(temp*8))].map((_,i)=>`<circle cx="${130+(i*47)%140}" cy="${148+(i*13)%10}" r="${4+(i%3)*2}" fill="#fff" opacity=".6"/>`).join('')}
-     ${hot?[0,1,2].map(i=>`<path d="M${160+i*40} 110q-12-20 0-40" stroke="#bbb" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/>`).join(''):''}
-     <rect x="40" y="320" width="320" height="26" rx="13" fill="#e9dcc7"/><rect x="${40+320*z[0]}" y="320" width="${320*(z[1]-z[0])}" height="26" fill="#5ec4a8"/>
+     ${hot?[0,1,2].map(i=>`<path d="M${160+i*40} 110q-12-20 0-40" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/>`).join(''):''}
+     <rect x="40" y="318" width="320" height="30" rx="15" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="${40+320*z[0]}" y="320" width="${320*(z[1]-z[0])}" height="26" fill="#5ec4a8"/>
      <path d="M${40+320*temp} 310v46" stroke="#3a2a24" stroke-width="7" stroke-linecap="round"/>
      <text x="200" y="384" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="${hot?'#e0453a':cold?'#5c7cfa':'#3e9a4f'}">${hot?'Too hot!':cold?'Too cool':'Just right'}</text>
      <text x="200" y="40" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">${Math.ceil(dur-el)}s</text>`};
@@ -459,9 +483,9 @@ const GAMES={
  shake(st){return new Promise(res=>{const lo=8,hi=12;let n=0,tilt=0;
    setCoach('smile',`Season with ${st.what}! Aim for the green: not too little, not too much.`);hint(MOTION?'Shake your phone, or tap the shaker':'Tap the shaker to shake');
    ctl(`<button class="big" id="shk">🧂 Done</button>`);
-   const draw=()=>{stage.innerHTML=board+`<ellipse cx="200" cy="270" rx="120" ry="40" fill="#fff"/><ellipse cx="200" cy="270" rx="100" ry="30" fill="#f3dcae"/>${[...Array(n*3)].map((_,i)=>`<circle cx="${130+(i*53)%140}" cy="${255+(i*17)%30}" r="2.5" fill="${st.what.includes('curry')?'#d98a1f':st.what.includes('soy')?'#4a2a1a':'#555'}"/>`).join('')}
-     <g transform="translate(200 120) rotate(${tilt})"><rect x="-30" y="-50" width="60" height="90" rx="14" fill="#fff" stroke="#c9b79c" stroke-width="5"/><path d="M-30 -30h60" stroke="#c9b79c" stroke-width="5"/>${[-12,0,12].map(x=>`<circle cx="${x}" cy="-40" r="3" fill="#8a7466"/>`).join('')}<text y="12" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#8a7466">${st.what.split(' ')[0]}</text></g>
-     <rect x="60" y="352" width="280" height="16" rx="8" fill="#e9dcc7"/><rect x="${60+280*lo/16}" y="352" width="${280*(hi-lo)/16}" height="16" fill="#5ec4a8"/><circle cx="${60+280*Math.min(n,16)/16}" cy="360" r="11" fill="#3a2a24"/>`};
+   const draw=()=>{stage.innerHTML=board+INK(`<ellipse cx="200" cy="270" rx="120" ry="40" fill="#fff"/>`)+`<ellipse cx="200" cy="270" rx="100" ry="30" fill="#f3dcae"/>${[...Array(n*3)].map((_,i)=>`<circle cx="${130+(i*53)%140}" cy="${255+(i*17)%30}" r="2.5" fill="${st.what.includes('curry')?'#d98a1f':st.what.includes('soy')?'#4a2a1a':'#555'}"/>`).join('')}
+     <g transform="translate(200 120) rotate(${tilt})"><g filter="url(#ink)"><rect x="-30" y="-50" width="60" height="90" rx="14" fill="#fff"/><rect x="-30" y="-58" width="60" height="26" rx="10" fill="url(#gSteel)"/></g>${[-12,0,12].map(x=>`<circle cx="${x}" cy="-40" r="3" fill="#8a7466"/>`).join('')}<text y="12" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="#8a7466">${st.what.split(' ')[0]}</text></g>
+     <rect x="60" y="352" width="280" height="16" rx="8" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="${60+280*lo/16}" y="352" width="${280*(hi-lo)/16}" height="16" fill="#5ec4a8"/><circle cx="${60+280*Math.min(n,16)/16}" cy="360" r="11" fill="#3a2a24"/>`};
    draw();const T=timer(9,()=>end());
    const end=once(()=>{T.stop();onShake=null;ctl('');stage.onpointerdown=null;res(n>=lo&&n<=hi?100-Math.abs(n-10)*6:clamp(85-(n<lo?lo-n:n-hi)*14,0,100))});
    const hit=()=>{n++;tilt=tilt>0?-25:25;SFX.pour();draw();setTimeout(()=>{tilt=0;draw()},120);if(n>16)end()};
@@ -469,8 +493,8 @@ const GAMES={
  /* place toppings */
  decorate(st,r){return new Promise(res=>{const tops=[...st.tops,...(points()>=STICK?['heart','star'].filter(k=>!st.tops.includes(k)):[])];let sel=tops[0];const placed=[],need=8;
    setCoach('happy','Time to decorate! Pick a topping and tap the dish.');hint(`Add at least ${need} toppings`);
-   const draw=()=>{stage.innerHTML=DISH[r.dish]()+placed.map(p=>TOP[p.k](p.x,p.y)).join('')+`<text x="200" y="392" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">${placed.length}/${need}</text>`};
-   const bar=()=>ctl(tops.map(k=>`<button class="big ${k===sel?'':'alt'}" data-t="${k}" style="padding:0"><svg viewBox="-24 -24 48 48" width="40" height="40">${TOP[k](0,0)}</svg></button>`).join('')+`<button class="big" id="dec-done" ${placed.length<need?'disabled style="opacity:.5"':''}>Done</button>`);
+   const draw=()=>{stage.innerHTML=COUNTER+dishSVG(r.dish)+`<g filter="url(#ink2)">${placed.map(p=>TOP[p.k](p.x,p.y)).join('')}</g>`+`<text x="200" y="392" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">${placed.length}/${need}</text>`};
+   const bar=()=>ctl(tops.map(k=>`<button class="big ${k===sel?'':'alt'}" data-t="${k}" style="padding:0"><svg viewBox="-24 -24 48 48" width="40" height="40"><g filter="url(#ink2)">${TOP[k](0,0)}</g></svg></button>`).join('')+`<button class="big" id="dec-done" ${placed.length<need?'disabled style="opacity:.5"':''}>Done</button>`);
    draw();bar();
    $('ctl').onclick=e=>{const t=e.target.closest('[data-t]');if(t){sel=t.dataset.t;SFX.click();bar();return}if(e.target.closest('#dec-done')&&placed.length>=need){$('ctl').onclick=null;stage.onpointerdown=null;
      /* spread: reward toppings across the dish */
@@ -480,7 +504,7 @@ const GAMES={
 };
 function timingGame(o){return new Promise(res=>{let i=0,a=0,dir=1,raf,scores=[],lock=false,t=performance.now();const zone=()=>[.42,.58];const sp=rnd(1.1,1.4)*(1+RUN.lvl*.12);
   setCoach('smile',o.line(o.n));hint('Tap when the needle is in the green');ctl(`<button class="big" id="tg">${o.btn}</button>`);
-  const draw=()=>{const [z0,z1]=zone();stage.innerHTML=o.draw(i)+`<path d="M60 380A140 140 0 0 1 340 380" stroke="#e9dcc7" stroke-width="20" fill="none"/>`+
+  const draw=()=>{const [z0,z1]=zone();stage.innerHTML=o.draw(i)+`<path d="M60 380A140 140 0 0 1 340 380" stroke="#2a1d18" stroke-width="28" fill="none"/><path d="M60 380A140 140 0 0 1 340 380" stroke="#fff" stroke-width="20" fill="none"/>`+
     `<path d="M${200-140*Math.cos(Math.PI*z0)} ${380-140*Math.sin(Math.PI*z0)}A140 140 0 0 1 ${200-140*Math.cos(Math.PI*z1)} ${380-140*Math.sin(Math.PI*z1)}" stroke="#5ec4a8" stroke-width="20" fill="none"/>`+
     `<path d="M200 380L${200-125*Math.cos(Math.PI*a)} ${380-125*Math.sin(Math.PI*a)}" stroke="#3a2a24" stroke-width="7" stroke-linecap="round"/><circle cx="200" cy="380" r="9" fill="#3a2a24"/>`};
   const loop=()=>{const now=performance.now(),dt=(now-t)/1000;t=now;if(!lock){a+=dir*dt*sp*(1+i*.18);if(a>1){a=1;dir=-1}if(a<0){a=0;dir=1}}draw();raf=requestAnimationFrame(loop)};loop();
@@ -490,7 +514,7 @@ function timingGame(o){return new Promise(res=>{let i=0,a=0,dir=1,raf,scores=[],
   $('tg').onclick=hitIt;stage.onpointerdown=hitIt})}
 
 showHome();
-window.__ca={GAMES,R,get RUN(){return RUN},cook};
+window.__ca={GAMES,R,get RUN(){return RUN},cook,demo:(g,st,ri)=>{RUN={r:R[ri],i:ri,lvl:0,tops:[],scores:[]};show("play");GAMES[g](st,R[ri])}};
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
