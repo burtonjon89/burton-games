@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cosmic Jellies">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#4a3aa8" data-dark="#15112e">
+<title>Cosmic Jellies</title>
+<script src="../theme.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Cosmic Jellies: a fixed-shooter. Wobbly space jellies drift down toward Moon Base;
+   slide the little rocket and pop them before they land. Original art, all drawn in code. */
+:root{--ink:#22203a;--bar:#4a3aa8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:#2c1f63;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app{height:var(--app-h,100dvh);width:min(100vw,calc(var(--app-h,100dvh)*.62));margin:0 auto;display:flex;flex-direction:column;background:var(--bar);position:relative;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) max(env(safe-area-inset-bottom),12px) env(safe-area-inset-left)}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bar);color:#fff;z-index:3}
+.top h1{flex:1;margin:0;font:800 22px/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:44px;height:44px;border-radius:12px;border:0;background:#fff3;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.pill{display:flex;align-items:center;gap:4px;background:#fff;color:var(--ink);border-radius:99px;padding:4px 10px;font-weight:800;white-space:nowrap}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.stage{flex:1;position:relative;min-height:0;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ov{position:absolute;inset:0;background:#1a1440aa;display:grid;place-items:center;padding:16px;z-index:9}
+.card{background:#fff;border-radius:22px;padding:20px;text-align:center;width:100%;max-width:340px;max-height:100%;overflow:auto;box-shadow:0 20px 40px #0006;animation:pop .3s}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.card h2{margin:0 0 4px;font:800 30px/1.05 'Baloo 2',sans-serif;color:#5b3fc4}
+.card p{margin:6px 0;color:#4a4660}
+.card .how{text-align:left;background:#f3f0ff;border-radius:14px;padding:8px 12px;font-size:14px;margin:10px 0}
+.card .how div{margin:3px 0}
+.card .big{font:800 40px/1 'Baloo 2',sans-serif;color:var(--ink);margin:6px 0}
+.btn{min-height:48px;border-radius:14px;border:0;background:#ff7a6b;color:#fff;font:800 17px Nunito,sans-serif;padding:0 20px;cursor:pointer;margin:4px;box-shadow:0 3px 0 #c9503f;text-decoration:none;display:inline-grid;place-items:center}
+.btn.alt{background:#ece8ff;color:var(--ink);box-shadow:0 3px 0 #c9c0ee}
+.btn.small{min-height:40px;font-size:14px;padding:0 14px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:8px}
+.nb{display:inline-block;background:#ffd166;color:var(--ink);border-radius:99px;padding:2px 10px;font-weight:800;font-size:14px}
+/* dark mode */
+html[data-theme=dark]{--bar:#1d1740}
+html[data-theme=dark] body{background:#0d0b1a}
+html[data-theme=dark] .pill{background:#2e2752;color:#ece8ff}
+html[data-theme=dark] .card{background:#1f1b33;color:#ece8ff}
+html[data-theme=dark] .card h2{color:#c9bcff}
+html[data-theme=dark] .card p{color:#b3abd6}
+html[data-theme=dark] .card .big{color:#ece8ff}
+html[data-theme=dark] .card .how{background:#2e2752}
+html[data-theme=dark] .btn.alt{background:#2e2752;color:#ece8ff;box-shadow:0 3px 0 #0008}
+</style>
+<script>
+/* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
+(function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top"><a class="ib" href="../" aria-label="All games">🏠</a><h1>Cosmic Jellies</h1><span class="pill">⭐ <span id="sc">0</span></span><span class="pill" id="lv" aria-label="Lives">❤️ 3</span><button class="ib" id="pz" aria-label="Pause">❚❚</button></div>
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Game area"></canvas>
+    <div class="ov" id="ov"><div class="card" id="card"></div></div>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='cosmic-jellies';
+let S={best:0,mute:false};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- sound (made on the fly, no files) ---------- */
+let ac,master;
+const AC=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+function tone(f1,f2,d,type='sine',v=.07,delay=0){const a=AC();if(!a||S.mute)return;try{const t=a.currentTime+delay+.005,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function hiss(d,v=.05,f1=2500,f2=300,delay=0){const a=AC();if(!a||S.mute)return;try{const t=a.currentTime+delay+.005,b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(master);s.start(t)}catch(e){}}
+const SFX={
+  shoot:()=>tone(1100,520,.09,'square',.025),
+  pop:k=>{tone(520+k*140,160,.16,'sine',.09);hiss(.08,.03,3000,800)},
+  goo:()=>tone(300,180,.12,'triangle',.03),
+  rock:()=>hiss(.06,.03,1800,500),
+  hurt:()=>{hiss(.7,.09,2000,120);tone(260,60,.6,'sawtooth',.05)},
+  comet:()=>{tone(880,1320,.12,'sine',.05);tone(1320,1760,.12,'sine',.05,.12)},
+  bonus:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,f,.14,'triangle',.07,i*.07)),
+  wave:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.18,'triangle',.08,i*.1)),
+  life:()=>[660,880,1100].forEach((f,i)=>tone(f,f*1.01,.16,'sine',.08,i*.09)),
+  over:()=>[392,330,262,196].forEach((f,i)=>tone(f,f*.98,.3,'triangle',.08,i*.18)),
+};
+
+/* ---------- canvas & sizing ---------- */
+const W=360,cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+if(!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+let H=560,scale=1,offX=0,dpr=1,rockY=460,playerY=520,groundY=540;
+function resize(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;
+  dpr=Math.min(window.devicePixelRatio||1,2.5);scale=Math.min(r.width/W,r.height/440);offX=(r.width-W*scale)/2;H=r.height/scale;
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  groundY=H-18;playerY=H-44;rockY=playerY-70;makeStars();draw()}
+new ResizeObserver(resize).observe(stage);
+
+/* ---------- colours (follow the Game Room light/dark setting) ---------- */
+let P;
+function palette(){const d=window.GRTheme&&GRTheme.isDark();P=d?
+  {sky1:'#080b24',sky2:'#2a1a50',star:'#fff',starA:.9,ground:'#3f3a5e',crater:'#2f2b49',rock:'#7d72b8',rockHi:'#a99ee0',text:'#fff',planet:'#5b3fc4',planet2:'#ff7a6b'}:
+  {sky1:'#3a3f9e',sky2:'#9a7ce0',star:'#fff',starA:.7,ground:'#ddd6f3',crater:'#bdb3e0',rock:'#5a43a8',rockHi:'#8c74dc',text:'#fff',planet:'#ffd166',planet2:'#ff9aa8'};
+  draw()}
+addEventListener('themechange',palette);
+
+/* ---------- the jellies ---------- */
+const COLS=8,ROWS=5,SX=36,SY=30;
+const KINDS=[ // top row first
+  {name:'Bloop',col:'#ffb84d',dark:'#d98a1f',pts:30},
+  {name:'Zip',col:'#4dd6c9',dark:'#2a9e93',pts:20},
+  {name:'Zip',col:'#4dd6c9',dark:'#2a9e93',pts:20},
+  {name:'Puff',col:'#ff6fae',dark:'#d44785',pts:10},
+  {name:'Puff',col:'#ff6fae',dark:'#d44785',pts:10}];
+
+function eye(x,y,r,lx){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#22203a';ctx.beginPath();ctx.arc(x+lx,y+r*.2,r*.55,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+lx-r*.2,y-r*.15,r*.2,0,7);ctx.fill()}
+function drawJelly(row,x,y,f,t){const k=KINDS[row],look=Math.max(-1.2,Math.min(1.2,(ship.x-x)/80));
+  ctx.save();ctx.translate(x,y);
+  if(k.name==='Puff'){ // round jelly with wiggly tentacles
+    ctx.strokeStyle=k.dark;ctx.lineWidth=2.4;ctx.lineCap='round';
+    for(let i=0;i<4;i++){const tx=-7.5+i*5,w=(f?1:-1)*(i%2?2.5:-2.5);ctx.beginPath();ctx.moveTo(tx,2);ctx.quadraticCurveTo(tx+w,7,tx,11);ctx.stroke()}
+    ctx.fillStyle=k.col;ctx.beginPath();ctx.arc(0,1,11,Math.PI,0);ctx.lineTo(11,3);
+    for(let i=0;i<4;i++)ctx.quadraticCurveTo(8.25-i*5.5,6,5.5-i*5.5,3);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.ellipse(-5,-6,3.5,2,-.5,0,7);ctx.fill();
+    eye(-4,-2,3,look);eye(4,-2,3,look);
+  }else if(k.name==='Zip'){ // squishy cube with bobbing antennae
+    const b=f?1.5:0;ctx.strokeStyle=k.dark;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(-8,-13+b);ctx.moveTo(5,-7);ctx.lineTo(8,-13-b+1.5);ctx.stroke();
+    ctx.fillStyle='#ffe66d';ctx.beginPath();ctx.arc(-8,-13+b,2.6,0,7);ctx.arc(8,-13-b+1.5,2.6,0,7);ctx.fill();
+    ctx.fillStyle=k.col;ctx.beginPath();ctx.roundRect(-11,-8,22,16,7);ctx.fill();
+    ctx.fillStyle=k.dark;const s=f?2:-2;ctx.beginPath();ctx.ellipse(-6+s*.5,9,3.5,2.5,0,0,7);ctx.ellipse(6+s*.5,9,3.5,2.5,0,0,7);ctx.fill();
+    eye(-4.5,-1,3.2,look);eye(4.5,-1,3.2,look);
+    ctx.strokeStyle='#22203a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,3,2.5,.2,Math.PI-.2);ctx.stroke();
+  }else{ // Bloop: wide one-eyed blob waving little arms
+    const a=f?-1:1;ctx.strokeStyle=k.dark;ctx.lineWidth=3;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-11,1);ctx.lineTo(-15,-4*a);ctx.moveTo(11,1);ctx.lineTo(15,4*a);ctx.stroke();
+    ctx.fillStyle=k.col;ctx.beginPath();ctx.ellipse(0,1,13,9,0,0,7);ctx.fill();
+    ctx.fillStyle=k.dark;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(i*6-2.5,-6.5);ctx.lineTo(i*6,-11-(i?0:1.5));ctx.lineTo(i*6+2.5,-6.5);ctx.fill()}
+    eye(0,0,4.6,look*1.3);
+    ctx.fillStyle='#ff6f9133';ctx.beginPath();ctx.arc(-8,4,2.5,0,7);ctx.arc(8,4,2.5,0,7);ctx.fill();
+  }
+  ctx.restore()}
+
+/* ---------- the rocket ---------- */
+function drawShip(x,y,t){ctx.save();ctx.translate(x,y);
+  // flame
+  const fl=5+Math.sin(t*40)*2;ctx.fillStyle='#ffd166';ctx.beginPath();ctx.moveTo(-5,9);ctx.lineTo(0,9+fl+3);ctx.lineTo(5,9);ctx.fill();
+  ctx.fillStyle='#ff7a6b';ctx.beginPath();ctx.moveTo(-3,9);ctx.lineTo(0,9+fl);ctx.lineTo(3,9);ctx.fill();
+  // fins
+  ctx.fillStyle='#ff5d73';ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(-16,10);ctx.lineTo(-6,8);ctx.fill();ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(16,10);ctx.lineTo(6,8);ctx.fill();
+  // body
+  ctx.fillStyle='#fdfcff';ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(10,-6,8,10);ctx.lineTo(-8,10);ctx.quadraticCurveTo(-10,-6,0,-15);ctx.fill();
+  ctx.fillStyle='#d6d0f0';ctx.beginPath();ctx.moveTo(3,-11);ctx.quadraticCurveTo(10,-4,8,10);ctx.lineTo(4,10);ctx.quadraticCurveTo(6,-2,3,-11);ctx.fill();
+  ctx.fillStyle='#ff5d73';ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(5,-12,6.5,-8);ctx.lineTo(-6.5,-8);ctx.quadraticCurveTo(-5,-12,0,-15);ctx.fill();
+  // window
+  ctx.fillStyle='#4a3aa8';ctx.beginPath();ctx.arc(0,0,4.2,0,7);ctx.fill();ctx.fillStyle='#8fd3ff';ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-1,-1,1,0,7);ctx.fill();
+  ctx.restore()}
+
+/* ---------- moon rocks (shields that chip away) ---------- */
+const RC=2,RW=22,RH=14;let rocks=[];
+function makeRocks(){rocks=[];for(let i=0;i<4;i++){const g=new Uint8Array(RW*RH);
+  for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const cx=Math.abs(x-(RW-1)/2);let on=true;
+    if(y<5&&cx>RW/2-(5-y)*1.3)on=false;
+    if(y>=RH-5&&cx<3.5+(y-(RH-5))*.4)on=false;
+    g[y*RW+x]=on?1:0}
+  rocks.push({x:W*(i+1)/5,g})}}
+function rockAt(px,py){for(const r of rocks){const lx=px-(r.x-RW*RC/2),ly=py-rockY;if(lx<0||ly<0||lx>=RW*RC||ly>=RH*RC)continue;
+  const cx=lx/RC|0,cy=ly/RC|0;if(r.g[cy*RW+cx])return{r,cx,cy}}return null}
+function chip(h,rad){const{r,cx,cy}=h;for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const d=Math.hypot(x,y);if(d>rad)continue;
+  const X=cx+x,Y=cy+y;if(X<0||Y<0||X>=RW||Y>=RH)continue;if(d<1.2||Math.random()<.7)r.g[Y*RW+X]=0}}
+function drawRocks(){for(const r of rocks){const x0=r.x-RW*RC/2;
+  for(let y=0;y<RH;y++)for(let x=0;x<RW;x++)if(r.g[y*RW+x]){const up=y===0||!r.g[(y-1)*RW+x];ctx.fillStyle=up?P.rockHi:P.rock;ctx.fillRect(x0+x*RC,rockY+y*RC,RC+.4,RC+.4)}}}
+
+/* ---------- background ---------- */
+let stars=[];
+function makeStars(){stars=[];for(let i=0;i<70;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.3,v:Math.random()*8+3,tw:Math.random()*6})}
+function drawBg(t){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.sky1);g.addColorStop(1,P.sky2);ctx.fillStyle=g;ctx.fillRect(-offX/scale,0,W+2*offX/scale,H);
+  for(const s of stars){ctx.globalAlpha=P.starA*(.55+.45*Math.sin(t*2+s.tw));ctx.fillStyle=P.star;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+  // a friendly ringed planet far away
+  ctx.fillStyle=P.planet;ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(W-48,H*.42,16,0,7);ctx.fill();ctx.strokeStyle=P.planet2;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(W-48,H*.42,27,6,-.35,0,7);ctx.stroke();ctx.globalAlpha=1;
+  // Moon Base ground
+  ctx.fillStyle=P.ground;ctx.beginPath();ctx.moveTo(-offX/scale,groundY);for(let x=0;x<=W;x+=30)ctx.quadraticCurveTo(x+15,groundY-4,x+30,groundY);ctx.lineTo(W+offX/scale,H);ctx.lineTo(-offX/scale,H);ctx.fill();
+  ctx.fillStyle=P.crater;[[40,7,6],[130,10,4],[220,6,7],[310,11,5]].forEach(([x,y,r])=>{ctx.beginPath();ctx.ellipse(x,groundY+y,r*1.6,r*.6,0,0,7);ctx.fill()})}
+
+/* ---------- game state ---------- */
+let state='menu',score=0,lives=3,wave=1,nextLife=1000,t=0;
+let J=[],fx=0,fy=0,dir=1,stepT=0,frame=0,alive=0;
+let shots=[],goo=[],parts=[],pops=[],comet=null,cometT=18,fireT=1.5,cool=0,triple=0,banner=0,invT=0,deadT=0;
+const ship={x:W/2,tx:W/2};
+function newWave(){J=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)J.push({r,c,on:true});alive=J.length;
+  fx=(W-(COLS-1)*SX)/2;fy=64+Math.min(wave-1,5)*10;dir=1;stepT=0;shots=[];goo=[];comet=null;cometT=14+Math.random()*10;fireT=1.6;makeRocks();banner=1.6}
+function newGame(){score=0;lives=3;wave=1;nextLife=1000;triple=0;invT=0;deadT=0;ship.x=ship.tx=W/2;parts=[];pops=[];newWave();hud();state='play';hideCard()}
+const jx=j=>fx+j.c*SX,jy=j=>fy+j.r*SY;
+function hud(){$('sc').textContent=score;$('lv').textContent='❤️ '+Math.max(0,lives);$('lv').setAttribute('aria-label',lives+' lives')}
+function addScore(n){score+=n;if(score>=nextLife){nextLife+=1500;if(lives<5){lives++;SFX.life();pops.push({x:ship.x,y:playerY-30,txt:'+1 ❤️',a:1.4})}}hud()}
+function burst(x,y,col,n=14,sp=90){for(let i=0;i<n;i++){const a=Math.random()*7,v=sp*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:.6+Math.random()*.4,col,r:1.5+Math.random()*2.2})}}
+
+/* ---------- input: slide anywhere to steer (like a trackpad), the rocket fires while you touch ---------- */
+let ptr=null,keys={},kfire=false,kbWas=0;
+const toGame=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left-offX)/scale};
+cv.addEventListener('pointerdown',e=>{AC();if(state!=='play')return;e.preventDefault();ptr={id:e.pointerId,off:ship.tx-toGame(e)};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(ptr&&e.pointerId===ptr.id)ship.tx=toGame(e)+ptr.off});
+const up=e=>{if(ptr&&e.pointerId===ptr.id)ptr=null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{const k=e.key;
+  if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=true;else if(k==='ArrowRight'||k==='d'||k==='D')keys.r=true;
+  else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){kfire=true;if(state==='play')e.preventDefault()}
+  else if((k==='p'||k==='P'||k==='Escape')&&(state==='play'||state==='pause')){state==='play'?pause():resume()}
+  else if(k==='Enter'&&(state==='menu'||state==='over')){AC();newGame()}
+  else return;AC()});
+addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=false;else if(k==='ArrowRight'||k==='d'||k==='D')keys.r=false;else if(k===' '||k==='ArrowUp'||k==='w'||k==='W')kfire=false});
+$('pz').onclick=()=>{AC();state==='play'?pause():state==='pause'?resume():0};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
+addEventListener('blur',()=>{keys={};kfire=false;ptr=null});
+
+/* ---------- update ---------- */
+function fire(){if(cool>0)return;const max=triple>0?6:3;if(shots.length>=max)return;
+  const y=playerY-16;shots.push({x:ship.x,y,vx:0});if(triple>0){shots.push({x:ship.x-4,y,vx:-70},{x:ship.x+4,y,vx:70})}
+  cool=triple>0?.24:.3;SFX.shoot()}
+function step(dt){t+=dt;
+  for(const s of stars){s.y+=s.v*dt;if(s.y>H){s.y=0;s.x=Math.random()*W}}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.a-=dt*1.4;if(p.a<=0)parts.splice(i,1)}
+  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.y-=22*dt;p.a-=dt;if(p.a<=0)pops.splice(i,1)}
+  if(state!=='play')return;
+  // the rocket
+  if(deadT>0){deadT-=dt;if(deadT<=0){if(lives<=0)return gameOver();ship.x=ship.tx=W/2;invT=1.6;goo=[]}return}
+  const kb=(keys.r?1:0)-(keys.l?1:0);if(kb)ship.tx=ship.x+kb*60;else if(kbWas)ship.tx=ship.x;kbWas=kb;
+  ship.tx=Math.max(18,Math.min(W-18,ship.tx));const mv=330*dt,d=ship.tx-ship.x;ship.x+=Math.abs(d)<mv?d:Math.sign(d)*mv;
+  if(invT>0)invT-=dt;if(triple>0)triple-=dt;cool-=dt;
+  if(banner>0){banner-=dt;return}
+  if(ptr||kfire)fire();
+  // shots
+  for(let i=shots.length-1;i>=0;i--){const s=shots[i];let gone=false;const n=4;
+    for(let k=0;k<n&&!gone;k++){s.y-=520*dt/n;s.x+=s.vx*dt/n;
+      if(s.y<-10||s.x<-10||s.x>W+10){gone=true;break}
+      const h=rockAt(s.x,s.y);if(h){chip(h,2.2);SFX.rock();gone=true;break}
+      for(const j of J)if(j.on&&Math.abs(jx(j)-s.x)<14&&Math.abs(jy(j)-s.y)<12){j.on=false;alive--;gone=true;const k2=KINDS[j.r];burst(jx(j),jy(j),k2.col,16);SFX.pop(4-j.r);addScore(k2.pts);pops.push({x:jx(j),y:jy(j),txt:'+'+k2.pts,a:.8});break}
+      if(gone)break;
+      if(comet&&Math.abs(comet.x-s.x)<18&&Math.abs(comet.y-s.y)<11){const pts=[50,100,150][Math.random()*3|0];burst(comet.x,comet.y,'#ffd166',26,120);pops.push({x:comet.x,y:comet.y+14,txt:'+'+pts+' ✨ triple shot!',a:1.6});addScore(pts);triple=9;SFX.bonus();comet=null;gone=true;break}
+      for(let g=goo.length-1;g>=0;g--){const b=goo[g];if(Math.abs(b.x-s.x)<6&&Math.abs(b.y-s.y)<9){goo.splice(g,1);burst(b.x,b.y,b.col,6,50);gone=true;break}}}
+    if(gone)shots.splice(i,1)}
+  if(alive===0){wave++;addScore(50);SFX.wave();newWave();pops.push({x:W/2,y:H*.45+26,txt:'+50 wave bonus',a:1.5});return}
+  // formation march: faster as fewer jellies are left
+  stepT-=dt;const iv=(.05+.55*alive/J.length)/(1+.1*(wave-1));
+  if(stepT<=0){stepT+=iv;frame^=1;let mn=1e9,mx=-1e9;for(const j of J)if(j.on){mn=Math.min(mn,jx(j));mx=Math.max(mx,jx(j))}
+    if((dir>0&&mx+15+6>W-4)||(dir<0&&mn-15-6<4)){fy+=10;dir=-dir}else fx+=6*dir}
+  let bot=0;for(const j of J)if(j.on){const y=jy(j);bot=Math.max(bot,y);
+    if(y+10>rockY&&y-10<rockY+RH*RC)for(let yy=-9;yy<=9;yy+=2)for(let xx=-13;xx<=13;xx+=2){const h=rockAt(jx(j)+xx,y+yy);if(h)h.r.g[h.cy*RW+h.cx]=0}}
+  if(bot+12>=playerY-14){ // jellies reached Moon Base
+    lives--;hud();SFX.hurt();burst(ship.x,playerY,'#fff',30,140);deadT=1.4;fy=64;pops.push({x:W/2,y:H*.45,txt:'They landed! Back up you go',a:1.8});return}
+  // goo drops from the jellies
+  fireT-=dt;const maxGoo=Math.min(6,2+Math.floor(wave/2));
+  if(fireT<=0&&goo.length<maxGoo){fireT=Math.max(.35,1.25-wave*.1)*(.6+Math.random()*.8);
+    const low={};for(const j of J)if(j.on&&(!low[j.c]||j.r>low[j.c].r))low[j.c]=j;const cs=Object.values(low);
+    let j=cs[Math.random()*cs.length|0];if(Math.random()<.45){j=cs.reduce((b,c)=>Math.abs(jx(c)-ship.x)<Math.abs(jx(b)-ship.x)?c:b,j)}
+    if(j){goo.push({x:jx(j),y:jy(j)+10,v:Math.min(260,130+wave*12),col:KINDS[j.r].col,w:Math.random()*6});SFX.goo()}}
+  for(let i=goo.length-1;i>=0;i--){const b=goo[i];b.y+=b.v*dt;let gone=b.y>groundY;
+    const h=!gone&&rockAt(b.x,b.y+5);if(h){chip(h,2.6);gone=true}
+    if(!gone&&invT<=0&&Math.abs(b.x-ship.x)<11&&b.y+5>playerY-12&&b.y<playerY+10){gone=true;hit()}
+    if(gone)goo.splice(i,1)}
+  // bonus comet
+  if(comet){comet.x+=comet.v*dt;if(comet.x<-30||comet.x>W+30)comet=null}
+  else if((cometT-=dt)<=0&&alive>6){const l=Math.random()<.5;comet={x:l?-24:W+24,y:30,v:l?75:-75};cometT=16+Math.random()*12;SFX.comet()}}
+function hit(){lives--;hud();SFX.hurt();burst(ship.x,playerY,'#ffd166',30,140);burst(ship.x,playerY,'#ff5d73',20,100);deadT=1.4;triple=0;shots=[]}
+function gameOver(){state='over';SFX.over();const nb=score>S.best;if(nb){S.best=score;save()}
+  showCard(`<h2>Moon Base needs you!</h2><p>The jellies got through on wave ${wave}.</p><div class="big">⭐ ${score}</div>${nb&&score?'<span class="nb">New best!</span>':`<p>Best: ${S.best}</p>`}
+  <div class="row"><button class="btn" id="go">Play again</button><a class="btn alt" href="../">All games</a></div>`);$('go').onclick=()=>{AC();newGame()};$('go').focus()}
+
+/* ---------- draw ---------- */
+function draw(){if(!P)return;ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*offX,0);drawBg(t);
+  drawRocks();
+  for(const j of J)if(j.on)drawJelly(j.r,jx(j),jy(j)+Math.sin(t*3+j.c)*.8,frame,t);
+  if(comet){ctx.save();ctx.translate(comet.x,comet.y);const tail=comet.v>0?-1:1,g=ctx.createLinearGradient(0,0,tail*44,0);g.addColorStop(0,'#ffd166');g.addColorStop(1,'#ffd16600');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(tail*44,0);ctx.lineTo(0,8);ctx.fill();
+    ctx.rotate(t*4);ctx.fillStyle='#fff3b0';ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?4.5:11,a=i*Math.PI/5;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.fill();ctx.restore()}
+  for(const b of goo){ctx.fillStyle=b.col;ctx.beginPath();ctx.moveTo(b.x,b.y-5);ctx.quadraticCurveTo(b.x+5,b.y+2,b.x,b.y+6);ctx.quadraticCurveTo(b.x-5,b.y+2,b.x,b.y-5);ctx.fill();
+    ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.arc(b.x-1.2,b.y+1.5,1.2,0,7);ctx.fill()}
+  ctx.fillStyle=triple>0?'#ffe66d':'#fff7c2';for(const s of shots){ctx.shadowColor='#ffd166';ctx.shadowBlur=8;ctx.beginPath();ctx.roundRect(s.x-1.6,s.y-6,3.2,12,2);ctx.fill()}ctx.shadowBlur=0;
+  if(state!=='menu'&&state!=='over'&&deadT<=0&&!(invT>0&&Math.floor(t*10)%2)){if(triple>0){ctx.strokeStyle='#ffe66d';ctx.globalAlpha=.4+.3*Math.sin(t*8);ctx.lineWidth=2;ctx.beginPath();ctx.arc(ship.x,playerY,20,0,7);ctx.stroke();ctx.globalAlpha=1}drawShip(ship.x,playerY,t)}
+  for(const p of parts){ctx.globalAlpha=Math.max(0,p.a);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+  ctx.textAlign='center';ctx.fillStyle=P.text;
+  for(const p of pops){ctx.globalAlpha=Math.min(1,p.a*2);ctx.font="800 14px 'Baloo 2',Nunito,sans-serif";ctx.fillText(p.txt,Math.max(70,Math.min(W-70,p.x)),p.y)}ctx.globalAlpha=1;
+  if(state!=='menu'){ctx.textAlign='left';ctx.font="800 13px Nunito,sans-serif";ctx.globalAlpha=.8;ctx.fillText('Wave '+wave,8,16);ctx.textAlign='right';ctx.fillText('Best '+Math.max(S.best,score),W-8,16);ctx.globalAlpha=1}
+  if(banner>0&&state==='play'){ctx.textAlign='center';ctx.globalAlpha=Math.min(1,banner*2);ctx.font="800 34px 'Baloo 2',sans-serif";ctx.fillStyle='#fff';ctx.shadowColor='#0006';ctx.shadowBlur=6;ctx.fillText('Wave '+wave,W/2,H*.45);ctx.shadowBlur=0;ctx.globalAlpha=1}}
+
+/* ---------- cards ---------- */
+function showCard(h){$('card').innerHTML=h;$('ov').hidden=false}
+function hideCard(){$('ov').hidden=true}
+const sndLabel=()=>S.mute?'🔇 Sound off':'🔊 Sound on';
+function menu(){state='menu';J=[];newWave();banner=0;for(const j of J)if(Math.random()<.2)j.on=false;
+  showCard(`<h2>Cosmic Jellies</h2><p>Wobbly space jellies are drifting down toward Moon Base. Pop them before they land!</p>
+  <div class="how"><div>👆 <b>Slide your finger</b> anywhere to steer. Your rocket fires while you touch.</div><div>⌨️ <b>← →</b> to move, <b>Space</b> to fire.</div><div>🪨 Hide behind the moon rocks. ✨ Hit the shooting star for triple shot!</div></div>
+  ${S.best?`<p>Best score: <b>${S.best}</b></p>`:''}<div class="row"><button class="btn" id="go">Play</button></div>
+  <div class="row"><button class="btn alt small" id="snd">${sndLabel()}</button><button class="btn alt small" id="thm">${GRTheme.label()}</button></div>`);
+  wire()}
+function pause(){if(state!=='play')return;state='pause';ptr=null;kfire=false;keys={};$('pz').textContent='▶';
+  showCard(`<h2>Paused</h2><p>Wave ${wave} · ⭐ ${score}</p><div class="row"><button class="btn" id="go">Keep playing</button></div>
+  <div class="row"><button class="btn alt small" id="rs">↻ Start over</button><a class="btn alt small" href="../">🏠 All games</a></div>
+  <div class="row"><button class="btn alt small" id="snd">${sndLabel()}</button><button class="btn alt small" id="thm">${GRTheme.label()}</button></div>`);
+  wire();$('go').onclick=resume;$('rs').onclick=()=>{$('pz').textContent='❚❚';newGame()}}
+function resume(){if(state!=='pause')return;state='play';$('pz').textContent='❚❚';hideCard();last=performance.now()}
+function wire(){if($('go'))$('go').onclick=()=>{AC();newGame()};
+  $('snd').onclick=e=>{S.mute=!S.mute;save();e.target.textContent=sndLabel();if(!S.mute)tone(880,880,.1,'triangle',.06)};
+  $('thm').onclick=e=>{GRTheme.cycle();e.target.textContent=GRTheme.label()}}
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state!=='pause')step(dt);draw();requestAnimationFrame(loop)}
+palette();resize();menu();hud();requestAnimationFrame(loop);
+window.__cj={get state(){return state},get score(){return score},get alive(){return alive},get wave(){return wave},get lives(){return lives}};
+}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
