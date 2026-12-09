@@ -392,7 +392,7 @@ const GAMES={
      <path d="M70 360A150 150 0 0 1 330 360" stroke="#e9dcc7" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M${200+150*Math.cos(Math.PI*(1-.75/1.5))} ${360-150*Math.sin(Math.PI*(1-.75/1.5))}A150 150 0 0 1 ${200+150*Math.cos(Math.PI*(1-1.05/1.5))} ${360-150*Math.sin(Math.PI*(1-1.05/1.5))}" stroke="#f2b632" stroke-width="22" fill="none"/>
      <path d="M200 360L${200+130*Math.cos(Math.PI*(1-clamp(cook,0,1.5)/1.5))} ${360-130*Math.sin(Math.PI*(1-clamp(cook,0,1.5)/1.5))}" stroke="#3a2a24" stroke-width="7" stroke-linecap="round"/><circle cx="200" cy="360" r="10" fill="#3a2a24"/>
      <text x="200" y="395" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">Side ${side+1} of 2</text>`};
-   const loop=()=>{if(!flipping){cook=(performance.now()-t0)/1000*speed;if(cook>=1.5){doFlip();return}draw()}raf=requestAnimationFrame(loop)};loop();
+   const loop=()=>{if(!flipping){cook=(performance.now()-t0)/1000*speed;if(cook>=1.5)doFlip();else draw()}raf=requestAnimationFrame(loop)};loop();
    const doFlip=async()=>{if(flipping)return;flipping=true;const c=cook;scores.push(clamp(100-Math.abs(c-.9)*330,0,100));SFX.flip();
      for(let i=0;i<=10;i++){draw(Math.sin(i/10*Math.PI)*90);await sleep(28)}
      side++;if(side>=2){cancelAnimationFrame(raf);onFlick=null;ctl('');res(scores.reduce((a,b)=>a+b,0)/2);return}
