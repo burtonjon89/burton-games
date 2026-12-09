@@ -243,10 +243,39 @@ function tapCar(id){if(!G||G.over)return;AC();const c=G.cars[id];if(!c||c.gone)r
   const f=document.createElement('div');f.className='fly';f.style.width=cell+'px';f.style.height=cell*c.len+'px';
   f.innerHTML=`<svg viewBox="0 0 100 ${100*c.len}">${carArt(c.len,c.color,false)}</svg>`;document.body.appendChild(f);
   const a0=ROT[c.dir],pos=(x,y,a,s)=>`translate(${x-cell/2}px,${y-cell*c.len/2}px) rotate(${a}deg) scale(${s})`;
-  const T=Math.min(900,260+out*1.1+Math.hypot(tx-ex,ty-ey)*.9);
-  const an=f.animate([{transform:pos(cx,cy,a0,1)},{transform:pos(ex,ey,a0,1),offset:.42},{transform:pos(tx,ty,0,scale)}],{duration:T,easing:'cubic-bezier(.45,.05,.4,1)'});
-  an.onfinish=()=>{f.remove();G.moving--;const p=G.park[si];if(p){p.arrived=true;drawLot();pump()}};
+  /* A real route: pull out of the jam, round the edge of the board, along the road, then up into the space.
+     Corners are rounded, the car always faces where it's heading, and it speeds up and brakes smoothly. */
+  const rr=document.querySelector('.road').getBoundingClientRect(),roadY=rr.top+rr.height/2,m=cell*.7;
+  const side=tx<(br.left+br.right)/2?br.left-m:br.right+m;
+  const pts=[[cx,cy]];
+  if(c.dir==='u')pts.push([cx,roadY]);
+  else if(c.dir==='d')pts.push([cx,br.bottom+m],[side,br.bottom+m],[side,roadY]);
+  else{const sx=c.dir==='l'?br.left-m:br.right+m;pts.push([sx,cy],[sx,roadY])}
+  pts.push([tx,roadY],[tx,ty]);
+  const path=route(pts,cell*.9);
+  f.style.transform=pos(cx,cy,a0,1);
+  driveAlong(f,path,pos,scale,()=>{f.remove();G.moving--;const p=G.park[si];if(p){p.arrived=true;drawLot();pump();
+    const e=$('lot').children[si]?.querySelector('svg');if(e)e.animate([{transform:'translateY(-5px) scaleY(1.04)'},{transform:'translateY(2px) scaleY(.96)'},{transform:'translateY(-1px) scaleY(1.01)'},{transform:'none'}],{duration:420,easing:'ease-out'})}});
 }
+/* turn a list of waypoints into a smooth path with rounded corners */
+function route(pts,r){const out=[pts[0]],u=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l,l]};
+  for(let i=1;i<pts.length-1;i++){const p0=pts[i-1],p1=pts[i],p2=pts[i+1],[ax,ay,l1]=u(p0,p1),[bx,by,l2]=u(p1,p2),k=Math.min(r,l1/2,l2/2);
+    const A=[p1[0]-ax*k,p1[1]-ay*k],B=[p1[0]+bx*k,p1[1]+by*k];out.push(A);
+    for(let t=.1;t<1;t+=.1){const q=1-t;out.push([q*q*A[0]+2*q*t*p1[0]+t*t*B[0],q*q*A[1]+2*q*t*p1[1]+t*t*B[1]])}out.push(B)}
+  out.push(pts[pts.length-1]);
+  const P=[out[0]],L=[0];for(let i=1;i<out.length;i++){const d=Math.hypot(out[i][0]-P[P.length-1][0],out[i][1]-P[P.length-1][1]);if(d<.5)continue;P.push(out[i]);L.push(L[L.length-1]+d)}
+  return{P,L,len:L[L.length-1]}}
+function driveAlong(el,{P,L,len},pos,endScale,done){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,D=reduce?200:Math.min(1500,Math.max(650,len*1.15)),t0=performance.now();
+  /* gentle pull-away, cruise, then brake into the space */
+  const ez=t=>{const a=.22,b=.2,v=1/(1-a/2-b/2);if(t<a)return v*t*t/(2*a);if(t>1-b){const u=1-t;return 1-v*u*u/(2*b)}return v*(t-a/2)};
+  let ang=null;const at=s=>{let i=1;while(i<L.length-1&&L[i]<s)i++;const k=(s-L[i-1])/((L[i]-L[i-1])||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k,i]};
+  const frame=now=>{const t=Math.min(1,(now-t0)/D),sd=ez(t)*len,[x,y,i]=at(sd),[x2,y2]=at(Math.min(len,sd+6));
+    let a=Math.atan2(x2-x,-(y2-y))*180/Math.PI;if(Math.hypot(x2-x,y2-y)<.5&&ang!=null)a=ang;
+    if(ang!=null){while(a-ang>180)a-=360;while(a-ang<-180)a+=360}ang=a;
+    const sc=sd>len-cell*2.2?1+(endScale-1)*Math.min(1,(sd-(len-cell*2.2))/(cell*2.2)):1;
+    el.style.transform=pos(x,y,a,sc);if(t<1)requestAnimationFrame(frame);else done()};
+  requestAnimationFrame(frame)}
 function revealCheck(){const g=occ(G.cars,G.cols,G.rows);let any=false;G.cars.forEach(c=>{if(!c.gone&&c.hidden&&pathFree(c,g,G.cols,G.rows)===Infinity){c.hidden=false;any=true;const e=carEl(c.id);if(e){e.innerHTML=carSVG(c);e.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:320})}}});if(any)SFX.reveal()}
 $('board').addEventListener('click',e=>{const c=e.target.closest('.car');if(c)tapCar(+c.dataset.id)});
 
