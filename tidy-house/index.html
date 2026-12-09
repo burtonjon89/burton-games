@@ -172,7 +172,7 @@ button:focus-visible{outline:3px solid #2b2433;outline-offset:2px}
 </filter>
 </defs></svg>
 <div class="app" id="app">
-  <div class="top"><button class="ib" id="menu" aria-label="Rooms">☰</button><h1 id="ttl">Tidy House</h1><span class="coins"><i class="coin"></i><span id="coins">0</span></span><button class="ib" id="snd" aria-label="Sound on">🔊</button><button class="ib" id="fs" aria-label="Full screen">⛶</button></div>
+  <div class="top"><a class="ib" href="../" aria-label="All games" style="display:grid;place-items:center;text-decoration:none">🏠</a><button class="ib" id="menu" aria-label="Rooms">☰</button><h1 id="ttl">Tidy House</h1><span class="coins"><i class="coin"></i><span id="coins">0</span></span><button class="ib" id="snd" aria-label="Sound on">🔊</button><button class="ib" id="fs" aria-label="Full screen">⛶</button></div>
   <div class="tabs" id="tabs"><button class="tab on" data-v="map">Rooms</button><button class="tab" data-v="home">My House</button></div>
   <div id="map"></div>
   <div id="home" hidden></div>
@@ -239,7 +239,7 @@ Object.assign(D,{
  jar:c=>sh('rect','x="-16" y="-14" width="32" height="38" rx="8"','#f1e7ff','cyl')+`<rect x="-13" y="-4" width="26" height="26" rx="6" fill="${c}" opacity=".85"/><rect x="-17" y="-24" width="34" height="11" rx="3" fill="${c}"/><rect x="-17" y="-24" width="34" height="11" rx="3" fill="url(#soft)"/><rect x="-10" y="2" width="20" height="10" rx="2" fill="#fff"/>`,
  teddy:c=>sh('circle','cx="-13" cy="-21" r="7"',c,'sph')+sh('circle','cx="13" cy="-21" r="7"',c,'sph')+sh('ellipse','cy="12" rx="17" ry="15"',c,'sph')+sh('circle','cy="-10" r="15"',c,'sph')+`<ellipse cy="-5" rx="7" ry="5" fill="#f4e3cf"/><circle cy="-7" r="2.4" fill="#2b2433"/><circle cx="-6" cy="-13" r="2" fill="#2b2433"/><circle cx="6" cy="-13" r="2" fill="#2b2433"/><ellipse cy="14" rx="9" ry="8" fill="#f4e3cf" opacity=".7"/>`
 });
-const NAME={book:'Books',cushion:'Cushions',ball:'Balls',cup:'Mugs',plate:'Plates',apple:'Apples',pan:'Pans',orange:'Oranges',shoe:'Shoes',shirt:'Shirts',sock:'Socks',pillow:'Pillows',clock:'Clocks',towel:'Towels',duck:'Ducks',bottle:'Bottles',brush:'Brushes',tube:'Toothpaste',block:'Blocks',car:'Toy cars',teddy:'Teddies',donut:'Donuts',cupcake:'Cupcakes',cookie:'Cookies',lollipop:'Lollipops',candy:'Sweets',jar:'Jars',notebook:'Notebooks',pencil:'Pencils',magazine:'Magazines',plant:'Plants',carrot:'Carrots',hat:'Hats',tote:'Bags',remote:'Remotes',paper:'Rubbish',can:'Cans'};
+const NAME={book:'Books',cushion:'Cushions',ball:'Balls',cup:'Mugs',plate:'Plates',apple:'Apples',pan:'Pans',orange:'Oranges',shoe:'Shoes',shirt:'Shirts',sock:'Socks',pillow:'Pillows',clock:'Clocks',towel:'Towels',duck:'Ducks',bottle:'Bottles',brush:'Brushes',tube:'Toothpaste',block:'Blocks',car:'Toy cars',teddy:'Teddies',donut:'Donuts',cupcake:'Cupcakes',cookie:'Cookies',lollipop:'Lollipops',candy:'Sweets',jar:'Jars',notebook:'Notebooks',pencil:'Pencils',magazine:'Magazines',plant:'Plants',carrot:'Carrots',hat:'Hats',tote:'Bags',remote:'Remotes',paper:'Rubbish',can:'Cans',box:'Boxes'};
 const PAL={book:['#ff7a6b','#5c7cfa','#5bb873','#ffd166','#9c6b8f'],cushion:['#ffd166','#ff9f43','#f3a6b0','#7cc4a4'],cup:['#ffb36b','#5c7cfa','#f3a6b0','#7cc4a4','#fff'],plate:['#5c7cfa','#ff7a6b','#5bb873','#ffd166'],apple:['#d63b3b','#7bc96f','#e8b23a'],shoe:['#5c7cfa','#ff7a6b','#2b2433','#5bb873'],shirt:['#5bb873','#7c9cff','#ffb36b','#f3a6b0'],pillow:['#fff7d6','#ffd9cf','#d4ecf7'],towel:['#ff7a6b','#ffd166','#7c9cff','#7cc4a4'],duck:['#ffd166','#f3a6b0','#7bc96f'],bottle:['#5c7cfa','#5bb873','#f3a6b0','#ffb36b'],block:['#5c7cfa','#ff7a6b','#5bb873','#ffd166'],car:['#ff7a6b','#5c7cfa','#ffd166','#5bb873'],teddy:['#c98b57','#e6c79c','#a8723f'],donut:['#f3a6b0','#7a4a2a','#fff3e0','#9fd3ec'],cupcake:['#f3a6b0','#fff3e0','#c9b3ff','#9fd3ec'],lollipop:['#ff7a6b','#c9b3ff','#7cc4a4','#ffd166'],candy:['#ff7a6b','#5c7cfa','#ffd166','#5bb873','#c9b3ff'],jar:['#e05656','#ff9f43','#9c6b8f'],notebook:['#5c7cfa','#ff7a6b','#5bb873','#2b2433','#ffd166'],pencil:['#ffd166','#5c7cfa','#ff7a6b','#5bb873'],magazine:['#ff7a6b','#5c7cfa','#9c6b8f'],hat:['#5bb873','#2b2433','#c98b57','#ff7a6b'],tote:['#e6c79c','#5c7cfa','#ff7a6b','#7cc4a4']};
 const RAD={remote:22,pillow:38,pan:34,shirt:30,cushion:30,towel:28,magazine:26,box:28,tote:26,car:26,hat:30,pencil:26,teddy:26};
 /* more detailed drawings for the flattest items */
@@ -270,6 +270,7 @@ const FURN={
  desk:c=>`<rect x="70" y="330" width="460" height="24" rx="6" fill="${c}"/><rect x="80" y="354" width="150" height="130" rx="8" fill="${c}"/><rect x="80" y="354" width="150" height="130" rx="8" fill="url(#soft)"/>${[0,1,2].map(i=>`<rect x="140" y="${370+i*38}" width="30" height="6" rx="3" fill="#fff"/>`).join('')}${leg(510,354,130)}<rect x="320" y="250" width="120" height="80" rx="6" fill="#2b2433"/><rect x="328" y="258" width="104" height="64" fill="#9fd3ec"/><rect x="370" y="330" width="20" height="10" fill="#2b2433"/>`,
  bench:c=>`<rect x="60" y="180" width="480" height="110" rx="8" fill="#c9a676"/>${Array.from({length:40},(_,i)=>`<circle cx="${80+(i%10)*48}" cy="${198+Math.floor(i/10)*26}" r="3" fill="#8a6a4a"/>`).join('')}<rect x="50" y="330" width="500" height="24" rx="5" fill="${c}"/><rect x="50" y="330" width="500" height="24" rx="5" fill="url(#soft)"/>${leg(70,354,120)}${leg(520,354,120)}<rect x="80" y="440" width="440" height="12" rx="4" fill="${c}"/>`,
  wardrobe:c=>`<rect x="140" y="150" width="320" height="340" rx="12" fill="${c}"/><rect x="140" y="150" width="320" height="340" rx="12" fill="url(#soft)"/><path d="M300 166v310" stroke="#0002" stroke-width="4"/><rect x="160" y="170" width="124" height="300" rx="8" fill="#fff" opacity=".16"/><rect x="316" y="170" width="124" height="300" rx="8" fill="#fff" opacity=".16"/><circle cx="288" cy="330" r="6" fill="#ffd166"/><circle cx="312" cy="330" r="6" fill="#ffd166"/>${leg(160,490,20)}${leg(430,490,20)}`,
+ washer:c=>`${[0,1].map(i=>`<rect x="${80+i*170}" y="300" width="150" height="170" rx="12" fill="${c}"/><rect x="${80+i*170}" y="300" width="150" height="170" rx="12" fill="url(#soft)"/><rect x="${80+i*170}" y="300" width="150" height="30" rx="10" fill="#dfe5ea"/><circle cx="${100+i*170}" cy="315" r="6" fill="#5c7cfa"/><rect x="${180+i*170}" y="310" width="36" height="10" rx="3" fill="#2b2433" opacity=".6"/><circle cx="${155+i*170}" cy="400" r="50" fill="#9aa3ad"/><circle cx="${155+i*170}" cy="400" r="40" fill="#bfe3f5"/><path d="M${125+i*170} 395q30-25 60 0" stroke="#fff" stroke-width="6" fill="none" opacity=".7"/>`).join('')}<rect x="420" y="380" width="120" height="90" rx="14" fill="#e6c79c"/><path d="M420 400h120" stroke="#c9a26b" stroke-width="4"/>`,
  chest:c=>`<path d="M60 340q0-50 120-50t120 50v130H60z" fill="${c}"/><path d="M60 340q0-50 120-50t120 50v130H60z" fill="url(#soft)"/><path d="M60 360h240" stroke="#3a3340" stroke-width="8"/><rect x="166" y="350" width="28" height="30" rx="4" fill="#ffd166"/><rect x="340" y="200" width="200" height="280" rx="10" fill="#c98b57"/>${[0,1,2].map(i=>`<rect x="352" y="${230+i*84}" width="176" height="8" fill="#a8723f"/>`).join('')}<path d="M420 120l120 60" stroke="#a8723f" stroke-width="14"/>`
 };
 /* ---------- levels ---------- */
@@ -297,7 +298,27 @@ const LV=[
  {name:'Toy Shop',wall:'#bcd8f5',floor:'#d9a066',rug:'#ffd166',awn:'#5c7cfa',acc:'#7cc4a4',furn:'display',kinds:['teddy','car','block','ball','duck','candy','lollipop','book'],
   th:{wp:'stars',w2:'#fff',fl:'boards',win:'snow',wx:400,wy:70,ww:170,wh:120,deco:['sign','bunting']}},
  {name:'Attic',wall:'#cdb89a',floor:'#8a5a3c',rug:'#9c6b8f',acc:'#9c6b8f',furn:'chest',kinds:['book','clock','teddy','jar','magazine','hat','plant','tote','notebook','cushion'],
-  th:{wp:'planks',w2:'#a98d6c',fl:'boards',win:'night',round:1,wx:245,wy:40,ww:110,wh:110,deco:['rafters','bulb','cobweb'],tint:'#2a1f40'}}
+  th:{wp:'planks',w2:'#a98d6c',fl:'boards',win:'night',round:1,wx:245,wy:40,ww:110,wh:110,deco:['rafters','bulb','cobweb'],tint:'#2a1f40'}},
+ {name:'Laundry Room',wall:'#dcecf6',floor:'#5c7cfa',rug:0,acc:'#f4f6f8',furn:'washer',kinds:['sock','shirt','towel','bottle','shoe','hat','pillow'],
+  th:{wp:'subway',w2:'#c3d9e6',fl:'checker',f2:'#f4f6f8',win:'day',wx:360,ww:160,wh:110,deco:['shelfJars','clock'],rug:0}},
+ {name:'Pantry',wall:'#efe0c4',floor:'#c98b57',rug:0,acc:'#a8723f',furn:'counter',kinds:['jar','can','apple','orange','carrot','cookie','bottle','cup'],
+  th:{wp:'planks',w2:'#d6c3a0',fl:'terracotta',f2:'#e9d8bd',deco:['jarsShelf','utensils'],rug:0,base:'#a8723f'}},
+ {name:'Nursery',wall:'#fde4ec',floor:'#f4e3c9',rug:'#9fd3ec',acc:'#f3a6b0',furn:'bed',kinds:['teddy','duck','block','ball','pillow','sock','book'],
+  th:{wp:'dots',w2:'#fff',fl:'carpet',f2:'#e6cfae',win:'night',wx:380,ww:150,wh:110,cur:'#f3a6b0',deco:['bunting','lights'],tint:'#1a2350'}},
+ {name:'Art Studio',wall:'#fbfaf6',floor:'#d9b98a',rug:'#ffd166',acc:'#5c7cfa',furn:'desk',kinds:['pencil','notebook','magazine','tube','brush','jar','cup','plant'],
+  th:{wp:'plain',fl:'boards',win:'day',wx:380,ww:170,wh:130,deco:['splats','frames']}},
+ {name:'Café',wall:'#3f6b5a',floor:'#ece3d3',rug:0,awn:'#3f6b5a',acc:'#c98b57',furn:'display',kinds:['cup','plate','cookie','donut','cupcake','jar','magazine','orange'],
+  th:{wp:'tiles',w2:'#2f5546',fl:'checker',f2:'#2f3a4a',win:'street',wx:280,wy:60,ww:280,wh:140,deco:['chalkboard'],rug:0}},
+ {name:'Garage',wall:'#9aa3ad',floor:'#8d8d88',rug:0,acc:'#e84a5f',furn:'bench',kinds:['car','box','bottle','can','ball','tote','hat','shoe'],
+  th:{wp:'planks',w2:'#7d8690',fl:'stone',f2:'#6f706c',win:'rain',wx:380,ww:150,wh:100,deco:['pegboard','bulb'],rug:0,base:'#5f6670'}},
+ {name:'Beach Hut',wall:'#bfe4f7',floor:'#e9d4a8',rug:'#ff7a6b',acc:'#5c7cfa',furn:'chest',kinds:['towel','hat','ball','bottle','duck','tote','orange','lollipop'],
+  th:{wp:'stripe',w2:'#fff',fl:'boards',win:'sea',wx:200,ww:200,wh:130,deco:['bunting'],base:'#e9d4a8'}},
+ {name:'Greenhouse',wall:'#d8efd9',floor:'#a29a8c',rug:0,acc:'#8a5a3c',furn:'bench',kinds:['plant','carrot','apple','orange','jar','hat','tote','bottle','brush'],
+  th:{wp:'tiles',w2:'#f4fbf4',fl:'stone',f2:'#6e675c',win:'garden',wx:180,ww:240,wh:140,deco:['plantHang','cobweb'],rug:0}},
+ {name:'Library',wall:'#7a3b2e',floor:'#8c2f2f',rug:'#e9c46a',acc:'#5b3a2a',furn:'desk',kinds:['book','notebook','magazine','clock','pencil','cup','plant','pillow','cushion'],
+  th:{wp:'panel',w2:'#5b2a20',fl:'carpet',f2:'#6e2424',win:'sunset',wx:340,ww:180,wh:130,cur:'#2f4a3a',deco:['bookcase','lampDesk'],wain:'#4a2f22',tint:'#3a2a10'}},
+ {name:'Holiday Lodge',wall:'#b5643f',floor:'#c0392b',rug:'#fff3e0',acc:'#3f6b5a',furn:'sofa',kinds:['cookie','candy','lollipop','cup','teddy','hat','sock','cushion','pillow','donut'],
+  th:{wp:'planks',w2:'#8f4a2c',fl:'carpet',f2:'#962d22',win:'snow',wx:210,ww:180,wh:120,cur:'#3f6b5a',deco:['lights','frames'],tint:'#2a1f40'}}
 ];
 const HAND=LV.length;
 const rng=s=>{s=Math.abs(Math.floor(s))%2147483646+1;return()=>(s=(s*16807)%2147483647)/2147483647};
@@ -309,9 +330,9 @@ function mixTheme(r){const pk=()=>LV[Math.floor(r()*HAND)],w=pk(),f=pk(),v=pk(),
      deco:(d.th.deco||[]).filter(x=>!['sign','shopSign','rafters'].includes(x)),rug:fu.rug?1:0}}}
 function level(id){
   if(id==='daily'){const d=today(),r=rng(d.seed);const b=LV[Math.floor(r()*HAND)];return{...b,...mixTheme(r),id,name:'Daily Room',kinds:pickN(ALLK,8,r),total:110,seed:d.seed}}
-  if(id<HAND)return{...LV[id],id,total:60+id*6,seed:id*7919+101};
+  if(id<HAND)return{...LV[id],id,total:id<12?60+id*6:128+(id-12)*2,seed:id*7919+101};
   const r=rng(id*31337+7),b=LV[Math.floor(r()*HAND)];
-  return{...b,...mixTheme(r),id,name:`${ADJ[Math.floor(r()*ADJ.length)]} ${NOUN[Math.floor(r()*NOUN.length)]}`,kinds:pickN(ALLK,6+Math.floor(r()*3),r),total:Math.min(140,126+(id-HAND)*2),seed:id*104729+3};
+  return{...b,...mixTheme(r),id,name:`${ADJ[Math.floor(r()*ADJ.length)]} ${NOUN[Math.floor(r()*NOUN.length)]}`,kinds:pickN(ALLK,6+Math.floor(r()*3),r),total:Math.min(152,146+(id-HAND)*2),seed:id*104729+3};
 }
 function today(){const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return{k,seed:d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}}
 /* ---------- persistence ---------- */
@@ -436,6 +457,7 @@ const VIEW={
  rain:(w,h)=>`<rect width="${w}" height="${h}" fill="#7f93a8"/><g fill="#5f7187"><ellipse cx="${w*.3}" cy="${h*.18}" rx="${w*.3}" ry="${h*.14}"/><ellipse cx="${w*.75}" cy="${h*.12}" rx="${w*.3}" ry="${h*.13}"/></g><path d="M0 ${h*.82}L${w*.3} ${h*.7}L${w} ${h*.8}V${h}H0z" fill="#56677a"/>${Array.from({length:18},(_,i)=>`<path d="M${(i*53)%w} ${(i*37)%h}l-6 16" stroke="#dfe9f3" stroke-width="2" opacity=".7"/>`).join('')}<circle cx="${w*.8}" cy="${h*.7}" r="${h*.05}" fill="#ffe08a" opacity=".8"/>`,
  snow:(w,h)=>`<rect width="${w}" height="${h}" fill="#c9def0"/><path d="M0 ${h*.7}Q${w*.5} ${h*.55} ${w} ${h*.7}V${h}H0z" fill="#fff"/><path d="M${w*.25} ${h*.66}l${w*.08} -${h*.3}l${w*.08} ${h*.3}z" fill="#4f8a6a"/>${Array.from({length:22},(_,i)=>`<circle cx="${(i*47)%w}" cy="${(i*29)%h}" r="${1.5+i%3}" fill="#fff"/>`).join('')}`,
  street:(w,h)=>`<rect width="${w}" height="${h}" fill="#bfe4f7"/>${[0,1,2,3,4].map(i=>`<rect x="${i*w/5}" y="${h*(.2+(i%3)*.08)}" width="${w/5-6}" height="${h}" fill="${['#f3b39a','#c8d6a4','#f7d58a','#b8c4e8','#e8b6cf'][i]}"/>${[0,1].map(j=>`<rect x="${i*w/5+10}" y="${h*(.3+(i%3)*.08)+j*h*.2}" width="${w/5-26}" height="${h*.12}" fill="#fff" opacity=".7"/>`).join('')}`).join('')}<rect y="${h*.86}" width="${w}" height="${h*.14}" fill="#9a958e"/>`,
+ sea:(w,h)=>`<rect width="${w}" height="${h}" fill="#8fd6f5"/><circle cx="${w*.8}" cy="${h*.25}" r="${h*.12}" fill="#fff3b0"/><rect y="${h*.5}" width="${w}" height="${h*.3}" fill="#2f8fc9"/>${[0,1,2,3].map(i=>`<path d="M${i*w/4} ${h*.6}q${w/16} -6 ${w/8} 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`).join('')}<path d="M0 ${h*.8}Q${w*.5} ${h*.72} ${w} ${h*.8}V${h}H0z" fill="#f1d79c"/><path d="M${w*.3} ${h*.5}l${w*.05} -${h*.12}l${w*.02} ${h*.12}z" fill="#fff"/>`,
  frost:(w,h)=>`<rect width="${w}" height="${h}" fill="#dff1f4"/>${Array.from({length:10},(_,i)=>`<circle cx="${(i*61)%w}" cy="${(i*43)%h}" r="${10+i%4*5}" fill="#fff" opacity=".55"/>`).join('')}`
 };
 const winSVG=(v,x,y,w,h,cur,round)=>{
@@ -469,6 +491,7 @@ const DECOR={
  bulb:()=>`<path d="M300 -10V60" stroke="#3a3340" stroke-width="3"/><circle cx="300" cy="80" r="70" fill="#ffe9a8" opacity=".22"/><rect x="292" y="56" width="16" height="12" fill="#6b7480"/><circle cx="300" cy="80" r="14" fill="#fff3b0"/>`,
  cobweb:()=>`<g stroke="#fff" stroke-width="1.5" fill="none" opacity=".55"><path d="M0 0L80 70M0 0L40 90M0 0L90 30"/><path d="M28 9Q22 22 13 28M50 17Q40 36 26 52M72 26Q58 52 36 76"/></g>`,
  hooks:()=>`<rect x="40" y="90" width="170" height="14" rx="4" fill="#a8723f"/>${[0,1,2].map(i=>`<path d="M${70+i*55} 104v14q0 8 8 8" stroke="#ffd166" stroke-width="4" fill="none"/>`).join('')}<path d="M70 120q-20 60 -6 110h26q10-60-20-110" fill="#5c7cfa"/><path d="M125 118q-14 40 0 70l22-6q-4-40-22-64" fill="#ff7a6b"/><path d="M180 122l-26 56h52z" fill="#ffd166"/>`,
+ splats:()=>`${[[60,70,'#ff7a6b',22],[150,140,'#5c7cfa',16],[510,60,'#ffd166',20],[540,170,'#5bb873',14],[90,190,'#9c6b8f',12]].map(([x,y,c,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".75"/><circle cx="${x+r*1.1}" cy="${y+r*.6}" r="${r*.3}" fill="${c}" opacity=".75"/><circle cx="${x-r*.9}" cy="${y+r}" r="${r*.22}" fill="${c}" opacity=".75"/>`).join('')}`,
  lampF:()=>`<circle cx="560" cy="120" r="80" fill="#fff3b0" opacity=".2"/><path d="M528 140h64l-12-46h-40z" fill="#ffe1a8"/><path d="M560 140V250" stroke="#3a3340" stroke-width="5"/>`
 };
 function bg(L){
@@ -491,16 +514,16 @@ function layout(){if(!G)return;const r=$('sceneW').getBoundingClientRect(),o=$('
   const ymin=y0+Ho+(G.kid?40:22),ymax=y0+VH-(G.kid?60:34),xm=G.kid?70:34;
   G.items.forEach(t=>{t.x=xm+t.u*(600-xm*2);t.y=ymin+t.v*(ymax-ymin)})}
 addEventListener('resize',()=>{if(G&&!$('play').hidden){layout();drawScene(true)}});
-const filt=t=>t.blk?'url(#realdim)':`url(#${CLOTH.has(t.k)?'real':'realg'})`;
+const filt=t=>t.blk&&G.kid?'url(#realdim)':`url(#${CLOTH.has(t.k)?'real':'realg'})`;
 function drawScene(full){
   const live=G.items.filter(t=>!t.gone).sort((a,b)=>a.z-b.z),mess=live.length/G.N;computeCover(live);
   $('left').textContent=`${Math.round((1-mess)*100)}% tidy`;
   const sc=$('scene');
   /* after a tap only the tapped item goes and uncovered items change shade, so patch rather than redraw */
-  if(!full&&G.drawn===sc.firstChild){sc.querySelectorAll('.it').forEach(g=>{const t=G.items[+g.dataset.n];if(t.gone){g.remove();return}const f=g.firstChild.firstChild,w=filt(t);if(f.getAttribute('filter')!==w)f.setAttribute('filter',w)});
+  if(!full&&G.drawn===sc.firstChild){sc.querySelectorAll('.it').forEach(g=>{const t=G.items[+g.dataset.n];if(t.gone){g.remove();return}const f=g.firstChild.firstChild,w=filt(t);if(f.getAttribute('filter')!==w)f.setAttribute('filter',w);g.dataset.b=t.blk?1:0});
     sc.querySelector('.dust').setAttribute('opacity',(mess*.55).toFixed(2));return}
   sc.innerHTML=G.bg+`<g class="dust" pointer-events="none" opacity=""${(mess*.55).toFixed(2)}"><rect x="-600" y="-400" width="1800" height="3200" fill="#6b5a48" opacity=".45"/>${Array.from({length:40},(_,i)=>`<circle cx="${(i*137)%600}" cy="${(i*251)%1300-200}" r="${3+i%4}" fill="#5a4a3a" opacity=".5"/>`).join('')}</g>`
-   +live.map(t=>`<g class="it" data-n="${t.n}" data-k="${t.k}" transform="translate(${t.x} ${t.y}) rotate(${t.rot})"><g><g transform="scale(${(G.S*(t.s||1)).toFixed(3)})" filter="${filt(t)}"><circle r="22" fill="transparent"/>${D[t.k](t.c)}</g></g></g>`).join('');
+   +live.map(t=>`<g class="it" data-n="${t.n}" data-k="${t.k}" data-b="${t.blk?1:0}" transform="translate(${t.x} ${t.y}) rotate(${t.rot})"><g><g transform="scale(${(G.S*(t.s||1)).toFixed(3)})" filter="${filt(t)}"><circle r="22" fill="transparent"/>${D[t.k](t.c)}</g></g></g>`).join('');
   G.drawn=sc.firstChild;
 }
 function drawGoals(){
@@ -596,13 +619,13 @@ function showMap(){
   G=null;clearInterval(tick);show('map');$('ov').classList.remove('on');$('ttl').textContent='Tidy House';setCoins();
   let n=0;while(P.stars[n])n++;const shown=Math.max(HAND,n+1),d=today().k,dd=P.daily===d;
   $('app').dataset.who=who;
-  $('map').innerHTML=`<div class="who"><button data-who="kids" class="${kid()?'on':''}">🧸 Kids</button><button data-who="grown" class="${kid()?'':'on'}"><span class="fill"></span>🏠 Grown-up</button></div>${kid()?'<p class="whohint">Grown-ups: press and hold to switch</p>':''}
+  $('map').innerHTML=`<div class="who"><button data-who="kids" class="${kid()?'on':''}">🧸 Kids</button><button data-who="grown" class="${kid()?'':'on'}">🏠 Grown-up</button></div>
    <button class="daily" data-l="daily"><svg viewBox="-42 -42 84 84">${D.lollipop('#ffd166')}</svg><span><b>Daily Room</b><br>${dd?'Done today! Play again for practice':'A new heap every day · bonus coins'}${P.streak>1?` · 🔥 ${P.streak}`:''}</span></button>
    <div class="grid">${Array.from({length:shown},(_,i)=>{const L=level(i),lock=!unlocked(i),st=P.stars[i]||0,bonus=i>=HAND,k=L.kinds[0];
      return `<button class="lv${lock?' lock':''}${bonus?' bonus':''}" data-l="${i}"><span class="n">${i+1}</span><svg viewBox="-42 -42 84 84" style="background:${L.wall}">${lock?'<path d="M-12-2v-8a12 12 0 0 1 24 0v8" stroke="#9a8c80" stroke-width="5" fill="none"/><rect x="-16" y="-2" width="32" height="24" rx="4" fill="#9a8c80"/>':D[k](PAL[k]?PAL[k][1]||PAL[k][0]:0)}</svg>${L.name}<span class="st">${[1,2,3].map(j=>j<=st?'★':'<i>★</i>').join('')}</span>${P.best[i]?`<span class="bt">⏱ ${fmt(P.best[i])}</span>`:''}</button>`}).join('')}</div>
    ${n>=HAND&&!kid()?'<div class="soon"><b>More hand-made rooms are coming soon!</b><br>Bonus rooms keep going until then.</div>':''}`;
 }
-$('map').addEventListener('click',e=>{const w=e.target.closest('button[data-who]');if(w){AC();if(w.dataset.who==='kids'&&!kid()){SFX.click();setWho('kids')}return}
+$('map').addEventListener('click',e=>{const w=e.target.closest('button[data-who]');if(w){AC();if(w.dataset.who==='kids'&&!kid()){SFX.click();setWho('kids')}else if(w.dataset.who==='grown'&&kid()){SFX.click();setWho('grown')}return}
   const b=e.target.closest('[data-l]');if(!b)return;SFX.click();const v=b.dataset.l;
   if(v==='daily')return start('daily');const i=+v;if(!unlocked(i)){SFX.blocked();return}
   if(P.stars[i]&&!kid())card(`<h2>${level(i).name}</h2><p>How do you want to play?</p><button class="btn" data-k="play" data-l="${i}">Classic</button> <button class="btn" data-k="timed" data-l="${i}" style="background:#5c7cfa;box-shadow:0 3px 0 #3b5bdb">⏱ Beat the clock</button>${P.best[i]?`<p style="margin-top:8px">Best time ${fmt(P.best[i])}</p>`:''}<br><button class="btn alt" data-k="close">Back</button>`);
@@ -648,9 +671,6 @@ $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)re
 $('menu').onclick=()=>{if(G&&!G.over&&G.items.some(t=>t.gone))card(`<h2>Leave this room?</h2><p>Your progress in this round will be lost.</p><button class="btn" data-k="map">Leave</button> <button class="btn alt" data-k="close">Keep playing</button>`);else showMap()};
 /* ---------- players, sound toggle, confetti ---------- */
 function setWho(w){who=w;try{localStorage.setItem('tidy-house-who',w)}catch(e){}loadP();showMap();if(w==='grown')SFX.coin()}
-let holdT=null;
-$('map').addEventListener('pointerdown',e=>{const w=e.target.closest('button[data-who="grown"]');if(!w||!kid())return;AC();w.classList.add('hold');clearTimeout(holdT);holdT=setTimeout(()=>{holdT=null;setWho('grown')},1500)});
-['pointerup','pointerleave','pointercancel'].forEach(ev=>$('map').addEventListener(ev,()=>{if(holdT){clearTimeout(holdT);holdT=null;const w=$('map').querySelector('.hold');w&&w.classList.remove('hold');const h=$('map').querySelector('.whohint');h&&(h.classList.remove('pop'),void h.offsetWidth,h.classList.add('pop'))}}));
 const sndUI=()=>{$('snd').textContent=muted?'🔇':'🔊';$('snd').setAttribute('aria-label',muted?'Sound off':'Sound on')};
 $('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('tidy-house-mute',muted?'1':'0')}catch(e){}sndUI();SFX.click()};sndUI();
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const app=$('app'),cs=['#ff7a6b','#ffd166','#5c7cfa','#5bb873','#f3a6b0','#9c6b8f'];
