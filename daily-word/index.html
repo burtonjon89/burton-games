@@ -31,6 +31,8 @@ button:focus-visible,.ib:focus-visible{outline:3px solid var(--ink);outline-offs
 .mode{display:flex;justify-content:center;gap:6px;padding:8px 10px 0}
 .mode button{border:3px solid var(--ink);border-radius:99px;background:#fff;font:800 14px Nunito,sans-serif;padding:6px 14px;cursor:pointer;color:var(--ink)}
 .mode button.on{background:var(--ink);color:#fff}
+.mode button.lock{opacity:.45}
+.mode button.done{border-color:var(--hit)}
 .sub{text-align:center;font-weight:800;font-size:14px;color:#4a5280;min-height:22px;padding-top:4px}
 .boardw{flex:1;min-height:0;display:grid;place-items:center;padding:6px 12px}
 .board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;height:100%;max-height:420px;aspect-ratio:5/6}
@@ -78,7 +80,7 @@ button:focus-visible,.ib:focus-visible{outline:3px solid var(--ink);outline-offs
 <body>
 <div class="app" id="app">
   <div class="top"><a class="ib" href="../" aria-label="All games">🏠</a><h1>Daily Word</h1><button class="ib" id="helpB" aria-label="How to play">?</button><button class="ib" id="statB" aria-label="Stats">📊</button><button class="ib" id="setB" aria-label="Settings">⚙️</button></div>
-  <div class="mode"><button id="mDaily" class="on">📅 Today’s word</button><button id="mPrac">🔁 Practice</button></div>
+  <div class="mode" id="modes"></div>
   <div class="sub" id="sub"></div>
   <div class="boardw"><div class="board" id="board"></div></div>
   <div class="kb" id="kb"></div>
@@ -109,15 +111,18 @@ document.body.classList.toggle('cb',!!S.cb);
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dayNum=k=>Math.round((Date.UTC(...k.split('-').map((v,i)=>i===1?v-1:+v))-Date.UTC(2026,0,1))/864e5);
 const TODAY=dayKey(),NUM=dayNum(TODAY)+1;
-const wordFor=k=>ANSWERS[((dayNum(k)%ANSWERS.length)+ANSWERS.length)%ANSWERS.length];
+const PER_DAY=3;
+const wordFor=(k,n=0)=>{const L=ANSWERS.length;return ANSWERS[(((dayNum(k)*PER_DAY+n)%L)+L)%L]};
+const dayRec=n=>S.days[`${TODAY}:${n}`];
+const doneToday=()=>[0,1,2].filter(n=>dayRec(n)?.done).length;
 
 /* ---------- game state ---------- */
-let mode='daily',G=null;
-function newGame(m){mode=m;
-  if(m==='daily'){const d=S.days[TODAY]||{guesses:[],done:false,won:false};S.days[TODAY]=d;G={ans:wordFor(TODAY),guesses:d.guesses,cur:'',done:d.done,won:d.won,save:d}}
+let mode='daily',W=0,G=null;
+function newGame(m,n=W){mode=m;
+  if(m==='daily'){W=n;const key=`${TODAY}:${n}`,d=S.days[key]||{guesses:[],done:false,won:false};S.days[key]=d;G={ans:wordFor(TODAY,n),guesses:d.guesses,cur:'',done:d.done,won:d.won,save:d}}
   else{if(!S.prac||S.prac.done)S.prac={ans:ANSWERS[Math.floor(Math.random()*ANSWERS.length)],guesses:[],done:false,won:false};G={ans:S.prac.ans,guesses:S.prac.guesses,cur:'',done:S.prac.done,won:S.prac.won,save:S.prac}}
-  save();$('mDaily').classList.toggle('on',m==='daily');$('mPrac').classList.toggle('on',m!=='daily');
-  $('sub').textContent=m==='daily'?`Puzzle #${NUM} · ${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}`:'Practice: as many words as you like';
+  save();drawModes();
+  $('sub').textContent=m==='daily'?`Puzzle #${NUM} · word ${W+1} of ${PER_DAY} · ${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}`:'Practice: as many words as you like';
   drawBoard();drawKeys()}
 function score(guess,ans){const r=Array(5).fill('miss'),left={};
   for(let i=0;i<5;i++){if(guess[i]===ans[i])r[i]='hit';else left[ans[i]]=(left[ans[i]]||0)+1}
@@ -157,7 +162,8 @@ function bad(row,msg){SFX.bad();toast(msg);row.classList.remove('shake');void ro
 function hardCheck(g){for(const p of G.guesses){const sc=score(p,G.ans);for(let i=0;i<5;i++){if(sc[i]==='hit'&&g[i]!==p[i])return `Letter ${i+1} must be ${p[i].toUpperCase()}`}
   for(let i=0;i<5;i++)if(sc[i]==='near'&&!g.includes(p[i]))return `Use the letter ${p[i].toUpperCase()}`}return ''}
 function record(won){S.played++;if(won){S.won++;S.dist[G.guesses.length-1]++}
-  const y=new Date();y.setDate(y.getDate()-1);S.streak=won?(S.last===dayKey(y)?S.streak+1:1):0;if(won)S.last=TODAY;S.best=Math.max(S.best,S.streak)}
+  const y=new Date();y.setDate(y.getDate()-1);if(won&&S.last!==TODAY){S.streak=S.last===dayKey(y)?S.streak+1:1;S.last=TODAY}S.best=Math.max(S.best,S.streak)}
+const liveStreak=()=>{const y=new Date();y.setDate(y.getDate()-1);return S.last===TODAY||S.last===dayKey(y)?S.streak:0};
 $('kb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='enter'){e.preventDefault();press('enter')}else if(k==='backspace')press('back');else if(/^[a-z]$/.test(k))press(k);else if(k==='escape')$('ov').classList.remove('on')});
 
@@ -166,33 +172,37 @@ function card(h){$('card').innerHTML=h;$('ov').classList.add('on')}
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov'){$('ov').classList.remove('on');return}const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
   if(c==='close')$('ov').classList.remove('on');
   if(c==='prac'){$('ov').classList.remove('on');S.prac=null;newGame('prac')}
-  if(c==='share')share()});
+  if(c==='share')share();
+  if(c==='nextw'){$('ov').classList.remove('on');newGame('daily',W+1)}});
 function statsHTML(){const max=Math.max(1,...S.dist),me=mode==='daily'&&G.won?G.guesses.length-1:-1;
-  return `<div class="stats"><div><b>${S.played}</b><span>Played</span></div><div><b>${S.played?Math.round(S.won/S.played*100):0}</b><span>Win %</span></div><div><b>${S.streak}</b><span>Streak</span></div><div><b>${S.best}</b><span>Best streak</span></div></div>
+  return `<div class="stats"><div><b>${S.played}</b><span>Played</span></div><div><b>${S.played?Math.round(S.won/S.played*100):0}</b><span>Win %</span></div><div><b>${liveStreak()}</b><span>Day streak</span></div><div><b>${S.best}</b><span>Best streak</span></div></div>
    <div class="dist"><b>Guesses</b>${S.dist.map((n,i)=>`<div>${i+1}<i class="${i===me?'me':''}" style="width:${8+n/max*82}%">${n}</i></div>`).join('')}</div>`}
 function nextIn(){const n=new Date();n.setHours(24,0,0,0);const m=Math.round((n-Date.now())/6e4);return `${Math.floor(m/60)}h ${m%60}m`}
-function showEnd(){const daily=mode==='daily';
-  card(`<h2>${G.won?'You got it! 🎉':'So close!'}</h2><p>The word was <b>${G.ans.toUpperCase()}</b>.</p>${daily?statsHTML()+`<p>Next word in <b>${nextIn()}</b></p><button class="btn" data-c="share">Share result</button>`:''}<button class="btn ${daily?'alt':''}" data-c="prac">${daily?'Practice':'Next word'}</button>${daily?'':'<button class="btn alt" data-c="close">Close</button>'}`)}
+function showEnd(){const daily=mode==='daily',more=daily&&W<PER_DAY-1;
+  card(`<h2>${G.won?'You got it! 🎉':'So close!'}</h2><p>The word was <b>${G.ans.toUpperCase()}</b>.</p>${daily?statsHTML()+(more?`<button class="btn" data-c="nextw">Play word ${W+2} of ${PER_DAY}</button>`:`<p>All ${PER_DAY} done! New words in <b>${nextIn()}</b></p>`)+`<button class="btn ${more?'alt':''}" data-c="share">Share result</button>`:''}<button class="btn ${daily?'alt':''}" data-c="prac">${daily?'Practice':'Next word'}</button>${daily?'':'<button class="btn alt" data-c="close">Close</button>'}`)}
 function share(){const em={hit:'🟩',near:'🟨',miss:'⬜'},cb={hit:'🟧',near:'🟦',miss:'⬜'},E=S.cb?cb:em;
-  const txt=`Daily Word #${NUM} ${G.won?G.guesses.length:'X'}/6\n\n${G.guesses.map(g=>score(g,G.ans).map(s=>E[s]).join('')).join('\n')}`;
+  const txt=`Daily Word #${NUM} (word ${W+1}/${PER_DAY}) ${G.won?G.guesses.length:'X'}/6\n\n${G.guesses.map(g=>score(g,G.ans).map(s=>E[s]).join('')).join('\n')}`;
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Copied! Paste it in a message')).catch(()=>toast('Couldn’t copy'));}
-$('statB').onclick=()=>card(`<h2>Your stats</h2>${statsHTML()}${S.days[TODAY]?.done?`<p>Next word in <b>${nextIn()}</b></p>`:''}<button class="btn" data-c="close">Close</button>`);
+$('statB').onclick=()=>card(`<h2>Your stats</h2>${statsHTML()}<p>Today: <b>${doneToday()} of ${PER_DAY}</b> words played${doneToday()===PER_DAY?` · new words in <b>${nextIn()}</b>`:''}</p><button class="btn" data-c="close">Close</button>`);
 const helpCard=()=>card(`<div class="help"><h2>How to play</h2><p>Guess the hidden <b>5-letter word</b> in 6 tries. Type a word and press <b>Enter</b>. The tiles change colour to show how close you were:</p>
   <div class="ex">${['h','o','n','e','y'].map((c,i)=>`<div class="t ${i===0?'hit':'f'}">${c}</div>`).join('')}</div><p><b>Green</b>: H is in the word, in the right spot.</p>
   <div class="ex">${['p','l','a','n','t'].map((c,i)=>`<div class="t ${i===2?'near':'f'}">${c}</div>`).join('')}</div><p><b>Yellow</b>: A is in the word, but in a different spot.</p>
   <div class="ex">${['c','h','e','s','s'].map((c,i)=>`<div class="t ${i===3?'miss':'f'}">${c}</div>`).join('')}</div><p><b>Grey</b>: S isn’t in the word at all.</p>
-  <p>📅 There’s a new word every day, the same for everyone, so you can compare. 🔁 Practice gives you as many extra words as you like.</p><button class="btn" data-c="close">Let’s play</button></div>`);
+  <p>📅 There are <b>3 new words every day</b>, the same for everyone, so you can compare. Play them in order, as many as you like. 🔁 Practice gives you as many extra words as you like.</p><button class="btn" data-c="close">Let’s play</button></div>`);
 $('helpB').onclick=helpCard;
 $('setB').onclick=()=>{card(`<h2>Settings</h2>
   <label class="sw">Hard mode<br><small style="font-weight:700;color:#4a5280">Clues you find must be used in later guesses</small><input type="checkbox" id="sHard" ${S.hard?'checked':''}></label>
   <label class="sw">Colour-blind colours<br><small style="font-weight:700;color:#4a5280">Orange and blue instead of green and yellow</small><input type="checkbox" id="sCb" ${S.cb?'checked':''}></label>
   <label class="sw">Sound<input type="checkbox" id="sSnd" ${S.mute?'':'checked'}></label><button class="btn" data-c="close">Done</button>`);
   $('sHard').onchange=e=>{S.hard=e.target.checked;save()};$('sCb').onchange=e=>{S.cb=e.target.checked;document.body.classList.toggle('cb',S.cb);save()};$('sSnd').onchange=e=>{S.mute=!e.target.checked;save()}};
-$('mDaily').onclick=()=>newGame('daily');$('mPrac').onclick=()=>newGame('prac');
+/* mode bar: today's three words (each opens once the one before is finished) and practice */
+function drawModes(){$('modes').innerHTML=[0,1,2].map(n=>{const r=dayRec(n),open=n===0||dayRec(n-1)?.done;return `<button data-w="${n}" class="${mode==='daily'&&W===n?'on':''} ${open?'':'lock'} ${r?.done?'done':''}" aria-label="Today’s word ${n+1}">${r?.done?(r.won?'✅':'❌'):open?'📅':'🔒'} ${n+1}</button>`}).join('')+`<button data-w="p" class="${mode==='prac'?'on':''}">🔁 Practice</button>`}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||busy)return;const w=b.dataset.w;
+  if(w==='p')return newGame('prac');const n=+w;if(n>0&&!dayRec(n-1)?.done){toast(`Finish word ${n} first`);return}newGame('daily',n)});
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#2bb673','#f5b82e','#4f8cf0','#f25c8a','#9c6bd6'];
   for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.cssText=`left:${Math.random()*100}%;background:${cs[i%5]};animation-delay:${Math.random()*.4}s;animation-duration:${1.8+Math.random()*1.2}s;--dx:${Math.round((Math.random()-.5)*160)}px;--r:${Math.round(Math.random()*800)}deg`;$('app').appendChild(c);setTimeout(()=>c.remove(),3600)}}
 
-newGame('daily');
+{const n=[0,1,2].find(n=>!dayRec(n)?.done);newGame('daily',n??PER_DAY-1)}
 if(!S.seenHelp){S.seenHelp=true;save();helpCard()}else if(G.done)setTimeout(showEnd,300);
 window.__dw={get G(){return G},score,wordFor,press,VALID,ANSWERS};
 }
