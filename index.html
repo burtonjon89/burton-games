@@ -67,6 +67,7 @@ html[data-theme=dark] .inst{background:#ffffff12}
     <a class="game" href="daily-word/"><img src="daily-word/icon-192.png" alt=""><div><h2>Daily Word</h2><p>Guess the five-letter word in six tries. Three new words every day.</p><span class="tag new" id="p-word">New today</span></div><span class="go">▶</span></a>
     <a class="game" href="cosmic-jellies/"><img src="cosmic-jellies/icon-192.png" alt=""><div><h2>Cosmic Jellies</h2><p>Pop the space jellies before they land on Moon Base.</p><span class="tag new" id="p-jelly">New</span></div><span class="go">▶</span></a>
     <a class="game" href="wriggle/"><img src="wriggle/icon-192.png" alt=""><div><h2>Wriggle</h2><p>Steer the pixel snake to the food. Don’t bite your tail!</p><span class="tag new" id="p-wrig">New</span></div><span class="go">▶</span></a>
+    <a class="game" href="mossling/"><img src="mossling/icon-192.png" alt=""><div><h2>Mossling</h2><p>A pocket pet that lives in real time. Feed it, clean up, and watch it grow.</p><span class="tag new" id="p-moss">New</span></div><span class="go">▶</span></a>
     <a class="game" href="locked-study/"><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#4a2e22"/><rect x="14" y="14" width="64" height="64" rx="6" fill="#b5523b"/><rect x="30" y="34" width="32" height="44" rx="3" fill="#6b4330"/><circle cx="56" cy="58" r="3" fill="#e0b24f"/><path d="M38 22a8 8 0 0 1 16 0v8H38z" fill="none" stroke="#e0b24f" stroke-width="4"/><rect x="34" y="28" width="24" height="12" rx="3" fill="#e0b24f"/></svg><div><h2>The Locked Study</h2><p>Find the clues and escape the room.</p><span class="tag">Puzzle</span></div><span class="go">▶</span></a>
   </div>
   <details class="inst" id="inst"><summary>📲 Save Game Room to your phone</summary>
@@ -89,6 +90,9 @@ try{const w=JSON.parse(localStorage.getItem('daily-word')||'null'),d=new Date(),
  if(w&&w.days){const n=[0,1,2].filter(i=>w.days[`${k}:${i}`]&&w.days[`${k}:${i}`].done).length;if(n){e.textContent=`${n}/3 played today`+(w.streak&&w.last===k?` · 🔥 ${w.streak} day streak`:'');e.classList.remove('new')}else if(w.streak){e.textContent=`🔥 ${w.streak} day streak · play today!`}}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem('cosmic-jellies')||'null');if(j&&j.best){const e=document.getElementById('p-jelly');e.textContent=`Best: ${j.best}`;e.classList.remove('new')}}catch(e){}
 try{const g=JSON.parse(localStorage.getItem('wriggle')||'null'),b=g&&g.best&&Math.max(0,...Object.values(g.best));if(b){const e=document.getElementById('p-wrig');e.textContent=`Best ${b}`;e.classList.remove('new')}}catch(e){}
+try{const m=JSON.parse(localStorage.getItem('mossling2')||'null'),e=document.getElementById('p-moss');
+ if(m&&m.form){const h=(Date.now()-m.t)/36e5;e.classList.remove('new');
+  e.textContent=m.gone?'🌱 A new seed is waiting':m.pause?`${m.name} is at day care`:Object.values(m.calls||{}).some(c=>!c.m)||m.naughty||m.sick||(h>2&&!m.sleep)?`🔴 ${m.name} needs you!`:m.sleep?`${m.name} is asleep 😴`:`${m.name} is happy 💚`}}catch(e){}
 {const b=document.getElementById('themeB'),u=()=>b.textContent=GRTheme.label();u();b.onclick=()=>{GRTheme.cycle();u()}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
