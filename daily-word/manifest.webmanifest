@@ -3,7 +3,7 @@
   "short_name": "Daily Word",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#2f6fd6",
   "theme_color": "#2f6fd6",

@@ -3,7 +3,7 @@
   "short_name": "Car Park Jam",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#3d8fd6",
   "theme_color": "#3d8fd6",

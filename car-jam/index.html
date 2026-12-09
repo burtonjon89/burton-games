@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#3d8fd6">
 <title>Car Park Jam</title>
+<script src="../theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -22,8 +23,8 @@
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{background:#1d2a36;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none}
-.app{height:100dvh;width:min(100vw,calc(100dvh*.62));margin:0 auto;display:flex;flex-direction:column;background:#8fcf7a;position:relative;overflow:hidden;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.app{height:var(--app-h,100dvh);width:min(100vw,calc(var(--app-h,100dvh)*.62));margin:0 auto;display:flex;flex-direction:column;background:#8fcf7a;position:relative;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) max(env(safe-area-inset-bottom),12px) env(safe-area-inset-left)}
 .top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--sky);color:#fff;z-index:3}
 .top h1{flex:1;margin:0;font:800 22px/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{min-width:44px;height:44px;border-radius:12px;border:0;background:#fff3;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
@@ -81,7 +82,24 @@ button:focus-visible{outline:3px solid #22303d;outline-offset:2px}
 .cf{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;z-index:10;pointer-events:none;animation:cf 2s ease-in forwards}
 @keyframes cf{to{transform:translate(var(--dx),105dvh) rotate(var(--r))}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
+/* dark mode: night-time car park */
+html[data-theme=dark] {--ink:#e6edf5;--cream:#1e2732}
+html[data-theme=dark] body{background:#0c1117}
+html[data-theme=dark] .app,#map{background:#24402c}
+html[data-theme=dark] .top{background:#24578a}
+html[data-theme=dark] .coins{background:#1e2732;color:#e6edf5}
+html[data-theme=dark] .hero,.lv,.soon,.card,.sign{background:#1e2732;color:#e6edf5}
+html[data-theme=dark] .lv.done{background:#24402c}
+html[data-theme=dark] .lv.next{background:#b8901f;color:#fff}
+html[data-theme=dark] .bb{background:#2b3642;color:#e6edf5}
+html[data-theme=dark] .boost{background:#141b23}
+html[data-theme=dark] .btn.alt{background:#2b3642;color:#e6edf5;box-shadow:0 3px 0 #0008}
+html[data-theme=dark] .lot{background:#3c4856}.boardw{background:#4a5868}.board{background:#43515f}.road{background:#2a3541}
 </style>
+<script>
+/* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
+(function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2f6fd6">
 <title>Daily Word</title>
+<script src="../theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -22,28 +23,29 @@
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{background:#1c3f8a;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none}
-.app{height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.app{height:var(--app-h,100dvh);max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) max(env(safe-area-inset-bottom),12px) env(safe-area-inset-left)}
 .top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#4f8cf0,#2f6fd6);color:#fff;border-bottom:4px solid var(--ink)}
-.top h1{flex:1;margin:0;font:800 24px/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0004;white-space:nowrap}
+.top h1{flex:1;margin:0;font:800 clamp(18px,6vw,24px)/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0004;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{min-width:44px;height:44px;border-radius:12px;border:0;background:#ffffff33;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
 button:focus-visible,.ib:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .mode{display:flex;justify-content:center;gap:6px;padding:8px 10px 0}
-.mode button{border:3px solid var(--ink);border-radius:99px;background:#fff;font:800 14px Nunito,sans-serif;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.mode button{border:3px solid var(--ink);border-radius:99px;background:#fff;font:800 clamp(12px,3.6vw,14px) Nunito,sans-serif;padding:6px clamp(8px,2.6vw,14px);cursor:pointer;color:var(--ink);white-space:nowrap}
+@media(max-width:360px){.top .ib{min-width:40px;height:40px}.top{gap:5px}}
 .mode button.on{background:var(--ink);color:#fff}
 .mode button.lock{opacity:.45}
 .mode button.done{border-color:var(--hit)}
 .sub{text-align:center;font-weight:800;font-size:14px;color:#4a5280;min-height:22px;padding-top:4px}
 .boardw{flex:1;min-height:0;display:grid;place-items:center;padding:6px 12px}
-.board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;height:100%;max-height:420px;aspect-ratio:5/6}
+.board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;height:100%;max-height:440px;max-width:100%;aspect-ratio:5/6}
 .row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .t{display:grid;place-items:center;background:var(--tile);border:3px solid #c6d1ea;border-radius:10px;font:800 clamp(22px,7vw,34px)/1 'Baloo 2',sans-serif;text-transform:uppercase;color:var(--ink)}
 .t.f{border-color:var(--ink)}
 .t.hit,.t.near,.t.miss{color:#fff;border-color:var(--ink);text-shadow:0 2px 0 #0003}
 .t.hit{background:var(--hit)}.t.near{background:var(--near)}.t.miss{background:var(--miss)}
-.kb{padding:6px 6px 10px;display:flex;flex-direction:column;gap:6px}
+.kb{padding:6px 6px 8px;display:flex;flex-direction:column;gap:clamp(4px,.8dvh,8px);flex:none}
 .kr{display:flex;gap:5px;justify-content:center}
-.k{flex:1;max-width:44px;height:54px;border:0;border-radius:9px;background:#fff;box-shadow:0 3px 0 #b7c3de;font:800 17px Nunito,sans-serif;color:var(--ink);cursor:pointer;text-transform:uppercase;padding:0}
+.k{flex:1;max-width:44px;height:clamp(38px,calc(var(--app-h,100dvh)*.068),58px);border:0;border-radius:9px;background:#fff;box-shadow:0 3px 0 #b7c3de;font:800 17px Nunito,sans-serif;color:var(--ink);cursor:pointer;text-transform:uppercase;padding:0}
 .k.w{flex:1.6;max-width:70px;font-size:13px}
 .k:active{translate:0 2px;box-shadow:0 1px 0 #b7c3de}
 .k.hit{background:var(--hit);color:#fff;box-shadow:0 3px 0 #0003}.k.near{background:var(--near);color:#fff;box-shadow:0 3px 0 #0003}.k.miss{background:var(--miss);color:#fff;box-shadow:0 3px 0 #0003}
@@ -75,7 +77,27 @@ button:focus-visible,.ib:focus-visible{outline:3px solid var(--ink);outline-offs
 .cf{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;z-index:30;pointer-events:none;animation:cf 2s ease-in forwards}
 @keyframes cf{to{transform:translate(var(--dx),105dvh) rotate(var(--r))}}
 @media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+/* dark mode */
+html[data-theme=dark]{--bg:#121522;--tile:#1c2133;--miss:#4a5063}
+html[data-theme=dark] body{background:#0a0c14;color:#e9edff}
+html[data-theme=dark] .top{background:linear-gradient(#2f4f9a,#1d3a7d);border-bottom-color:#000}
+html[data-theme=dark] .mode button{background:#1c2133;color:#e9edff;border-color:#3a4260}
+html[data-theme=dark] .mode button.on{background:#e9edff;color:#121522;border-color:#e9edff}
+html[data-theme=dark] .sub,html[data-theme=dark] .stats span{color:#9aa3c7}
+html[data-theme=dark] .t{color:#e9edff;border-color:#2e3550}
+html[data-theme=dark] .t.f{border-color:#7c86ad}
+html[data-theme=dark] .t.hit,html[data-theme=dark] .t.near,html[data-theme=dark] .t.miss{border-color:#0a0c14}
+html[data-theme=dark] .k{background:#2a3048;color:#e9edff;box-shadow:0 3px 0 #0a0c14}
+html[data-theme=dark] .card{background:#1a1f30;color:#e9edff;border-color:#000;box-shadow:0 8px 0 #000}
+html[data-theme=dark] .btn{border-color:#000;box-shadow:0 3px 0 #000}
+html[data-theme=dark] .btn.alt{background:#2a3048;color:#e9edff}
+html[data-theme=dark] .toast{background:#e9edff;color:#121522}
+html[data-theme=dark] .sw small{color:#9aa3c7!important}
 </style>
+<script>
+/* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
+(function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
+</script>
 </head>
 <body>
 <div class="app" id="app">
@@ -193,8 +215,9 @@ $('helpB').onclick=helpCard;
 $('setB').onclick=()=>{card(`<h2>Settings</h2>
   <label class="sw">Hard mode<br><small style="font-weight:700;color:#4a5280">Clues you find must be used in later guesses</small><input type="checkbox" id="sHard" ${S.hard?'checked':''}></label>
   <label class="sw">Colour-blind colours<br><small style="font-weight:700;color:#4a5280">Orange and blue instead of green and yellow</small><input type="checkbox" id="sCb" ${S.cb?'checked':''}></label>
+  <label class="sw">Look<button class="btn alt" id="sTheme" style="min-height:40px;margin:0">${GRTheme.label()}</button></label>
   <label class="sw">Sound<input type="checkbox" id="sSnd" ${S.mute?'':'checked'}></label><button class="btn" data-c="close">Done</button>`);
-  $('sHard').onchange=e=>{S.hard=e.target.checked;save()};$('sCb').onchange=e=>{S.cb=e.target.checked;document.body.classList.toggle('cb',S.cb);save()};$('sSnd').onchange=e=>{S.mute=!e.target.checked;save()}};
+  $('sTheme').onclick=e=>{e.preventDefault();GRTheme.cycle();e.target.textContent=GRTheme.label()};$('sHard').onchange=e=>{S.hard=e.target.checked;save()};$('sCb').onchange=e=>{S.cb=e.target.checked;document.body.classList.toggle('cb',S.cb);save()};$('sSnd').onchange=e=>{S.mute=!e.target.checked;save()}};
 /* mode bar: today's three words (each opens once the one before is finished) and practice */
 function drawModes(){$('modes').innerHTML=[0,1,2].map(n=>{const r=dayRec(n),open=n===0||dayRec(n-1)?.done;return `<button data-w="${n}" class="${mode==='daily'&&W===n?'on':''} ${open?'':'lock'} ${r?.done?'done':''}" aria-label="Today’s word ${n+1}">${r?.done?(r.won?'✅':'❌'):open?'📅':'🔒'} ${n+1}</button>`}).join('')+`<button data-w="p" class="${mode==='prac'?'on':''}">🔁 Practice</button>`}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||busy)return;const w=b.dataset.w;

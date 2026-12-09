@@ -3,7 +3,7 @@
   "short_name": "Tidy House",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffd27a",
   "theme_color": "#ff9f68",
