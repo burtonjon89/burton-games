@@ -679,10 +679,14 @@ function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)r
 const de=document.documentElement;
 $('fs').onclick=async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const q=de.requestFullscreen||de.webkitRequestFullscreen;if(q)await q.call(de,{navigationUI:'hide'});else throw 0}}catch(e){say('Full screen isn’t available here. Open the game in its own browser tab.',3000)}};
 showMap();
+/* One-time notice for people who installed Tidy House on its own: point them at the Game Room app. */
+try{const inApp=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
+  if(inApp&&!localStorage.getItem('gr-notice')){localStorage.setItem('gr-notice','1');
+    setTimeout(()=>card(`<h2>New: Game Room 🎮</h2><p>Tidy House now lives in <b>Game Room</b>, one app with all our games: Tidy House, Car Park Jam, Cooking Anita and more. Your progress comes with you.</p><a class="btn" style="display:inline-grid;place-items:center;text-decoration:none" href="../?install=1">Get Game Room</a> <button class="btn alt" data-k="close">Not now</button>`),600)}}catch(e){}
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone)$('fs').hidden=true;
+if(matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone){const f=document.getElementById('fs');if(f)f.hidden=true};
 </script>
 </body>
 </html>
