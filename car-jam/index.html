@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Car Park Jam">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3d8fd6">
+<title>Car Park Jam</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Car Park Jam: tap cars out of a packed car park, park them, and fill them with
+   the matching passengers waiting at the stop. Original art; cartoon top-down cars. */
+:root{--ink:#22303d;--sky:#3d8fd6;--asph:#56677a;--cream:#fffaf2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:#1d2a36;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none}
+.app{height:100dvh;width:min(100vw,calc(100dvh*.62));margin:0 auto;display:flex;flex-direction:column;background:#8fcf7a;position:relative;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--sky);color:#fff;z-index:3}
+.top h1{flex:1;margin:0;font:800 22px/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:44px;height:44px;border-radius:12px;border:0;background:#fff3;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.coins{display:flex;align-items:center;gap:5px;background:#fff;color:var(--ink);border-radius:99px;padding:4px 10px 4px 5px;font-weight:800}
+.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe58a,#f0b429);border:2px solid #d89b12}
+button:focus-visible{outline:3px solid #22303d;outline-offset:2px}
+/* play */
+#play{flex:1;display:flex;flex-direction:column;min-height:0}
+.street{position:relative;height:118px;flex:none;overflow:hidden}
+.street svg.bgs{position:absolute;inset:0;width:100%;height:100%}
+.sign{position:absolute;left:10px;top:10px;background:#fff;border-radius:12px;padding:3px 10px;text-align:center;box-shadow:0 3px 0 #0003;font:800 20px/1.1 'Baloo 2',sans-serif}
+.sign small{display:block;font:800 11px Nunito,sans-serif;color:#e8604c;letter-spacing:.5px}
+.queue{position:absolute;left:8px;right:8px;bottom:6px;height:52px;display:flex;align-items:flex-end;gap:2px;flex-direction:row}
+.queue svg{width:22px;height:44px;flex:none;filter:drop-shadow(0 2px 1px #0004)}
+.queue .p0{transform:scale(1.15);transform-origin:bottom}
+.lot{flex:none;background:var(--asph);padding:8px 8px 6px;display:grid;gap:5px;position:relative}
+.slot{border:2px dashed #ffffffaa;border-bottom:0;border-radius:6px 6px 0 0;display:grid;place-items:end center;position:relative;padding-bottom:3px}
+.slot.extra{border-color:#ffd166}
+.slot svg{display:block}
+.road{flex:none;height:22px;background:#3f4d5c;position:relative}
+.road::after{content:"";position:absolute;left:0;right:0;top:10px;border-top:3px dashed #ffd166aa}
+.boardw{flex:1;min-height:0;position:relative;display:grid;place-items:center;background:#6d7f92;padding:8px}
+.board{position:relative;background:#5f7185;border-radius:10px;box-shadow:inset 0 0 0 3px #ffffff22}
+.board .grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px)}
+.car{position:absolute;cursor:pointer;touch-action:manipulation;transition:filter .2s}
+.car svg{width:100%;height:100%;display:block;overflow:visible}
+.boost{display:flex;gap:8px;padding:8px 10px;background:#2f3d4b}
+.bb{flex:1;height:46px;border-radius:14px;border:0;background:#fff;box-shadow:0 3px 0 #0005;font:800 15px Nunito,sans-serif;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.bb b{background:#e8604c;color:#fff;border-radius:99px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}
+.bb:active{translate:0 2px;box-shadow:0 1px 0 #0005}
+.msg{position:absolute;left:50%;top:40%;translate:-50% 0;background:#22303de6;color:#fff;padding:7px 16px;border-radius:12px;font-weight:800;pointer-events:none;transition:opacity .3s;white-space:nowrap;z-index:6}
+.msg.off{opacity:0}
+.fly{position:fixed;left:0;top:0;pointer-events:none;z-index:8}
+.fly svg{width:100%;height:100%;display:block;overflow:visible}
+/* map */
+#map{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#8fcf7a}
+.hero{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 4px 0 #0002;display:flex;gap:12px;align-items:center}
+.hero svg{width:64px;height:64px;flex:none}.hero h2{margin:0;font:800 22px/1.1 'Baloo 2',sans-serif}.hero p{margin:2px 0 0;font-size:14px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.lv{aspect-ratio:1;border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #0002;font:800 20px 'Baloo 2',sans-serif;color:var(--ink);cursor:pointer;position:relative}
+.lv.done{background:#d9f2cf}.lv.done::after{content:"✓";position:absolute;right:6px;top:2px;font-size:13px;color:#3e9a5a}
+.lv.next{background:#ffd166;box-shadow:0 4px 0 #d9a22b}
+.lv.lock{opacity:.45;cursor:default}
+.soon{background:#fff;border:2px dashed var(--sky);border-radius:16px;padding:10px;text-align:center;font-size:14px}
+/* overlay */
+.ov{position:absolute;inset:0;background:#22303d99;display:none;place-items:center;padding:16px;z-index:9}
+.ov.on{display:grid}
+.card{background:#fff;border-radius:20px;padding:20px;text-align:center;width:100%;max-width:340px;box-shadow:0 20px 40px #0005;animation:pop .3s}
+.card h2{margin:0 0 6px;font:800 28px/1.1 'Baloo 2',sans-serif}.card p{margin:0 0 12px}
+.btn{min-height:48px;border-radius:14px;border:0;background:#e8604c;color:#fff;font:800 16px Nunito,sans-serif;padding:0 18px;cursor:pointer;margin:4px;box-shadow:0 3px 0 #b8432f}
+.btn.alt{background:#e9eef3;color:var(--ink);box-shadow:0 3px 0 #c5ced8}
+.btn.blue{background:var(--sky);box-shadow:0 3px 0 #2a6aa3}
+.gain{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800}
+@keyframes pop{50%{transform:scale(1.1)}}
+.cf{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;z-index:10;pointer-events:none;animation:cf 2s ease-in forwards}
+@keyframes cf{to{transform:translate(var(--dx),105dvh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="cbody" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".22" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<linearGradient id="croof" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop offset="0" stop-color="#e8f6ff"/><stop offset="1" stop-color="#8fb8d4"/></linearGradient>
+<filter id="csh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".35"/></filter>
+</defs></svg>
+<div class="app" id="app">
+  <div class="top"><a class="ib" id="home" href="../" aria-label="All games">🏠</a><button class="ib" id="menu" aria-label="Levels">☰</button><h1 id="ttl">Car Park Jam</h1><span class="coins"><i class="coin"></i><span id="coins">0</span></span><button class="ib" id="snd" aria-label="Sound on">🔊</button></div>
+  <div id="map"></div>
+  <div id="play" hidden>
+    <div class="street"><svg class="bgs" viewBox="0 0 400 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="400" height="118" fill="#9fd8f7"/><circle cx="350" cy="24" r="14" fill="#fff3b0"/>
+      <g fill="#fff" opacity=".9"><ellipse cx="90" cy="24" rx="22" ry="8"/><ellipse cx="104" cy="19" rx="14" ry="9"/><ellipse cx="250" cy="30" rx="18" ry="6"/></g>
+      <rect x="150" y="30" width="60" height="50" fill="#f3b39a"/><path d="M145 32l35-22 35 22z" fill="#c8432f"/><rect x="172" y="56" width="16" height="24" fill="#8a5a3c"/><rect x="158" y="40" width="12" height="10" fill="#fff"/><rect x="192" y="40" width="12" height="10" fill="#fff"/>
+      <rect x="230" y="38" width="70" height="42" fill="#f7d58a"/><path d="M226 40l39-20 39 20z" fill="#5c7cfa"/><rect x="242" y="50" width="14" height="12" fill="#fff"/><rect x="274" y="50" width="14" height="12" fill="#fff"/>
+      <circle cx="320" cy="58" r="20" fill="#3e9a5a"/><rect x="317" y="70" width="6" height="14" fill="#8a5a3c"/><circle cx="120" cy="60" r="16" fill="#4fae66"/><rect x="117" y="70" width="6" height="12" fill="#8a5a3c"/>
+      <rect y="78" width="400" height="40" fill="#d9d2c4"/><path d="M0 80H400" stroke="#bfb6a6" stroke-width="3"/>
+      <rect x="372" y="20" width="6" height="70" fill="#6b7480"/><rect x="356" y="14" width="38" height="22" rx="5" fill="#2f8f5a"/><text x="375" y="30" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="12" fill="#fff">STOP</text>
+    </svg><div class="sign"><span id="qn">0</span><small>WAITING</small></div><div class="queue" id="queue"></div></div>
+    <div class="lot" id="lot"></div>
+    <div class="road"></div>
+    <div class="boardw" id="boardw"><div class="board" id="board"><div class="grid" id="gridbg"></div></div><div class="msg off" id="msg"></div></div>
+    <div class="boost"><button class="bb" id="space">🅿️ +1 space <b id="nsp">1</b></button><button class="bb" id="retry">↻ Restart</button></div>
+  </div>
+  <div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ---------- sound (made on the fly, no files) ---------- */
+let ac,master,muted=false;try{muted=localStorage.getItem('cpj-mute')==='1'}catch(e){}
+const AC=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+function osc(f1,f2,d,type='sine',v=.08,delay=0,vib=0){const a=AC();if(!a||muted)return;try{const t=a.currentTime+delay+.005,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=vib;lg.gain.value=f1*.08;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function noise(d,v=.05,f1=2000,f2=400,delay=0){const a=AC();if(!a||muted)return;try{const t=a.currentTime+delay+.005,b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+  const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(f2,t+d);const g=a.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(master);s.start(t)}catch(e){}}
+const SFX={
+ click:()=>osc(900,650,.05,'triangle',.06),
+ vroom:()=>{osc(90,220,.35,'sawtooth',.05);noise(.3,.05,400,1600)},
+ bump:()=>{osc(180,90,.16,'square',.06);noise(.08,.07,900,300)},
+ honk:()=>{osc(392,392,.12,'square',.05);osc(494,494,.12,'square',.04)},
+ board:n=>osc(600+n*70,900+n*70,.07,'sine',.08),
+ full:()=>[660,880,1100].forEach((f,i)=>osc(f,f,.12,'triangle',.07,i*.06)),
+ reveal:()=>[880,1320].forEach((f,i)=>osc(f,f,.1,'sine',.06,i*.07)),
+ win:()=>{[[523,659],[587,740],[659,784],[1047,1319]].forEach(([a,b],i)=>{osc(a,a,i===3?.7:.18,'triangle',.09,i*.15);osc(b,b,i===3?.7:.18,'sine',.05,i*.15)});for(let i=0;i<10;i++)noise(.05,.05,3500,1800,.6+i*.07)},
+ lose:()=>[392,370,349,311].forEach((f,i)=>osc(f,f*.97,i===3?.7:.26,'sawtooth',.04,i*.3,i===3?6:0)),
+ coin:()=>{osc(988,988,.08,'square',.045);osc(1319,1319,.3,'square',.045,.08)}
+};
+const sndUI=()=>{$('snd').textContent=muted?'🔇':'🔊'};
+$('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('cpj-mute',muted?'1':'0')}catch(e){}sndUI();SFX.click()};sndUI();
+let msgT;const say=(t,ms=1600)=>{const m=$('msg');m.textContent=t;m.classList.remove('off');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.add('off'),ms)};
+
+/* ---------- save ---------- */
+let P={coins:0,done:[],best:0};try{const d=JSON.parse(localStorage.getItem('car-park-jam')||'null');if(d)P=Object.assign(P,d)}catch(e){}
+const save=()=>{try{localStorage.setItem('car-park-jam',JSON.stringify(P))}catch(e){}};
+const setCoins=()=>$('coins').textContent=P.coins;
+
+/* ---------- drawing ---------- */
+const COL={red:'#e8484a',blue:'#3d7fe0',yellow:'#f6c531',green:'#3fb45a',pink:'#f27fb4',cyan:'#30c4d8',purple:'#9a62e0',orange:'#f28a2e'};
+const CK=Object.keys(COL);
+/* a car drawn pointing up in a 100 x 100*len box */
+function carArt(len,color,hidden,seats,filled,noQ){
+  const H=100*len,c=hidden?'#8d949c':COL[color],m=H/2;
+  const glass=`url(#glass)`;
+  let s=`<rect x="9" y="5" width="82" height="${H-10}" rx="24" fill="#0003" transform="translate(0 5)"/>
+   <rect x="9" y="5" width="82" height="${H-10}" rx="24" fill="${c}"/><rect x="9" y="5" width="82" height="${H-10}" rx="24" fill="url(#cbody)"/>
+   <rect x="4" y="38" width="9" height="14" rx="4" fill="${c}"/><rect x="87" y="38" width="9" height="14" rx="4" fill="${c}"/>
+   <ellipse cx="25" cy="12" rx="9" ry="4.5" fill="#fff8d6"/><ellipse cx="75" cy="12" rx="9" ry="4.5" fill="#fff8d6"/>
+   <rect x="20" y="${H-12}" width="14" height="5" rx="2" fill="#c0262d"/><rect x="66" y="${H-12}" width="14" height="5" rx="2" fill="#c0262d"/>
+   <path d="M19 34q31-14 62 0l-5 20h-52z" fill="${glass}"/>
+   <path d="M23 ${H-44}h54l4 16q-31 10-62 0z" fill="${glass}" opacity=".9"/>
+   <rect x="20" y="56" width="60" height="${H-104}" rx="12" fill="${c}"/><rect x="20" y="56" width="60" height="${H-104}" rx="12" fill="url(#croof)"/>`;
+  if(len>2)s+=[0,1,2].map(i=>`<rect x="12" y="${70+i*((H-150)/2)}" width="5" height="${(H-150)/3}" rx="2" fill="${glass}"/><rect x="83" y="${70+i*((H-150)/2)}" width="5" height="${(H-150)/3}" rx="2" fill="${glass}"/>`).join('');
+  if(seats){const rows=seats/2,gap=(H-116)/rows;for(let i=0;i<seats;i++){const x=i%2?64:36,y=62+gap*(Math.floor(i/2)+.5);
+      s+=i<filled?`<circle cx="${x}" cy="${y}" r="11" fill="#f3c7a0" stroke="#0004" stroke-width="2"/><path d="M${x-11} ${y-2}q11-14 22 0" fill="${COL[color]}" opacity=".9"/>`:`<circle cx="${x}" cy="${y}" r="10" fill="#0002" stroke="#fff6" stroke-width="2"/>`}}
+  else if(hidden){if(!noQ)s+=`<text x="50" y="${m+18}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="52" fill="#fff" stroke="#3a4048" stroke-width="5" paint-order="stroke">?</text>`}
+  else s+=`<path d="M50 ${m-30}l22 24h-13v28h-18v-28h-13z" fill="#fff" stroke="#22303d" stroke-width="4.5" stroke-linejoin="round"/>`;
+  return s;
+}
+const ROT={u:0,r:90,d:180,l:-90},DV={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+function carSVG(car){const L=car.len,h=car.dir==='u'||car.dir==='d';const W=h?100:100*L,Hh=h?100*L:100;
+  const tr=car.dir==='u'?'':car.dir==='d'?`translate(100 ${100*L}) rotate(180)`:car.dir==='r'?`translate(${100*L} 0) rotate(90)`:`translate(0 100) rotate(-90)`;
+  return `<svg viewBox="0 0 ${W} ${Hh}"><g transform="${tr}">${carArt(L,car.color,car.hidden,0,0,true)}</g>${car.hidden?`<text x="${W/2}" y="${Hh/2+18}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="52" fill="#fff" stroke="#3a4048" stroke-width="5" paint-order="stroke">?</text>`:''}</svg>`}
+const person=c=>`<svg viewBox="0 0 22 44"><rect x="4" y="16" width="14" height="26" rx="7" fill="${COL[c]}"/><rect x="4" y="16" width="14" height="26" rx="7" fill="url(#cbody)"/><circle cx="11" cy="9" r="7.5" fill="#f3c7a0"/><path d="M3.5 8q7.5-10 15 0" fill="${COL[c]}"/></svg>`;
+
+/* ---------- level generation: every level can be cleared ---------- */
+const rng=s=>{s=Math.abs(Math.floor(s))%2147483646+1;return()=>(s=(s*16807)%2147483647)/2147483647};
+const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cellsOf=c=>Array.from({length:c.len},(_,i)=>c.dir==='u'||c.dir==='d'?[c.x,c.y+i]:[c.x+i,c.y]);
+function occ(cars,cols,rows){const g=new Int16Array(cols*rows).fill(-1);cars.forEach(c=>{if(!c.gone)cellsOf(c).forEach(([x,y])=>g[y*cols+x]=c.id)});return g}
+/* distance a car can travel before hitting something; Infinity when its way out is clear */
+function pathFree(c,g,cols,rows){const [dx,dy]=DV[c.dir],cs=cellsOf(c);let [x,y]=dx>0||dy>0?cs[cs.length-1]:cs[0];let n=0;
+  for(;;){x+=dx;y+=dy;if(x<0||y<0||x>=cols||y>=rows)return Infinity;if(g[y*cols+x]>=0&&g[y*cols+x]!==c.id)return n;n++}}
+function params(L){return{cols:Math.min(9,5+Math.floor((L-1)/4)),rows:Math.min(12,6+Math.floor((L-1)/2)),ncol:Math.min(8,3+Math.floor((L-1)/3)),longP:L<3?0:.22,hidP:L<5?0:Math.min(.28,.04*(L-4)),mix:L<3?1:L<9?2:3,holes:L<3?.2:L<8?.06:.02}}
+function gen(L){const r=rng(L*92821+17),p=params(L),{cols,rows}=p;
+  /* each new car must have a clear way out past the cars already placed,
+     so driving them out in reverse order always works */
+  const cars=[];const g=new Int16Array(cols*rows).fill(-1);const target=Math.round(cols*rows*(1-p.holes)/2.15);
+  for(let tries=0;tries<cols*rows*40&&cars.length<target;tries++){const vert=r()<.5,len=r()<p.longP?3:2;
+    const c={id:cars.length,x:Math.floor(r()*cols),y:Math.floor(r()*rows),len,dir:vert?(r()<.5?'u':'d'):(r()<.5?'l':'r')};
+    const cs=cellsOf(c);if(!cs.every(([a,b])=>a<cols&&b<rows&&g[b*cols+a]<0))continue;
+    if(pathFree(c,g,cols,rows)!==Infinity)continue;
+    cs.forEach(([a,b])=>g[b*cols+a]=c.id);cars.push(c)}
+  /* a random workable order (not just the reverse), so the queue is less predictable */
+  const R=[];let live=cars.slice();
+  while(live.length){const gg=occ(live,cols,rows);const free=live.filter(c=>pathFree(c,gg,cols,rows)===Infinity);
+    const c=free[Math.floor(r()*free.length)];R.push(c);live=live.filter(o=>o!==c)}
+  cars.forEach((c,i)=>{c.id=i});
+  const palette=shuffle(CK.slice(),r).slice(0,p.ncol);
+  cars.forEach(c=>{c.color=palette[Math.floor(r()*palette.length)];c.seats=c.len===3?6:4});
+  const g0=occ(cars,cols,rows);cars.forEach(c=>{c.hidden=pathFree(c,g0,cols,rows)!==Infinity&&r()<p.hidP});
+  /* queue: passengers arrive in the order cars can be freed, mixed between a few cars at a time */
+  const queue=[];for(let i=0;i<R.length;i+=p.mix){const grp=R.slice(i,i+p.mix),ps=[];grp.forEach(c=>{for(let j=0;j<c.seats;j++)ps.push(c.color)});queue.push(...shuffle(ps,r))}
+  return{L,cols,rows,cars,queue,slots:7}}
+
+/* ---------- a round ---------- */
+let G=null,cell=40;
+function start(L){
+  const lv=gen(L);G={...lv,qi:0,park:Array(lv.slots).fill(null),extra:1,busy:false,over:false,moving:0,anim:0};
+  show('play');$('ttl').textContent='Level '+L;$('ov').classList.remove('on');$('nsp').textContent=G.extra;
+  drawQueue();layout();drawLot();layout();drawBoard();requestAnimationFrame(()=>{if(G){layout();drawLot();drawBoard()}});
+  say(L===1?'Tap a car with a clear road out':`${G.cars.length} cars to clear`,2200);
+}
+function layout(){if(!G)return;const w=$('boardw').clientWidth-16,h=$('boardw').clientHeight-16;cell=Math.floor(Math.min(w/G.cols,h/G.rows));
+  const b=$('board');b.style.width=cell*G.cols+'px';b.style.height=cell*G.rows+'px';$('gridbg').style.backgroundSize=`${cell}px ${cell}px`;
+  const n=G.park.length;$('lot').style.gridTemplateColumns=`repeat(${n},1fr)`}
+addEventListener('resize',()=>{if(G&&!$('play').hidden){layout();drawBoard();drawLot()}});
+function drawBoard(){const b=$('board');b.querySelectorAll('.car').forEach(e=>e.remove());
+  G.cars.forEach(c=>{if(c.gone)return;const v=c.dir==='u'||c.dir==='d',e=document.createElement('div');e.className='car';e.dataset.id=c.id;
+    e.style.cssText=`left:${c.x*cell}px;top:${c.y*cell}px;width:${(v?1:c.len)*cell}px;height:${(v?c.len:1)*cell}px;padding:${cell*.04}px`;
+    e.innerHTML=carSVG(c);b.appendChild(e)})}
+const slotSize=()=>{const s=$('lot').children[0];if(!s)return{w:30,h:70};const r=s.getBoundingClientRect();return{w:r.width,h:r.height}};
+function drawLot(){const lot=$('lot');const w=($('lot').clientWidth-16-5*(G.park.length-1))/G.park.length,h=Math.min(w*2.3,110);
+  lot.innerHTML=G.park.map((p,i)=>{const extra=i>=G.slots;if(!p||!p.arrived)return `<div class="slot${extra?' extra':''}" style="height:${h}px"></div>`;
+    const cw=Math.min(w*.84,(h-6)/p.car.len),ch=cw*p.car.len;
+    return `<div class="slot${extra?' extra':''}" style="height:${h}px"><svg viewBox="0 0 100 ${100*p.car.len}" width="${cw}" height="${ch}">${carArt(p.car.len,p.car.color,false,p.car.seats,p.filled)}</svg></div>`}).join('')}
+function drawQueue(){const left=G.queue.length-G.qi;$('qn').textContent=left;
+  const show=G.queue.slice(G.qi,G.qi+18);$('queue').innerHTML=show.map((c,i)=>`<span class="${i?'':'p0'}" style="display:inline-block">${person(c)}</span>`).join('')}
+
+/* ---------- moving cars ---------- */
+const carEl=id=>$('board').querySelector(`.car[data-id="${id}"]`);
+function tapCar(id){if(!G||G.over)return;AC();const c=G.cars[id];if(!c||c.gone)return;
+  const g=occ(G.cars,G.cols,G.rows),d=pathFree(c,g,G.cols,G.rows),el=carEl(id),[dx,dy]=DV[c.dir];
+  if(d!==Infinity){SFX.bump();const k=Math.max(d*cell+cell*.18,cell*.18);el.animate([{transform:'translate(0,0)'},{transform:`translate(${dx*k}px,${dy*k}px)`,offset:.45},{transform:`translate(${dx*k*.85}px,${dy*k*.85}px)`,offset:.6},{transform:'translate(0,0)'}],{duration:260+d*40,easing:'ease-out'});
+    if(c.hidden)say('Can’t see that one yet');return}
+  const si=G.park.findIndex(p=>!p);if(si<0){SFX.honk();say('Car park full!');el.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:200});return}
+  c.gone=true;G.park[si]={car:c,filled:0,arrived:false};G.moving++;SFX.vroom();
+  /* drive out of the board, then up to the parking space */
+  const r=el.getBoundingClientRect(),v=c.dir==='u'||c.dir==='d',bw=(v?1:c.len)*cell,bh=(v?c.len:1)*cell,cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const br=$('board').getBoundingClientRect();
+  const out=c.dir==='u'?cy-br.top+bh:c.dir==='d'?br.bottom-cy+bh:c.dir==='l'?cx-br.left+bw:br.right-cx+bw;
+  const ex=cx+dx*out,ey=cy+dy*out;
+  const sr=$('lot').children[si].getBoundingClientRect(),lw=sr.width*.84,scale=Math.min(lw/cell,(sr.height-6)/(cell*c.len));
+  const tx=sr.left+sr.width/2,ty=sr.bottom-3-(cell*c.len*scale)/2;
+  el.remove();revealCheck();
+  const f=document.createElement('div');f.className='fly';f.style.width=cell+'px';f.style.height=cell*c.len+'px';
+  f.innerHTML=`<svg viewBox="0 0 100 ${100*c.len}">${carArt(c.len,c.color,false)}</svg>`;document.body.appendChild(f);
+  const a0=ROT[c.dir],pos=(x,y,a,s)=>`translate(${x-cell/2}px,${y-cell*c.len/2}px) rotate(${a}deg) scale(${s})`;
+  const T=Math.min(900,260+out*1.1+Math.hypot(tx-ex,ty-ey)*.9);
+  const an=f.animate([{transform:pos(cx,cy,a0,1)},{transform:pos(ex,ey,a0,1),offset:.42},{transform:pos(tx,ty,0,scale)}],{duration:T,easing:'cubic-bezier(.45,.05,.4,1)'});
+  an.onfinish=()=>{f.remove();G.moving--;const p=G.park[si];if(p){p.arrived=true;drawLot();pump()}};
+}
+function revealCheck(){const g=occ(G.cars,G.cols,G.rows);let any=false;G.cars.forEach(c=>{if(!c.gone&&c.hidden&&pathFree(c,g,G.cols,G.rows)===Infinity){c.hidden=false;any=true;const e=carEl(c.id);if(e){e.innerHTML=carSVG(c);e.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:320})}}});if(any)SFX.reveal()}
+$('board').addEventListener('click',e=>{const c=e.target.closest('.car');if(c)tapCar(+c.dataset.id)});
+
+/* ---------- passengers board matching cars ---------- */
+function pump(){if(!G||G.busy||G.over)return;G.busy=true;step()}
+function step(){if(!G||G.over){if(G)G.busy=false;return}
+  if(G.qi>=G.queue.length){G.busy=false;if(G.park.every(p=>!p))win();return}
+  const col=G.queue[G.qi];let best=-1;G.park.forEach((p,i)=>{if(p&&p.arrived&&!p.leaving&&p.car.color===col&&p.filled<p.car.seats&&(best<0||p.filled>G.park[best].filled))best=i});
+  if(best<0){G.busy=false;checkStuck();return}
+  const p=G.park[best];const q=$('queue').children[0];const sr=$('lot').children[best].getBoundingClientRect();
+  if(q){const r=q.getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.style.width=r.width+'px';f.style.height=r.height+'px';f.innerHTML=person(col);document.body.appendChild(f);
+    f.animate([{transform:`translate(${r.left}px,${r.top}px) scale(1)`},{transform:`translate(${sr.left+sr.width/2-r.width/2}px,${sr.top+sr.height/2-r.height/2}px) scale(.5)`,opacity:.3}],{duration:170,easing:'ease-in'}).onfinish=()=>f.remove()}
+  G.qi++;p.filled++;SFX.board(p.filled);drawQueue();drawLot();
+  if(p.filled>=p.car.seats){p.leaving=true;setTimeout(()=>{SFX.full();const el=$('lot').children[best]?.querySelector('svg');
+      const done=()=>{G.park[best]=null;drawLot();if(G.qi>=G.queue.length&&G.park.every(x=>!x))win();else pump();checkStuck()};
+      if(el)el.animate([{transform:'translateY(0)'},{transform:'translateY(-140px)',opacity:0}],{duration:380,easing:'ease-in'}).onfinish=done;else done()},160)}
+  setTimeout(step,95)}
+function checkStuck(){if(!G||G.over||G.busy||G.moving)return;if(G.park.some(p=>!p)||G.park.some(p=>p&&p.leaving))return;
+  const col=G.queue[G.qi];if(G.park.some(p=>p&&p.car.color===col&&p.filled<p.car.seats))return;
+  G.over=true;SFX.lose();
+  card(`<h2>Car park full!</h2><p>No one waiting fits in a parked car.</p><button class="btn blue" data-k="more">🅿️ Add a space (${G.extra>0?'free':'40 coins'})</button><br><button class="btn" data-k="retry">Try again</button> <button class="btn alt" data-k="map">Levels</button>`)}
+function addSpace(){if(G.extra>0)G.extra--;else if(P.coins>=40){P.coins-=40;save();setCoins()}else{say('Not enough coins');SFX.bump();return false}
+  G.park.push(null);$('nsp').textContent=G.extra||'40';layout();drawLot();SFX.coin();return true}
+$('space').onclick=()=>{if(!G||G.over)return;if(G.park.length>=10){say('That’s the biggest car park');return}if(addSpace())say('Extra space added')};
+$('retry').onclick=()=>{if(G){SFX.click();start(G.L)}};
+
+/* ---------- end of a level ---------- */
+function win(){if(G.over)return;G.over=true;const first=!P.done.includes(G.L);const gain=first?20+G.L*2:5;if(first)P.done.push(G.L);P.coins+=gain;P.best=Math.max(P.best,G.L);save();setCoins();SFX.win();confetti();
+  card(`<h2>Level ${G.L} cleared!</h2><p>Everyone got a ride 🚗</p><p class="gain"><i class="coin"></i> +${gain} coins</p><button class="btn" data-k="next">Next level</button> <button class="btn alt" data-k="map">Levels</button>`)}
+function card(h){$('card').innerHTML=h;$('ov').classList.add('on')}
+$('card').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;SFX.click();const k=b.dataset.k;
+  if(k==='next')start(G.L+1);if(k==='retry')start(G.L);if(k==='map')showMap();if(k==='close')$('ov').classList.remove('on');
+  if(k==='more'){if(addSpace()){G.over=false;$('ov').classList.remove('on');pump()}}
+  if(k==='leave')showMap()});
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const app=$('app'),cs=Object.values(COL);
+  for(let i=0;i<80;i++){const c=document.createElement('i');c.className='cf';c.style.cssText=`left:${Math.random()*100}%;background:${cs[i%cs.length]};animation-delay:${Math.random()*.5}s;animation-duration:${1.8+Math.random()*1.4}s;--dx:${Math.round((Math.random()-.5)*180)}px;--r:${Math.round(Math.random()*900)}deg`;app.appendChild(c);setTimeout(()=>c.remove(),4000)}}
+
+/* ---------- level select ---------- */
+const HANDMADE=30;
+function show(v){$('map').hidden=v!=='map';$('play').hidden=v!=='play'}
+function showMap(){G=null;show('map');$('ov').classList.remove('on');$('ttl').textContent='Car Park Jam';setCoins();
+  const next=P.best+1,n=Math.max(HANDMADE,next+4);
+  $('map').innerHTML=`<div class="hero"><svg viewBox="0 0 100 200" style="transform:rotate(90deg)">${carArt(2,'red',false)}</svg><div><h2>Car Park Jam</h2><p>Tap cars out of the jam and give everyone at the stop a ride.</p></div></div>
+   <div class="grid5">${Array.from({length:n},(_,i)=>{const L=i+1,done=P.done.includes(L),lock=L>next;return `<button class="lv${done?' done':''}${L===next?' next':''}${lock?' lock':''}" data-l="${L}">${L}</button>`}).join('')}</div>
+   ${P.best>=HANDMADE?'<div class="soon"><b>You’ve beaten all the starter levels!</b><br>Bonus levels keep coming, each one a fresh jam.</div>':''}`;
+  const nx=$('map').querySelector('.next');nx&&nx.scrollIntoView({block:'center'})}
+$('map').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;AC();const L=+b.dataset.l;if(L>P.best+1){SFX.bump();return}SFX.click();start(L)});
+$('menu').onclick=()=>{SFX.click();if(G&&!G.over&&G.qi>0)card(`<h2>Leave this level?</h2><p>You’ll lose your progress on it.</p><button class="btn" data-k="leave">Leave</button> <button class="btn alt" data-k="close">Keep playing</button>`);else showMap()};
+showMap();
+window.__cpj={gen,get G(){return G},tapCar,pathFree,occ};
+}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
