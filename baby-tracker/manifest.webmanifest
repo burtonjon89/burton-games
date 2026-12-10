@@ -2,6 +2,7 @@
   "name": "Baby Tracker",
   "short_name": "Baby Tracker",
   "description": "Log and share feeds, nappies, sleep and growth.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
