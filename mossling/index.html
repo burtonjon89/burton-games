@@ -47,6 +47,8 @@ button:focus-visible,.ib:focus-visible{outline:3px solid var(--ink);outline-offs
 .lcdtxt button{font:inherit;background:none;border:3px solid #1e2a1c;border-radius:6px;color:#1e2a1c;padding:4px 12px;cursor:pointer;min-height:44px;flex:1;max-width:46%}
 .lcdtxt .meter{width:80%;height:16px;border:3px solid #1e2a1c;padding:2px}.lcdtxt .meter i{display:block;height:100%;background:#1e2a1c}
 .lcdtxt small{font-size:20px;opacity:.8}
+.zz{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin:-2px 0;padding:6px 10px;border:3px solid var(--ink);border-radius:12px;background:#2a3550;color:#fff;font:800 14px/1.2 Nunito,sans-serif;text-align:center;cursor:pointer}
+.zz[hidden]{display:none}.zz.warn{background:#ffd75e;color:var(--ink);animation:lamp 1s steps(2) infinite}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .k{aspect-ratio:1;max-height:64px;border:3px solid var(--ink);border-radius:50%;background:#fdfbf2;color:var(--ink);font:800 10px/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;justify-self:center;width:100%}
 .k i{font-style:normal;font-size:clamp(18px,6vw,24px);line-height:1}
@@ -98,6 +100,7 @@ html[data-theme=dark] .sw small{color:#a9bdb0}
   <div class="wrap"><div class="shell" id="shell">
     <div class="brand"><span>MOSSLING</span><span class="lamp" id="lamp" title="Needs you"></span></div>
     <div class="bezel"><canvas id="lcd" width="320" height="192" aria-label="Your Mossling"></canvas><div class="lcdtxt" id="txt" hidden></div></div>
+    <div class="zz" id="zz" hidden></div>
     <div class="pad" id="pad">
       <button class="k" data-k="feed"><i>🍙</i>Feed</button>
       <button class="k" data-k="play"><i>🪨</i>Play</button>
@@ -314,6 +317,9 @@ const lifeMin=()=>(10-Math.min(5,Math.floor(S.mist/3)))*1440;
    A need that comes up while you're here gives you 15 minutes to answer before it counts as a care mistake;
    one that came up while the game was closed gives you an hour, since a phone can't beep from a closed web page. */
 function inBed(t,R){if(!R.bed)return false;const d=new Date(t),m=d.getHours()*60+d.getMinutes(),[a,b]=R.bed;return a>b?(m>=a||m<b):(m>=a&&m<b)}
+const hm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${h%12||12}${mm?':'+String(mm).padStart(2,'0'):''} ${h<12?'AM':'PM'}`};
+const wakeAt=()=>{const R=STAGE[stg()];return R&&R.bed?hm(R.bed[1]):''};
+const bedAt=()=>{const R=STAGE[stg()];return R&&R.bed?hm(R.bed[0]):''};
 function minute(t,live){
   if(S.gone||!S.form)return;
   if(S.pause){if(t-S.pause<10*HOUR)return;S.pause=0;S.news.push(['care-end'])}
@@ -376,9 +382,11 @@ setInterval(()=>{frame++;draw()},500);
 const calling=()=>!S.gone&&!S.pause&&(!!S.naughty||Object.values(S.calls).some(c=>!c.m));
 function hud(){const st=stg();
   $('title').firstChild.textContent=S.form?S.name:'Mossling';
-  $('sub').textContent=!S.form?'':S.gone?'Gone back to the forest':S.pause?'At day care':st===0?'Hatching…':`${FORMS[S.form].n} · ${STAGE[st].n} · gen ${S.gen}`;
+  $('sub').textContent=!S.form?'':S.gone?'Gone back to the forest':S.pause?'At day care':st===0?'Hatching…':S.sleep?`Asleep · wakes at ${wakeAt()}`:`${FORMS[S.form].n} · ${STAGE[st].n} · gen ${S.gen}`;
   $('lamp').classList.toggle('on',calling());
   document.querySelectorAll('.k').forEach(b=>b.classList.toggle('dim',!S.form||!!S.gone||stg()===0||(S.sleep&&!['light','stats','care'].includes(b.dataset.k))||(!!S.pause&&b.dataset.k!=='care')));
+  const z=$('zz'),zon=!!S.form&&!S.gone&&!S.pause&&S.sleep;z.hidden=!zon;
+  if(zon){z.classList.toggle('warn',S.light);z.innerHTML=S.light?`💡 ${S.name} is asleep. Tap <b>Light</b> to turn it off!`:`😴 Asleep until ${wakeAt()}. It wakes up by itself.`}
   const sh=SHELLS[S.shell];$('shell').style.setProperty('--shell',sh[1]);$('shell').style.setProperty('--shell2',sh[2])}
 function toast(t,ms=1800){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms)}
 
@@ -401,8 +409,8 @@ async function act(k){if(busy)return;
   if(k==='care')return careBtn();
   if(S.pause){say('<b>AT DAY CARE</b><small>tap 🧺 to bring it home</small>',2000);return}
   if(k==='stats')return stats();
-  if(k==='light'){S.light=!S.light;hideTxt();if(!S.light&&!S.sleep)say('<b>LIGHTS OFF</b>',900);if(S.light&&S.sleep)say('<b>Zzz…</b><small>turn me off!</small>',900);save();hud();draw();return}
-  if(S.sleep){SFX.no();say('<b>Zzz…</b><small>sleeping till morning</small>',1500);return}
+  if(k==='light'){S.light=!S.light;hideTxt();if(!S.light&&!S.sleep)say('<b>LIGHTS OFF</b>',900);if(!S.light&&S.sleep)say(`<b>NIGHT NIGHT</b><small>wakes at ${wakeAt()}</small>`,1500);if(S.light&&S.sleep)say('<b>Zzz…</b><small>turn me off!</small>',900);save();hud();draw();return}
+  if(S.sleep){SFX.no();say(`<b>Zzz… ASLEEP</b><small>wakes by itself at ${wakeAt()}</small>`,2200);return}
   if(!S.light){say('<b>TOO DARK!</b><small>turn the 💡 on</small>');return}
   if(k==='feed')return say(`<b>FEED</b><div class="row"><button data-f="meal">MEAL</button><button data-f="snack">SNACK</button>${BDAY?'<button data-f="cake">🎂 CAKE</button>':''}</div>`,0,ev=>{const f=ev.target.closest('[data-f]');hideTxt();if(f)feed(f.dataset.f)});
   if(k==='play'&&BDAY)return say(`<b>PLAY</b><div class="row"><button data-g="hop">HOP</button><button data-g="party">🎂 PARTY</button></div>`,0,ev=>{const g=ev.target.closest('[data-g]');hideTxt();if(g)hop(g.dataset.g==='party')});
@@ -496,17 +504,16 @@ function goneCard(){const g=S.gone,days=Math.max(1,Math.round((g.t-S.born)/DAY))
   $('again').onclick=()=>{S.gen++;S.gone=null;S.form='';save();plantCard()}}
 function growCard(f){const st=FORMS[f].st;SFX.grow();
   card(`<h2>${f==='mote'?`${S.name} hatched! 🎉`:`${S.name} grew up! 🎉`}</h2><img class="px" src="${pic(f)}" alt=""><p>${S.name} is now a <b>${FORMS[f].n}</b> (${STAGE[st].n}).</p>${FORMS[f].d?`<p>${FORMS[f].d}</p>`:''}
-   ${st===1?'<p>Babies get hungry fast! Keep an eye on it for the next hour.</p>':''}${st===2?'<p>From now on it goes to bed at night. Turn the 💡 off when it’s asleep.</p>':''}<button class="btn" data-c="close">Yay!</button>`)}
-const helpCard=()=>card(`<div class="help"><h2>Looking after a Mossling</h2>
-  <p>Your Mossling lives on its own clock, even when this game is closed, just like an old pocket pet.</p>
-  <ul><li>🍙 <b>Meal</b> fills hunger, <b>snack</b> adds happiness (too many snacks gives a tummy ache).</li>
-  <li>🪨 <b>Play</b>: tap to jump the pebbles. Win to add happiness.</li>
-  <li>🧽 <b>Clean</b> up messes, or it may fall ill. 🌿 <b>Medicine</b> makes it better.</li>
-  <li>💡 It goes to bed by itself at night. Turn the light off, and it wakes up in the morning.</li>
-  <li>✋ Sometimes it’s naughty: it calls you but refuses food and games. <b>Scold</b> it then to teach manners.</li>
-  <li>🔴 The red light means it needs you. Answer within 15 minutes (an hour if the game was closed) or it’s a <b>care mistake</b>.</li>
-  <li>🧺 <b>Day care</b> stops time for up to 10 hours, for school or work.</li></ul>
-  <p>🌱 It grows from Seed to Baby (1 hour) to Child (1 day) to Teen (2 days) to Adult. Fewer care mistakes and better manners make a better grown-up. There are 4 different adults to find!</p><button class="btn" data-c="close">Got it</button></div>`);
+   ${st===1?'<p>Babies get hungry fast! Keep an eye on it for the next hour.</p>':''}${st===2?'<p>From now on it goes to bed at ${bedAt()} and wakes at ${wakeAt()}. When it’s asleep, turn the 💡 off.</p>':''}<button class="btn" data-c="close">Yay!</button>`)}
+const helpCard=()=>{const R=STAGE[Math.max(2,stg())];card(`<div class="help"><h2>How to play</h2>
+  <p>Your Mossling lives in real time, even when the game is closed. Check on it a few times a day.</p>
+  <ul><li>🔴 <b>Red light</b> = it needs you. Help within 15 minutes.</li>
+  <li>🍙 <b>Feed</b> when hungry. 🪨 <b>Play</b> to cheer it up.</li>
+  <li>🧽 <b>Clean</b> up mess. 🌿 <b>Medicine</b> if it’s sick.</li>
+  <li>✋ <b>Scold</b> only when it refuses food or games for no reason.</li>
+  <li>🧺 <b>Day care</b> pauses time for up to 10 hours.</li></ul>
+  <p><b>😴 Bedtime</b><br>It goes to sleep by itself at night${S.form&&stg()>=2?` (${bedAt()})`:' (from Child age)'} and <b>can’t be woken up</b>. Just turn the 💡 <b>Light</b> off. It wakes by itself at ${hm(R.bed[1])}.</p>
+  <button class="btn" data-c="close">Got it</button></div>`)};
 $('helpB').onclick=helpCard;
 $('setB').onclick=()=>{card(`<h2>Settings</h2>
   <label class="sw">Look<button class="btn alt" id="sTheme" style="min-height:40px;margin:0">${GRTheme.label()}</button></label>
@@ -528,6 +535,7 @@ function news(){const n=S.news;S.news=[];let shown=false;
 function tick(){if(busy)return;catchUp();news();hud();save()}
 setInterval(tick,5000);
 cv.addEventListener('click',()=>{if(busy||anim||gameOn)return;AC();if(!S.form)return plantCard();if(S.gone)return goneCard();if(stg()===0){SFX.click();frame++;draw();return}
+  if(S.sleep&&!S.pause){SFX.no();say(`<b>Zzz… ASLEEP</b><small>wakes by itself at ${wakeAt()}</small>`,2200);return}
   if(!S.sleep&&!S.pause){SFX.click();dir=-dir}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else tick()});addEventListener('pagehide',save);
 const away=S.form&&!S.gone?(Date.now()-S.t)/HOUR:0;
