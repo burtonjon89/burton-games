@@ -48,7 +48,12 @@ button:focus-visible,.ib:focus-visible{outline:3px solid var(--ink);outline-offs
 .k{flex:1;max-width:44px;height:clamp(38px,calc(var(--app-h,100dvh)*.068),58px);border:0;border-radius:9px;background:#fff;box-shadow:0 3px 0 #b7c3de;font:800 17px Nunito,sans-serif;color:var(--ink);cursor:pointer;text-transform:uppercase;padding:0}
 .k.w{flex:1.6;max-width:70px;font-size:13px}
 .k:active{translate:0 2px;box-shadow:0 1px 0 #b7c3de}
-.k.hit{background:var(--hit);color:#fff;box-shadow:0 3px 0 #0003}.k.near{background:var(--near);color:#fff;box-shadow:0 3px 0 #0003}.k.miss{background:var(--miss);color:#fff;box-shadow:0 3px 0 #0003}
+.k.hit{background:var(--hit);color:#fff;box-shadow:0 3px 0 #0003}.k.near{background:var(--near);color:#fff;box-shadow:0 3px 0 #0003}.k.miss{background:#2b2f3d;color:#8a91a8;box-shadow:0 3px 0 #0006;transition:background .2s,color .2s}
+.hintw{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:0 10px;min-height:40px;flex:none}
+.hb{min-height:38px;border-radius:99px;border:3px solid var(--ink);background:#fff6d6;color:var(--ink);font:800 15px Nunito,sans-serif;padding:0 14px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.hb:disabled{opacity:.5;cursor:default}
+.hint{font-weight:800;font-size:15px}.hint b{display:inline-block;background:var(--hit);color:#fff;border-radius:6px;padding:0 7px;margin-left:2px;text-transform:uppercase}
+html[data-theme=dark] .hb{background:#3a3420;color:#ffe9a8;border-color:#000;box-shadow:0 3px 0 #000}
 .toast{position:absolute;left:50%;top:120px;translate:-50% 0;background:var(--ink);color:#fff;font-weight:800;padding:10px 16px;border-radius:12px;z-index:20;pointer-events:none;opacity:0;transition:opacity .2s}
 .toast.on{opacity:1}
 .ov{position:absolute;inset:0;background:#1f234099;display:none;place-items:center;padding:16px;z-index:10}
@@ -88,6 +93,8 @@ html[data-theme=dark] .t{color:#e9edff;border-color:#2e3550}
 html[data-theme=dark] .t.f{border-color:#7c86ad}
 html[data-theme=dark] .t.hit,html[data-theme=dark] .t.near,html[data-theme=dark] .t.miss{border-color:#0a0c14}
 html[data-theme=dark] .k{background:#2a3048;color:#e9edff;box-shadow:0 3px 0 #0a0c14}
+html[data-theme=dark] .k.hit{background:var(--hit);color:#fff}html[data-theme=dark] .k.near{background:var(--near);color:#fff}
+html[data-theme=dark] .k.miss{background:#05060a;color:#454b60;box-shadow:0 3px 0 #000}
 html[data-theme=dark] .card{background:#1a1f30;color:#e9edff;border-color:#000;box-shadow:0 8px 0 #000}
 html[data-theme=dark] .btn{border-color:#000;box-shadow:0 3px 0 #000}
 html[data-theme=dark] .btn.alt{background:#2a3048;color:#e9edff}
@@ -106,6 +113,7 @@ html[data-theme=dark] .sw small{color:#9aa3c7!important}
   <div class="mode" id="modes"></div>
   <div class="sub" id="sub"></div>
   <div class="boardw"><div class="board" id="board"></div></div>
+  <div class="hintw" id="hintw" hidden><button class="hb" id="hintB">💡 Hint</button><span class="hint" id="hintT"></span></div>
   <div class="kb" id="kb"></div>
   <div class="toast" id="toast"></div>
   <div class="ov" id="ov"><div class="card" id="card"></div></div>
@@ -142,11 +150,11 @@ const doneToday=()=>[0,1,2].filter(n=>dayRec(n)?.done).length;
 /* ---------- game state ---------- */
 let mode='daily',W=0,G=null;
 function newGame(m,n=W){mode=m;
-  if(m==='daily'){W=n;const key=`${TODAY}:${n}`,d=S.days[key]||{guesses:[],done:false,won:false};S.days[key]=d;G={ans:wordFor(TODAY,n),guesses:d.guesses,cur:'',done:d.done,won:d.won,save:d}}
-  else{if(!S.prac||S.prac.done)S.prac={ans:ANSWERS[Math.floor(Math.random()*ANSWERS.length)],guesses:[],done:false,won:false};G={ans:S.prac.ans,guesses:S.prac.guesses,cur:'',done:S.prac.done,won:S.prac.won,save:S.prac}}
+  if(m==='daily'){W=n;const key=`${TODAY}:${n}`,d=S.days[key]||{guesses:[],done:false,won:false};S.days[key]=d;d.hints=d.hints||[];G={ans:wordFor(TODAY,n),guesses:d.guesses,hints:d.hints,cur:'',done:d.done,won:d.won,save:d}}
+  else{if(!S.prac||S.prac.done)S.prac={ans:ANSWERS[Math.floor(Math.random()*ANSWERS.length)],guesses:[],done:false,won:false};S.prac.hints=S.prac.hints||[];G={ans:S.prac.ans,guesses:S.prac.guesses,hints:S.prac.hints,cur:'',done:S.prac.done,won:S.prac.won,save:S.prac}}
   save();drawModes();
   $('sub').textContent=m==='daily'?`Puzzle #${NUM} · word ${W+1} of ${PER_DAY} · ${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}`:'Practice: as many words as you like';
-  drawBoard();drawKeys()}
+  drawBoard();drawKeys();drawHint()}
 function score(guess,ans){const r=Array(5).fill('miss'),left={};
   for(let i=0;i<5;i++){if(guess[i]===ans[i])r[i]='hit';else left[ans[i]]=(left[ans[i]]||0)+1}
   for(let i=0;i<5;i++)if(r[i]!=='hit'&&left[guess[i]]){r[i]='near';left[guess[i]]--}
@@ -156,9 +164,21 @@ function score(guess,ans){const r=Array(5).fill('miss'),left={};
 function drawBoard(){const b=$('board');b.innerHTML='';
   for(let r=0;r<6;r++){const row=document.createElement('div');row.className='row';const g=G.guesses[r],sc=g?score(g,G.ans):null,txt=g||(r===G.guesses.length&&!G.done?G.cur:'');
     for(let i=0;i<5;i++){const t=document.createElement('div');t.className='t'+(txt[i]?' f':'')+(sc?' '+sc[i]:'');t.textContent=txt[i]||'';row.appendChild(t)}b.appendChild(row)}}
-function keyState(){const st={},rank={miss:1,near:2,hit:3};G.guesses.forEach(g=>score(g,G.ans).forEach((s,i)=>{if(!st[g[i]]||rank[s]>rank[st[g[i]]])st[g[i]]=s}));return st}
+function keyState(){const st={},rank={miss:1,near:2,hit:3};G.guesses.forEach(g=>score(g,G.ans).forEach((s,i)=>{if(!st[g[i]]||rank[s]>rank[st[g[i]]])st[g[i]]=s}));(G.hints||[]).forEach(i=>st[G.ans[i]]='hit');return st}
 function drawKeys(){const st=keyState(),rows=['qwertyuiop','asdfghjkl','+zxcvbnm-'];
   $('kb').innerHTML=rows.map(r=>`<div class="kr">${[...r].map(c=>c==='+'?'<button class="k w" data-k="enter">Enter</button>':c==='-'?'<button class="k w" data-k="back" aria-label="Delete">⌫</button>':`<button class="k ${st[c]||''}" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}
+/* colour one key as its tile flips; a key only ever moves up (grey -> yellow -> green) */
+function setKey(c,s){const k=$('kb').querySelector(`[data-k="${c}"]`),rank={miss:1,near:2,hit:3};if(!k)return;const cur=['hit','near','miss'].find(x=>k.classList.contains(x));if(cur&&rank[cur]>=rank[s])return;k.classList.remove('hit','near','miss');k.classList.add(s)}
+/* hints: on the 5th and 6th guess you can ask for one letter per guess */
+const HINT_FROM=4;
+function hintSpots(){const got=new Set();G.guesses.forEach(g=>{for(let i=0;i<5;i++)if(g[i]===G.ans[i])got.add(i)});G.hints.forEach(i=>got.add(i));return [0,1,2,3,4].filter(i=>!got.has(i))}
+const hintLeft=()=>!G.done&&G.guesses.length>=HINT_FROM&&G.hints.length<G.guesses.length-HINT_FROM+1&&hintSpots().length>0;
+function drawHint(){const on=!G.done&&G.guesses.length>=HINT_FROM,left=hintLeft();$('hintw').hidden=!on;
+  $('hintB').disabled=!left;$('hintB').textContent=left?'💡 Hint':'💡 Hint used';
+  $('hintT').innerHTML=G.hints.map(i=>`Letter ${i+1} is <b>${G.ans[i]}</b>`).join(' · ')}
+function useHint(){if(!G||busy||!hintLeft())return;const spots=hintSpots(),i=spots[Math.floor(Math.random()*spots.length)];
+  G.hints.push(i);save();drawHint();setKey(G.ans[i],'hit');tone(988,.15,'triangle',.06);toast(`Letter ${i+1} is ${G.ans[i].toUpperCase()}`,1800)}
+$('hintB').onclick=()=>{if(!G||busy||!hintLeft())return;card(`<h2>💡 Use a hint?</h2><p>This shows you one letter of the word in its right spot. You get one hint on each of your last two guesses.</p><button class="btn" data-c="hint">Yes, show me</button><button class="btn alt" data-c="close">No thanks</button>`)};
 function rowEl(){return $('board').children[G.guesses.length]}
 function toast(t,ms=1400){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms)}
 
@@ -176,9 +196,9 @@ async function submit(){const row=rowEl();
   const won=g===G.ans,lost=!won&&G.guesses.length>=6;if(won||lost){G.done=true;G.won=won;G.save.done=true;G.save.won=won}
   if(mode==='daily'&&(won||lost))record(won);save();
   if(won||lost)window.GRStats&&GRStats.round({won,score:won?G.guesses.length:undefined,label:mode==='daily'?'Daily word':'Practice'});
-  for(let i=0;i<5;i++){const t=row.children[i];t.style.animation='flip .45s ease';await sleep(225);t.className='t '+sc[i];SFX.tile(sc[i]);await sleep(150)}
+  for(let i=0;i<5;i++){const t=row.children[i];t.style.animation='flip .34s ease';await sleep(170);t.className='t '+sc[i];setKey(g[i],sc[i]);SFX.tile(sc[i]);await sleep(105)}
   for(const t of row.children)t.style.animation='';
-  drawKeys();busy=false;
+  drawKeys();drawHint();busy=false;
   if(won){[...row.children].forEach((t,i)=>t.animate([{transform:'none'},{transform:'translateY(-18px)'},{transform:'translateY(4px)'},{transform:'none'}],{duration:500,delay:i*90}));SFX.win();confetti();
     toast(['Genius!','Brilliant!','Superb!','Great!','Nice one!','Phew!'][G.guesses.length-1],1600);setTimeout(showEnd,1700)}
   else if(lost){SFX.lose();toast(G.ans.toUpperCase(),2600);setTimeout(showEnd,1800)}}
@@ -197,6 +217,7 @@ $('ov').addEventListener('click',e=>{if(e.target.id==='ov'){$('ov').classList.re
   if(c==='close')$('ov').classList.remove('on');
   if(c==='prac'){$('ov').classList.remove('on');S.prac=null;newGame('prac')}
   if(c==='share')share();
+  if(c==='hint'){$('ov').classList.remove('on');useHint()}
   if(c==='nextw'){$('ov').classList.remove('on');newGame('daily',W+1)}});
 function statsHTML(){const max=Math.max(1,...S.dist),me=mode==='daily'&&G.won?G.guesses.length-1:-1;
   return `<div class="stats"><div><b>${S.played}</b><span>Played</span></div><div><b>${S.played?Math.round(S.won/S.played*100):0}</b><span>Win %</span></div><div><b>${liveStreak()}</b><span>Day streak</span></div><div><b>${S.best}</b><span>Best streak</span></div></div>
@@ -205,13 +226,14 @@ function nextIn(){const n=new Date();n.setHours(24,0,0,0);const m=Math.round((n-
 function showEnd(){const daily=mode==='daily',more=daily&&W<PER_DAY-1;
   card(`<h2>${G.won?'You got it! 🎉':'So close!'}</h2><p>The word was <b>${G.ans.toUpperCase()}</b>.</p>${daily?statsHTML()+(more?`<button class="btn" data-c="nextw">Play word ${W+2} of ${PER_DAY}</button>`:`<p>All ${PER_DAY} done! New words in <b>${nextIn()}</b></p>`)+`<button class="btn ${more?'alt':''}" data-c="share">Share result</button>`:''}<button class="btn ${daily?'alt':''}" data-c="prac">${daily?'Practice':'Next word'}</button>${daily?'':'<button class="btn alt" data-c="close">Close</button>'}`)}
 function share(){const em={hit:'🟩',near:'🟨',miss:'⬜'},cb={hit:'🟧',near:'🟦',miss:'⬜'},E=S.cb?cb:em;
-  const txt=`Daily Word #${NUM} (word ${W+1}/${PER_DAY}) ${G.won?G.guesses.length:'X'}/6\n\n${G.guesses.map(g=>score(g,G.ans).map(s=>E[s]).join('')).join('\n')}`;
+  const txt=`Daily Word #${NUM} (word ${W+1}/${PER_DAY}) ${G.won?G.guesses.length:'X'}/6${G.hints.length?' '+'💡'.repeat(G.hints.length):''}\n\n${G.guesses.map(g=>score(g,G.ans).map(s=>E[s]).join('')).join('\n')}`;
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Copied! Paste it in a message')).catch(()=>toast('Couldn’t copy'));}
 $('statB').onclick=()=>card(`<h2>Your stats</h2>${statsHTML()}<p>Today: <b>${doneToday()} of ${PER_DAY}</b> words played${doneToday()===PER_DAY?` · new words in <b>${nextIn()}</b>`:''}</p><button class="btn" data-c="close">Close</button>`);
 const helpCard=()=>card(`<div class="help"><h2>How to play</h2><p>Guess the hidden <b>5-letter word</b> in 6 tries. Type a word and press <b>Enter</b>. The tiles change colour to show how close you were:</p>
   <div class="ex">${['h','o','n','e','y'].map((c,i)=>`<div class="t ${i===0?'hit':'f'}">${c}</div>`).join('')}</div><p><b>Green</b>: H is in the word, in the right spot.</p>
   <div class="ex">${['p','l','a','n','t'].map((c,i)=>`<div class="t ${i===2?'near':'f'}">${c}</div>`).join('')}</div><p><b>Yellow</b>: A is in the word, but in a different spot.</p>
   <div class="ex">${['c','h','e','s','s'].map((c,i)=>`<div class="t ${i===3?'miss':'f'}">${c}</div>`).join('')}</div><p><b>Grey</b>: S isn’t in the word at all.</p>
+  <p>💡 Stuck? On your <b>5th and 6th</b> guess you can tap <b>Hint</b> to see one letter.</p>
   <p>📅 There are <b>3 new words every day</b>, the same for everyone, so you can compare. Play them in order, as many as you like. 🔁 Practice gives you as many extra words as you like.</p><button class="btn" data-c="close">Let’s play</button></div>`);
 $('helpB').onclick=helpCard;
 $('setB').onclick=()=>{card(`<h2>Settings</h2>
