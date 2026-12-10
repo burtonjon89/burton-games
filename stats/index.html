@@ -85,7 +85,7 @@ const $=s=>document.querySelector(s),ST=GRStats;
 const GAMES={
  'tidy-house':{n:'Tidy House'},'car-jam':{n:'Car Park Jam'},'cooking-anita':{n:'Cooking Anita'},'daily-word':{n:'Daily Word'},
  'cosmic-jellies':{n:'Cosmic Jellies'},'wriggle':{n:'Wriggle'},'mossling':{n:'Mossling'},'gummy-drop':{n:'Gummy Drop'},
- 'burrow-dash':{n:'Burrow Dash'},'beat-hop':{n:'Beat Hop'},'little-lookout':{n:'Little Lookout'},'locked-study':{n:'The Locked Study',emoji:'🔐'}};
+ 'burrow-dash':{n:'Burrow Dash'},'beat-hop':{n:'Beat Hop'},'little-lookout':{n:'Little Lookout'},'woodshop-words':{n:'Woodshop Words'},'picture-pieces':{n:'Picture Pieces'},'locked-study':{n:'The Locked Study',emoji:'🔐'}};
 const icon=(id,big)=>GAMES[id].emoji?`<span class="ico" aria-hidden="true">${GAMES[id].emoji}</span>`:`<img src="../${id}/icon-192.png" alt="">`;
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -126,6 +126,12 @@ const HL={
    return {head:done?`${done} of 6 levels beaten`:null,items:[[`${done}/6`,'Levels beaten'],[n(att),'Attempts']],list:L.map(([id,nm])=>[nm,S.done&&S.done[id]?'✓ 100%':(S.best&&S.best[id]?S.best[id]+'%':'—')]),listTitle:'Best on each level'}},
  'little-lookout'(){const S=load('little-lookout');if(!S||!S.m)return null;const N={park:'Sunny Park',beach:'Beach Day',fair:'Fun Fair',party:'Anita’s Party'},M=Object.entries(S.m);const n=M.reduce((a,[,m])=>a+(m.f||[]).length,0),d=M.filter(([,m])=>m.done).length;
    return {head:n?`${n} things found`:null,items:[[n,'Things found'],[`${d}/4`,'Maps finished']],list:M.map(([id,m])=>[N[id]||id,m.done?'✓ Finished':`${(m.f||[]).length} found`]),listTitle:'Maps'}},
+ 'woodshop-words'(){const S=load('woodshop-words');if(!S)return null;const st=Object.values(S.stars||{}),done=st.length;
+   return {head:done?`Level ${S.lvl} reached`:null,items:[[S.lvl-1,'Levels beaten'],[st.filter(x=>x===3).length,'3-star levels'],[S.party?'Yes 🎂':'Not yet','Party level']]}},
+ 'picture-pieces'(){const S=load('picture-pieces');if(!S)return null;const big=Math.max(0,...Object.values(S.done||{}).flat()),nm=k=>(k.split(':')[0]).replace(/^\w/,c=>c.toUpperCase());
+   const tm=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+   return {head:S.solved?`${S.solved} puzzle${S.solved>1?'s':''} done`:null,items:[[S.solved||0,'Puzzles done'],[big||'—','Biggest puzzle'],[n(S.coins),'Coins']],
+     list:Object.entries(S.best||{}).sort((a,b)=>b[0].split(':')[1]-a[0].split(':')[1]).slice(0,12).map(([k,v])=>[`${k.startsWith('photo:')?'My photo':nm(k)} · ${k.split(':').pop()} pieces`,tm(v)]),listTitle:'Best times'}},
  'locked-study'(){const s=load('locked-study');if(!s)return null;return {head:s.won?`Escaped in ${mmss(s.t)}`:'Still locked in…',items:[[s.won?'Yes 🔓':'Not yet','Escaped'],[mmss(s.t||0),s.won?'Escape time':'Time so far']]}}
 };
 const hl=id=>{try{return HL[id]()}catch(e){return null}};
@@ -165,7 +171,7 @@ function overview(){const S=ST.read(),sk=ST.streaks(S),ids=Object.keys(GAMES);
 
 function detail(id){const S=ST.read(),g=S.g[id]||{t:0,vis:0,n:0,w:0,rec:[],last:0},h=hl(id),G=GAMES[id];
   const sc=(g.rec||[]).filter(r=>typeof r.s==='number'),lowWins=id==='daily-word'||id==='locked-study';
-  const winWord={'daily-word':'Words solved','locked-study':'Escapes','car-jam':'Levels cleared','tidy-house':'Rooms finished','beat-hop':'Levels beaten','little-lookout':'Maps finished','cooking-anita':'Recipes finished'}[id];
+  const winWord={'daily-word':'Words solved','locked-study':'Escapes','car-jam':'Levels cleared','tidy-house':'Rooms finished','beat-hop':'Levels beaten','little-lookout':'Maps finished','woodshop-words':'Levels beaten','picture-pieces':'Puzzles done','cooking-anita':'Recipes finished'}[id];
   const recent=sc.slice(-12).map((r,i,a)=>({v:r.s,x:'',now:i===a.length-1,lab:i===a.length-1,tip:r.l||''}));
   const unit=sc.length&&sc[sc.length-1].u||'';const fmt=v=>n(v)+unit;
   const best=[...sc].sort((a,b)=>lowWins?a.s-b.s:b.s-a.s).slice(0,5);
