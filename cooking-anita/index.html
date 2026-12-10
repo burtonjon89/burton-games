@@ -141,6 +141,7 @@ html[data-theme=dark] .hint{color:#f3e6dc}
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
 (function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
 </script>
+<script src="../stats.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -575,7 +576,7 @@ function extraStep(st){return new Promise(res=>{const v=R.find(x=>x.id===st.unlo
   ctl(`<button class="big" id="exY">${st.emoji} Add ${st.label.toLowerCase()}</button><button class="big alt" id="exN">No thanks</button>`);
   $('exY').onclick=()=>{SFX.good();RUN.extras.push(st);ctl('');hint('');setCoach('happy','Great idea! Let’s keep going.');setTimeout(res,600)};
   $('exN').onclick=()=>{SFX.click();ctl('');hint('');setTimeout(res,200)}})}
-function finish(){const r=RUN.r,avg=RUN.scores.reduce((a,b)=>a+b,0)/RUN.scores.length;const m=medalOf(avg);RUN.done=true;
+function finish(){const r=RUN.r,avg=RUN.scores.reduce((a,b)=>a+b,0)/RUN.scores.length;const m=medalOf(avg);RUN.done=true;window.GRStats&&GRStats.round({won:true,score:Math.round(avg),label:r.name});
   const before=R.map((x,j)=>unlocked(j)),pts0=points();
   const prevRaw=P.medals[r.id],prev=prevRaw??-1;if(m>prev)P.medals[r.id]=m;
   let trophy=false;if(RUN.ch){P.trophies=P.trophies||{};if(!P.trophies[r.id]){P.trophies[r.id]=1;trophy=true}}
