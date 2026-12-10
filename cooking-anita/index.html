@@ -76,6 +76,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .card svg.anita{width:120px;height:144px}
 .card .dish{width:200px;height:200px}
 .medal{width:64px;height:64px}
+.help{text-align:left;font-size:15px}.help h3{margin:12px 0 4px;font:800 18px/1.2 'Baloo 2',sans-serif}.help ul{margin:0;padding-left:18px}.help li{margin:3px 0}.help h2{text-align:center}
 .news{background:#fff7d6;color:#3a2a24;border-radius:12px;padding:6px 8px;margin-bottom:8px;text-align:left;font-size:14px}
 html[data-theme=dark] .news{background:#4a3a1c;color:#fff1cf}
 @keyframes pop{50%{transform:scale(1.08)}}
@@ -88,14 +89,14 @@ html[data-theme=dark] .news{background:#4a3a1c;color:#fff1cf}
 /* dark mode: evening kitchen; the cooking scenes stay bright so food is easy to see */
 html[data-theme=dark] {--ink:#f3e6dc}
 html[data-theme=dark] body{background:#1a1210}
-html[data-theme=dark] .bubble,.bubble::after,.rc,.opt,.card{background:#2b211d;color:#f3e6dc}
-html[data-theme=dark] .bubble,.bubble::after,.rc,.opt,.card,.big,.steps i,.tbar,#stage{border-color:#000}
-html[data-theme=dark] .rc,.opt{box-shadow:0 4px 0 #000}
+html[data-theme=dark] .bubble,html[data-theme=dark] .bubble::after,html[data-theme=dark] .rc,html[data-theme=dark] .opt,html[data-theme=dark] .card{background:#2b211d;color:#f3e6dc}
+html[data-theme=dark] .bubble,html[data-theme=dark] .bubble::after,html[data-theme=dark] .rc,html[data-theme=dark] .opt,html[data-theme=dark] .card,html[data-theme=dark] .big,html[data-theme=dark] .steps i,html[data-theme=dark] .tbar,html[data-theme=dark] #stage{border-color:#000}
+html[data-theme=dark] .rc,html[data-theme=dark] .opt{box-shadow:0 4px 0 #000}
 html[data-theme=dark] .rc.bonus{background:linear-gradient(#3a2f1e,#2b211d)}
 html[data-theme=dark] .rc .st{color:#c7b2a4}
 html[data-theme=dark] .big.alt{background:linear-gradient(#3a2e29,#2b211d);color:#f3e6dc}
 html[data-theme=dark] .sw{background:#3a2e29;color:#f3e6dc}
-html[data-theme=dark] .steps i{background:#3a2e29}.tbar{background:#3a2e29}
+html[data-theme=dark] .steps i{background:#3a2e29}html[data-theme=dark] .tbar{background:#3a2e29}
 html[data-theme=dark] .hint{color:#f3e6dc}
 </style>
 <script>
@@ -159,6 +160,8 @@ const SFX={
  ding:()=>[1319,1760].forEach((f,i)=>osc(f,f,.35,'sine',.07,i*.1)),
  good:()=>[660,880,1100].forEach((f,i)=>osc(f,f,.14,'triangle',.07,i*.07)),
  oops:()=>osc(600,200,.4,'sine',.1),
+ bday:()=>{[[392,.25],[392,.12],[440,.4],[392,.4],[523,.4],[494,.7],[392,.25],[392,.12],[440,.4],[392,.4],[587,.4],[523,.8]].reduce((at,[f,d])=>{osc(f,f,d*.9,'triangle',.07,at);osc(f*2,f*2,d*.9,'sine',.025,at);return at+d*.82},0)},
+ puff:()=>noise(.25,.06,1200,300),
  fanfare:()=>{[[523,659],[587,740],[659,784],[1047,1319]].forEach(([a,b],i)=>{osc(a,a,i===3?.7:.18,'triangle',.09,i*.15);osc(b,b,i===3?.7:.18,'sine',.05,i*.15)});for(let i=0;i<10;i++)noise(.05,.05,3500,1800,.6+i*.07)}
 };
 const sndUI=()=>{$('snd').textContent=muted?'🔇':'🔊'};
@@ -191,16 +194,18 @@ function anita(mood='smile',L=P.look){
   const mouth=mood==='fix'?`<path d="M82 124q18 16 36 0" fill="#fff" stroke="#7a2d2a" stroke-width="4"/><path d="M84 125h32" stroke="#7a2d2a" stroke-width="2"/>`:mood==='happy'||mood==='wow'?`<path d="M84 126q16 22 32 0z" fill="#7a2d2a"/><path d="M90 133q10 6 20 0" fill="#e8807a"/>`:mood==='oops'?`<path d="M88 132q6-6 12 0t12 0" stroke="#7a2d2a" stroke-width="4" fill="none" stroke-linecap="round"/>`:`<path d="M86 126q14 12 28 0" stroke="${L.lips}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   const glasses=L.glasses===1?`<g fill="#fff3" stroke="#3a2a24" stroke-width="3.5"><circle cx="78" cy="104" r="15"/><circle cx="122" cy="104" r="15"/><path d="M93 104q7-5 14 0" fill="none"/></g>`:L.glasses===2?`<g fill="#fff3" stroke="#3a2a24" stroke-width="3.5"><rect x="62" y="92" width="32" height="24" rx="6"/><rect x="106" y="92" width="32" height="24" rx="6"/><path d="M94 102h12" fill="none"/></g>`:'';
   const hat=L.hat?`<path d="M58 70q-16-30 12-36q6-22 30-18q24-4 30 18q28 6 12 36z" fill="#fff"/><rect x="60" y="62" width="80" height="16" rx="5" fill="#fff"/><path d="M60 72h80" stroke="#e6ddd0" stroke-width="3"/>`:'';
+  const party=PARTY?`<g transform="rotate(-12 100 40)"><path d="M76 56L104 -6L130 56z" fill="#f27fb4"/><path d="M84 38l36 0M92 20l22 0" stroke="#ffd166" stroke-width="6"/><circle cx="96" cy="46" r="3" fill="#5c7cfa"/><circle cx="114" cy="30" r="3" fill="#5ec4a8"/><circle cx="104" cy="-8" r="9" fill="#ffd166"/></g>`:'';
   return `<g filter="url(#ink2)">${back}
    <path d="M30 240q0-56 70-60q70 4 70 60z" fill="${L.top}"/><path d="M30 240q0-56 70-60q70 4 70 60z" fill="${shade}" opacity=".3"/>
    <rect x="88" y="152" width="24" height="32" fill="${s}"/><path d="M88 168q12 8 24 0v10q-12 6-24 0z" fill="${shade}"/>
    <path d="M56 240v-44q0-12 14-14h60q14 2 14 14v44z" fill="${L.apron}"/><path d="M70 182l-10-18M130 182l10-18" stroke="${L.apron}" stroke-width="6"/><rect x="80" y="208" width="40" height="24" rx="6" fill="#fff" opacity=".35"/><path d="M84 206h32" stroke="#fff" stroke-width="3" opacity=".5"/>
    <ellipse cx="46" cy="108" rx="9" ry="12" fill="${s}"/><ellipse cx="154" cy="108" rx="9" ry="12" fill="${s}"/><circle cx="46" cy="122" r="3.5" fill="#f2b632"/><circle cx="154" cy="122" r="3.5" fill="#f2b632"/>
    <ellipse cx="100" cy="104" rx="54" ry="58" fill="${s}"/>
-   ${front}${hat}
+   ${front}${hat}${party}
    <circle cx="66" cy="122" r="9" fill="#f08a8a" opacity=".4"/><circle cx="134" cy="122" r="9" fill="#f08a8a" opacity=".4"/>
    ${brows}${eyes}<path d="M98 112q-3 6 2 8" stroke="#0003" stroke-width="3" fill="none" stroke-linecap="round"/>${mouth}${glasses}</g>`;
 }
+let PARTY=false;
 const setCoach=(mood,text)=>{$('coachA').innerHTML=anita(mood);if(text!=null){$('say').textContent=text;$('say').classList.remove('pop');void $('say').offsetWidth;$('say').classList.add('pop')}};
 
 /* ---------- foods ---------- */
@@ -258,6 +263,7 @@ const DISH={
  caramelslice:()=>plate()+[[95,150],[205,150],[95,235],[205,235]].map(([x,y])=>`<rect x="${x}" y="${y}" width="100" height="74" rx="8" fill="#e8c27a"/><rect x="${x}" y="${y}" width="100" height="48" rx="8" fill="#c8862e"/><rect x="${x}" y="${y}" width="100" height="22" rx="8" fill="#5a3520"/>`).join(''),
  sashimi:()=>`<rect x="40" y="110" width="320" height="200" rx="26" fill="#2b2b2b"/><rect x="52" y="122" width="296" height="176" rx="18" fill="#3a3a3a"/>`+[0,1,2,3].map(i=>`<rect x="${80+i*34}" y="150" width="40" height="110" rx="10" fill="#f2875a" transform="rotate(-12 ${100+i*34} 205)"/><path d="M${84+i*34} 160l26 90" stroke="#ffd2bc" stroke-width="4" transform="rotate(-12 ${100+i*34} 205)"/>`).join('')+[0,1,2].map(i=>`<rect x="${225+i*36}" y="150" width="42" height="110" rx="10" fill="#c73a45" transform="rotate(10 ${246+i*36} 205)"/>`).join('')+`<ellipse cx="320" cy="280" rx="20" ry="10" fill="#f4efe4"/>`,
  dumplings:()=>bowl('#fff','#6b3a24')+[[140,180],[200,170],[260,182],[170,205],[235,205]].map(([x,y])=>`<path d="M${x-30} ${y+8}q30-46 60 0q-30 14-60 0z" fill="#f6efe0"/><path d="M${x-18} ${y-6}q6 6 12 0t12 0t12 0" stroke="#e2d3b8" stroke-width="3" fill="none"/>`).join(''),
+ bdaycake:()=>plate('#fff')+`<path d="M70 250v-60q0-10 10-10h240q10 0 10 10v60q-130 40-260 0z" fill="#ffc2d6"/><path d="M70 200q20 22 32 0t32 0t32 0t32 0t32 0t32 0t32 0t26 0v-10q0-10-10-10h-240q-10 0-10 10z" fill="#fff"/><path d="M110 180v-46q0-8 8-8h164q8 0 8 8v46z" fill="#c9b4f5"/><path d="M110 142q15 16 26 0t26 0t26 0t26 0t26 0t26 0t24 0v-8q0-8-8-8h-164q-8 0-8 8z" fill="#fff"/>`+[[95,232],[150,240],[205,242],[260,240],[310,232]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#ff7a6b"/>`).join('')+[150,175,200,225,250].map((x,i)=>`<rect x="${x-5}" y="92" width="10" height="36" rx="3" fill="${['#5c7cfa','#f2b632','#5ec4a8','#f27fb4','#ff7a6b'][i]}"/><path d="M${x-5} 104l10-6M${x-5} 118l10-6" stroke="#fff" stroke-width="3"/>`).join(''),
  cake:()=>plate()+`<rect x="90" y="120" width="220" height="130" rx="20" fill="#fff"/>${['#ff7a6b','#ffb84d','#ffd166','#5bb873','#5c7cfa','#9c6b8f'].map((c,i)=>`<rect x="90" y="${130+i*20}" width="220" height="18" fill="${c}"/>`).join('')}<ellipse cx="200" cy="122" rx="110" ry="20" fill="#fff"/>`
 };
 const TOP={
@@ -295,7 +301,9 @@ const TOP={
 
 /* ---------- recipes ---------- */
 const R=[
+ {id:'bdaycake',name:'Anita’s Birthday Cake',dish:'bdaycake',bonus:1,birthday:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:2},{g:'stir',what:'strawberry batter',col:'#ffc2d6'},{g:'oven',what:'birthday cake'},{g:'decorate',tops:['icing','strawberry','sprinkle','heart','star']},{g:'candles',n:5}]},
  {id:'pancakes',name:'Fluffy Pancakes',dish:'pancakes',steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'crack',n:2},{g:'stir',what:'batter',col:'#f4dca0'},{g:'extra',emoji:'🍫',label:'Chocolate chips',unlock:'chocpancakes'},{g:'flip',what:'pancake'},{g:'decorate',tops:['berry','strawberry','banana','syrup']}]},
+ {id:'dumplings',name:'Dumplings & Poached Eggs',dish:'dumplings',steps:[{g:'knead',what:'dumpling dough'},{g:'chop',food:'springonion',n:5},{g:'stir',what:'filling',col:'#d9b08c'},{g:'heat',what:'dumplings',col:'#f3ecdc'},{g:'pour',what:'water',col:'#cfe8f5'},{g:'crack',n:2},{g:'heat',what:'poaching water',col:'#dcefff'},{g:'decorate',tops:['chilli','chive','sesame','egg']}]},
  {id:'fruitsalad',name:'Fruit Salad',dish:'fruitsalad',steps:[{g:'peel',food:'apple'},{g:'chop',food:'apple',n:4},{g:'chop',food:'banana',n:5},{g:'stir',what:'fruit',col:'#fff3c8'},{g:'decorate',tops:['mint','berry','strawberry']}]},
  {id:'omelette',name:'Cheesy Omelette',dish:'omelette',steps:[{g:'crack',n:3},{g:'shake',what:'salt & pepper'},{g:'stir',what:'eggs',col:'#f4c542'},{g:'extra',emoji:'🍄',label:'Mushrooms',unlock:'mushomelette'},{g:'flip',what:'omelette'},{g:'decorate',tops:['cheese','chive','tomato']}]},
  {id:'rice',name:'Fluffy Rice',dish:'rice',steps:[{g:'pour',what:'water',col:'#bfe3f5'},{g:'heat',what:'rice'},{g:'stir',what:'rice',col:'#fbf8ef'},{g:'decorate',tops:['sesame','chive','herb']}]},
@@ -309,7 +317,6 @@ const R=[
  {id:'gelatocake',name:'Gelato Cake',dish:'gelatocake',steps:[{g:'knead',what:'biscuit base'},{g:'pour',what:'cream',col:'#fffdf5'},{g:'stir',what:'gelato',col:'#f7c6d9'},{g:'chop',food:'strawberry',n:3},{g:'freeze',what:'gelato cake'},{g:'decorate',tops:['strawberry','berry','choc','mint']}]},
  {id:'caramelslice',name:'Caramel Slice',dish:'caramelslice',steps:[{g:'knead',what:'biscuit base'},{g:'oven',what:'base'},{g:'heat',what:'caramel',col:'#c8862e'},{g:'stir',what:'caramel',col:'#c8862e'},{g:'pour',what:'melted chocolate',col:'#5a3520'},{g:'freeze',what:'slice'},{g:'chop',food:'slab',n:4}]},
  {id:'sashimi',name:'Sashimi Platter',dish:'sashimi',steps:[{g:'chop',food:'salmon',n:5},{g:'chop',food:'tuna',n:5},{g:'peel',food:'daikon'},{g:'chop',food:'cucumber',n:5},{g:'pour',what:'soy sauce',col:'#3a1f12'},{g:'decorate',tops:['wasabi','ginger','shiso','sesame']}]},
- {id:'dumplings',name:'Dumplings & Poached Eggs',dish:'dumplings',steps:[{g:'knead',what:'dumpling dough'},{g:'chop',food:'springonion',n:5},{g:'stir',what:'filling',col:'#d9b08c'},{g:'heat',what:'dumplings',col:'#f3ecdc'},{g:'pour',what:'water',col:'#cfe8f5'},{g:'crack',n:2},{g:'heat',what:'poaching water',col:'#dcefff'},{g:'decorate',tops:['chilli','chive','sesame','egg']}]},
  {id:'curryrice',name:'Curry & Rice Combo',dish:'curryrice',bonus:1,needs:['rice','curry'],why:'Cook Fluffy Rice and Chicken Curry',steps:[{g:'pour',what:'water',col:'#bfe3f5'},{g:'heat',what:'rice'},{g:'chop',food:'potato',n:5},{g:'heat',what:'curry'},{g:'stir',what:'curry',col:'#c9782a'},{g:'decorate',tops:['herb','chive','cream','star']}]},
  {id:'cake',name:'Anita’s Rainbow Cake',dish:'cake',bonus:1,gold:1,why:'Gold on every recipe',steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:3},{g:'stir',what:'cake batter',col:'#ffd6e5'},{g:'oven',what:'cake'},{g:'decorate',tops:['icing','sprinkle','candle','star']}]},
  {id:'chocpancakes',name:'Choc Chip Pancakes',dish:'chocpancakes',bonus:1,variantOf:'pancakes',steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'crack',n:2},{g:'shake',what:'choc chips'},{g:'stir',what:'batter',col:'#e8c99a'},{g:'flip',what:'pancake'},{g:'decorate',tops:['choc','strawberry','syrup','cream']}]},
@@ -319,7 +326,8 @@ const R=[
 ];
 const MAIN=R.filter(r=>!r.bonus);/* variations sit at the end of the book */
 const cooked=id=>P.medals[id]!=null;
-const unlocked=i=>{const r=R[i];if(r.variantOf)return !!(P.variants||{})[r.id];if(r.gold)return MAIN.every(m=>P.medals[m.id]>=3);if(r.needs)return r.needs.every(cooked);let k=i-1;while(k>=0&&R[k].bonus)k--;return k<0||cooked(R[k].id)};
+const unlocked=i=>{const r=R[i];if(r.birthday||cooked(r.id))return true;if(r.variantOf)return !!(P.variants||{})[r.id];if(r.gold)return MAIN.every(m=>P.medals[m.id]>=3);if(r.needs)return r.needs.every(cooked);let k=i-1;while(k>=0&&R[k].bonus)k--;return k<0||cooked(R[k].id)||R.some((x,j)=>j>i&&!x.bonus&&cooked(x.id))};/* a later recipe already cooked (older saves, before the book was reordered) keeps this one open */
+const isBday=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()===10};/* Anita’s birthday: 10 December */
 const today=()=>new Date().toISOString().slice(0,10);
 const dailyIdx=()=>{const open=R.map((r,i)=>i).filter(i=>unlocked(i));let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))|0;return open[Math.abs(h)%open.length]};
 const MEDC=['#b9854a','#c98552','#b9c2cc','#f2b632','#9fe3f2'],MEDN=['Wooden Spoon','Bronze','Silver','Gold','Platinum'];
@@ -330,15 +338,15 @@ const medalSVG=m=>m===0?`<svg class="medal" viewBox="0 0 64 64"><g filter="url(#
 let screen='home';
 function show(v){screen=v;['home','edit','play'].forEach(x=>$(x).hidden=x!==v);$('back').hidden=v==='home';$('ov').classList.remove('on')}
 $('back').onclick=()=>{SFX.click();if(screen==='play'&&RUN&&!RUN.done){card(`<h2>Stop cooking?</h2><p>This dish won’t be saved.</p><button class="big" data-k="quit">Stop</button> <button class="big alt" data-k="close">Keep cooking</button>`);return}showHome()};
-function showHome(){RUN&&RUN.stop&&RUN.stop();RUN=null;show('home');$('ttl').textContent='Cooking Anita';
+function showHome(){RUN&&RUN.stop&&RUN.stop();RUN=null;PARTY=isBday();show('home');$('ttl').textContent='Cooking Anita';
   const golds=MAIN.filter(m=>P.medals[m.id]>=3).length,DI=dailyIdx();applyKitchen();
   const lines=['What shall we cook today?','I’m hungry already!','Aprons on, let’s go!','Pick a recipe, any recipe!'];
-  $('home').innerHTML=`<div class="scroll" style="padding:0"><div class="hello"><svg viewBox="0 0 200 240" class="bob">${anita('happy')}</svg><div class="bubble">${P.seen?lines[Math.floor(Math.random()*lines.length)]:'Hi! I’m Anita. Let’s cook something yummy together!'}</div></div>
-   <div class="btnrow"><button class="big alt" id="toEdit">✏️ Dress up Anita</button></div>
+  $('home').innerHTML=`<div class="scroll" style="padding:0"><div class="hello"><svg viewBox="0 0 200 240" class="bob">${anita('happy')}</svg><div class="bubble">${isBday()?'It’s my birthday today! 🎂 Will you bake my birthday cake with me?':P.seen?lines[Math.floor(Math.random()*lines.length)]:'Hi! I’m Anita. Let’s cook something yummy together!'}</div></div>
+   <div class="btnrow"><button class="big alt" id="toEdit">✏️ Dress up Anita</button><button class="big alt" id="toHelp">❓ How to play</button></div>
    <p style="margin:2px 14px 6px;font-weight:800;text-align:center">⭐ ${points()} medal points${P.daily===today()?' · today’s special done ✓':''}</p>
-   <div class="book">${R.map((r,i)=>{if(r.variantOf&&!unlocked(i))return '';const lock=!unlocked(i),m=P.medals[r.id],has=m!=null,tr=(P.trophies||{})[r.id];const dly=!lock&&i===DI;return `<button class="rc${lock?' lock':''}${r.bonus?' bonus':''}" data-r="${i}" ${dly?'style="box-shadow:0 0 0 4px #f2b632,0 4px 0 #e2d3bd"':''}>${dly?'<span style="position:absolute;left:6px;top:6px;background:#f2b632;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">⭐ Today’s special</span>':''}<svg viewBox="0 0 400 400">${dishSVG(r.dish)}</svg>${has?medalSVG(m).replace('class="medal"','class="md"'):''}${tr?'<span style="position:absolute;right:38px;top:8px;font-size:22px">🏆</span>':''}${r.variantOf?'<span style="position:absolute;left:6px;bottom:52px;background:#9c6bd6;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">✨ Variation</span>':''}${lock?'🔒 ':''}${r.name}<span class="st">${lock?(r.gold?`${r.why} (${golds}/${MAIN.length})`:r.bonus?r.why:'Finish the one before'):has?MEDN[m]+(m?' medal':'')+(tr?' · 🏆':''):r.steps.filter(x=>x.g!=='extra').length+' steps'}</span></button>`}).join('')}</div></div>`;
+   <div class="book">${R.map((r,i)=>{if(r.variantOf&&!unlocked(i))return '';const lock=!unlocked(i),m=P.medals[r.id],has=m!=null,tr=(P.trophies||{})[r.id];const dly=!lock&&i===DI;return `<button class="rc${lock?' lock':''}${r.bonus?' bonus':''}" data-r="${i}" ${dly?'style="box-shadow:0 0 0 4px #f2b632,0 4px 0 #e2d3bd"':''}>${dly?'<span style="position:absolute;left:6px;top:6px;background:#f2b632;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">⭐ Today’s special</span>':''}<svg viewBox="0 0 400 400">${dishSVG(r.dish)}</svg>${has?medalSVG(m).replace('class="medal"','class="md"'):''}${tr?'<span style="position:absolute;right:38px;top:8px;font-size:22px">🏆</span>':''}${r.birthday?`<span style="position:absolute;left:6px;bottom:52px;background:#f27fb4;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🎂 ${isBday()?'Birthday today!':'Birthday special'}</span>`:''}${r.variantOf?'<span style="position:absolute;left:6px;bottom:52px;background:#9c6bd6;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">✨ Variation</span>':''}${lock?'🔒 ':''}${r.name}<span class="st">${lock?(r.gold?`${r.why} (${golds}/${MAIN.length})`:r.bonus?r.why:'Finish the one before'):has?MEDN[m]+(m?' medal':'')+(tr?' · 🏆':''):r.steps.filter(x=>x.g!=='extra').length+' steps'}</span></button>`}).join('')}</div></div>`;
   P.seen=1;save();
-  $('toEdit').onclick=()=>{SFX.click();showEdit()}}
+  $('toEdit').onclick=()=>{SFX.click();showEdit()};$('toHelp').onclick=()=>{SFX.click();showHelp()};if(!P.helped){P.helped=1;save();showHelp()}}
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;AC();const i=+b.dataset.r;if(!unlocked(i)){SFX.miss();return}SFX.click();
   if(cooked(R[i].id))card(`<h2>${R[i].name}</h2><p>How do you want to cook?</p><button class="big" data-k="cookN" data-i="${i}">🍳 Cook with Anita</button><br><br><button class="big alt" data-k="cookC" data-i="${i}">🔥 Challenge</button><p style="font-size:14px;margin-top:8px">Challenge: no tips, faster timers, and Anita can’t rescue you. Finish every step to win a 🏆 trophy (worth 2 points).</p>${(P.trophies||{})[R[i].id]?'<p>🏆 You already have this trophy!</p>':''}<button class="big alt" data-k="close">Back</button>`);
   else cook(i)});
@@ -360,6 +368,7 @@ const OPTS=[
  {k:'kitchen',n:'Kitchen',o:[['cream','Cream'],['mint','Mint',2],['pink','Pink',7],['sunny','Sunny',10],['night','Night',15]]}
 ];
 function applyKitchen(){const dk=window.GRTheme&&GRTheme.isDark(),k=dk&&(P.look.kitchen||'cream')==='cream'?KITCHEN.night:KITCHEN[P.look.kitchen]||KITCHEN.cream;$('app').style.background=`${k[0]} repeating-linear-gradient(90deg,transparent 0 47px,${k[1]} 47px 49px)`}
+function showHelp(){card(`<div class="help"><h2>How to play</h2><p>Cook yummy dishes with Anita! Pick a recipe from the book, then play a quick kitchen game for each step.</p><h3>📖 The recipe book</h3><ul><li>Tap a recipe to start cooking. Cook a recipe to open the next one in the book.</li><li>🔒 Locked recipes say what you need to do to open them.</li><li>⭐ <b>Today’s special</b> changes every day. Cook it for a bonus point.</li><li>🎂 <b>Anita’s Birthday Cake</b> is open for everyone, any time.</li></ul><h3>🍳 The kitchen games</h3><ul><li>🔪 <b>Chop:</b> swipe <b>down</b> through each dotted line. Stay close to the lines.</li><li>🥄 <b>Stir:</b> draw circles round the bowl with your finger until the bar fills.</li><li>🥔 <b>Peel:</b> keep your finger on the dotted ring and trace all the way round.</li><li>🫗 <b>Pour:</b> hold the button and let go when it reaches the red line. Don’t overflow!</li><li>🥚 <b>Crack, bake and freeze:</b> tap when the swinging needle is in the <b>green</b>.</li><li>🍳 <b>Flip:</b> tap Flip! when the needle is in the <b>gold</b>, once for each side. On a phone you can flick it up instead.</li><li>👐 <b>Knead:</b> tap Left, Right, Left, Right. Taking turns is faster than tapping one side.</li><li>🔥 <b>Simmer:</b> use ➖ and ➕ to keep the heat needle in the green zone until time runs out.</li><li>🧂 <b>Season:</b> tap the shaker (or shake your phone) until the dot is in the green, then tap Done.</li><li>🍓 <b>Decorate:</b> pick a topping at the bottom and tap the dish. Add at least 8, and use lots of different ones spread all over for a better score.</li><li>🕯️ <b>Candles:</b> tap each flame to blow it out. Make a wish!</li></ul><p>Watch the coloured bar at the top: that’s your time for each step.</p><h3>🏅 Scores and medals</h3><ul><li>Every step gets a score out of 100. Your average gives a medal: 🥄 Wooden Spoon, Bronze, Silver, Gold or Platinum.</li><li>If a step goes badly, Anita jumps in to rescue it so you can carry on.</li><li>Cook again to beat your best medal. Gold on every recipe opens <b>Anita’s Rainbow Cake</b>.</li></ul><h3>✨ Secret ingredients</h3><ul><li>Some recipes offer a secret ingredient. Add it to discover a new variation of that recipe.</li></ul><h3>🔥 Challenge mode</h3><ul><li>Once you’ve cooked a recipe, tap it again to try Challenge: no tips, faster timers and no rescues. Finish every step to win a 🏆 trophy, worth 2 points.</li></ul><h3>👗 Dress up Anita</h3><ul><li>Medals, trophies and daily specials earn points. Points unlock new outfits, colours, a chef’s hat, kitchens and heart and star stickers for decorating.</li></ul></div><button class="big" data-k="close">Let’s cook!</button>`)}
 function showEdit(){show('edit');$('ttl').textContent='Make Anita';drawEdit()}
 function drawEdit(){const L=P.look,pts=points();
   $('edit').innerHTML=`<div class="scroll"><div class="ed"><svg class="pv" viewBox="0 0 200 240">${anita('smile')}</svg>
@@ -381,7 +390,7 @@ const ctl=h=>{$('ctl').innerHTML=h};
 const hint=t=>{$('hint').textContent=t};
 const PRAISE=[[90,'Perfect!','wow'],[70,'Lovely!','happy'],[50,'Not bad!','smile'],[0,'Oops!','oops']];
 
-async function cook(i,ch=false){AC();const r=R[i];show('play');$('ttl').textContent=(ch?'🔥 ':'')+r.name;
+async function cook(i,ch=false){AC();const r=R[i];PARTY=!!r.birthday||isBday();show('play');$('ttl').textContent=(ch?'🔥 ':'')+r.name;
   RUN={r,i,ch,scores:[],helped:0,done:false,tops:[],extras:[],stop:null,daily:dailyIdx(),lvl:ch?3:Math.min(3,P.medals[r.id]||0)};askMotion();
   const steps=r.steps;$('steps').innerHTML=steps.map(x=>x.g==='extra'?'':'<i></i>').join('');let dot=0;
   setCoach('happy',ch?`Challenge time! No tips, no help. Ready?`:`Let’s make ${r.name}!`);hint('');ctl('');stage.innerHTML=COUNTER+dishSVG(r.dish);await sleep(ch?900:1300);
@@ -429,10 +438,10 @@ function finish(){const r=RUN.r,avg=RUN.scores.reduce((a,b)=>a+b,0)/RUN.scores.l
   OPTS.forEach(g=>g.o.forEach(o=>{const need=g.sw?(Array.isArray(o)?o[1]:0):(o[2]||0);if(need>pts0&&need<=pts1)news.push(`🎁 Unlocked: <b>${g.n}${g.sw?'':' · '+o[1]}</b>${g.sw?` <i style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;background:${o[0]}"></i>`:''}`)}));
   if(pts1>=STICK&&pts0<STICK)news.push('🎁 Unlocked: <b>heart & star stickers</b> for decorating');
   const nextI=R.findIndex((x,j)=>j>RUN.i&&unlocked(j)&&!cooked(x.id));
-  m>=1?SFX.fanfare():SFX.oops();if(m>=2)confetti();
+  if(r.birthday){SFX.bday();confetti();setTimeout(confetti,1400)}else{m>=1?SFX.fanfare():SFX.oops();if(m>=2)confetti()}
   const mess=m===0?`<g opacity=".75">${[...Array(9)].map((_,i)=>`<ellipse cx="${120+(i*61)%170}" cy="${160+(i*37)%110}" rx="${14+i%3*6}" ry="${9+i%2*5}" fill="#3a2418"/>`).join('')}</g>${[0,1,2].map(i=>`<path d="M${150+i*50} 120q-14-24 0-48t0-48" stroke="#8a8a8a" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/>`).join('')}`:'';
   const dish=`<svg class="dish" viewBox="0 0 400 400">${dishSVG(r.dish)}<g filter="url(#ink2)">${RUN.tops.join('')}</g>${mess}</svg>`;
-  card(`<h2>${['Try harder next time!','Well done!','Great job!','Amazing!','Perfect!'][m]}</h2>${dish}<div>${medalSVG(m)}</div><p><b>${MEDN[m]}${m?' medal':''}</b>${m>prev&&prevRaw!=null?' · new best!':''}${m===0?'<br>A bit of a kitchen disaster! It still counts as cooked, so let’s practise and go for a medal.':''}${RUN.ch?'<br>🔥 Challenge complete, no help needed!':''}<br>${RUN.helped?`Anita helped with ${RUN.helped} step${RUN.helped>1?'s':''}.`:'You did it all by yourself!'}${star?'<br>⭐ Today’s special: +1 bonus point!':''}</p>
+  card(`<h2>${r.birthday?'🎂 Happy Birthday, Anita! 🎉':['Try harder next time!','Well done!','Great job!','Amazing!','Perfect!'][m]}</h2>${r.birthday?'<p>Thank you for baking my cake! Best birthday ever!</p>':''}${dish}<div>${medalSVG(m)}</div><p><b>${MEDN[m]}${m?' medal':''}</b>${m>prev&&prevRaw!=null?' · new best!':''}${m===0?'<br>A bit of a kitchen disaster! It still counts as cooked, so let’s practise and go for a medal.':''}${RUN.ch?'<br>🔥 Challenge complete, no help needed!':''}<br>${RUN.helped?`Anita helped with ${RUN.helped} step${RUN.helped>1?'s':''}.`:'You did it all by yourself!'}${star?'<br>⭐ Today’s special: +1 bonus point!':''}</p>
     ${news.length?`<div class="news">${news.join('<br>')}</div>`:''}
     <svg class="anita" viewBox="0 0 200 240">${anita(m>=3?'wow':m===0?'oops':'happy')}</svg><br>
     ${nextI>=0?`<button class="big" data-k="next" data-i="${nextI}">Next: ${R[nextI].name}</button><br>`:''}<button class="big alt" data-k="again">Cook again</button> <button class="big alt" data-k="home">Recipes</button>`)}
@@ -577,6 +586,15 @@ const GAMES={
    const end=once(()=>{T.stop();onShake=null;ctl('');stage.onpointerdown=null;res(n>=lo&&n<=hi?100-Math.abs(n-10)*6:clamp(85-(n<lo?lo-n:n-hi)*14,0,100))});
    const hit=()=>{n++;tilt=tilt>0?-25:25;SFX.pour();draw();setTimeout(()=>{tilt=0;draw()},120);if(n>16)end()};
    stage.onpointerdown=hit;onShake=hit;$('shk').onclick=()=>end()})},
+ /* birthday: blow out the candles by tapping each flame */
+ candles(st,r){return new Promise(res=>{const xs=[150,175,200,225,250].slice(0,st.n),out=new Array(xs.length).fill(0);let t0=performance.now();
+   setCoach('wow','Make a wish! Then tap each flame to blow out the candles.');hint('Tap every flame, quick!');
+   const draw=()=>{const fl=performance.now()/120;stage.innerHTML=COUNTER+dishSVG(r.dish)+`<g filter="url(#ink2)">${RUN.tops.join('')}</g>`+xs.map((x,i)=>out[i]?`<path d="M${x} 86q-8-12 0-22t0-24" stroke="#9a9a9a" stroke-width="4" fill="none" opacity="${clamp(1-(performance.now()-out[i])/1200,0,1)}" stroke-linecap="round"/>`:`<g transform="translate(${x} 90) scale(${1+Math.sin(fl+i)*.08})"><circle r="20" fill="#ffd166" opacity=".25"/><path d="M0 -26q-10 14-8 22q8 8 16 0q2-8-8-22z" fill="#ffb84d" stroke="#2a1d18" stroke-width="3"/><path d="M0 -14q-4 6-3 10q3 4 6 0q1-4-3-10z" fill="#fff3b0"/></g>`).join('')};
+   let raf;const loop=()=>{draw();raf=requestAnimationFrame(loop)};loop();
+   const T=timer(8,()=>end());
+   const end=once(()=>{T.stop();setTimeout(()=>cancelAnimationFrame(raf),1200);stage.onpointerdown=null;const n=out.filter(Boolean).length;res(n<xs.length?n/xs.length*60:60+40*clamp(T.left()/.5,0,1))});
+   stage.onpointerdown=e=>{const p=pt(e);let best=-1,bd=40;xs.forEach((x,i)=>{const d=Math.hypot(p.x-x,p.y-74);if(!out[i]&&d<bd){bd=d;best=i}});if(best<0){SFX.miss();return}
+     out[best]=performance.now();SFX.puff();if(out.every(Boolean)){SFX.good();setCoach('happy','Woohoo! I wished for more cooking with you!');setTimeout(end,500)}}})},
  /* place toppings */
  decorate(st,r){return new Promise(res=>{const tops=[...st.tops,...(points()>=STICK?['heart','star'].filter(k=>!st.tops.includes(k)):[])];let sel=tops[0];const placed=[],need=8;
    setCoach('happy','Time to decorate! Pick a topping and tap the dish.');hint(`Add at least ${need} toppings`);
