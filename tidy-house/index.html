@@ -11,6 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ff9f68">
 <script src="../theme.js"></script>
+<script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -713,5 +714,6 @@ try{const inApp=matchMedia('(display-mode: standalone),(display-mode: fullscreen
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone){const f=document.getElementById('fs');if(f)f.hidden=true};
 </script>
+<script>GRHelp.add({"title": "How to play Tidy House", "body": "<p>Each room is a big messy heap. Tidy it away, one tap at a time.</p><h3>Filling the crates</h3><ul><li>The <b>crates</b> at the top show what to collect, and how many.</li><li><b>Tap things on top of the heap</b>. Something underneath another thing can’t be picked up until it’s uncovered.</li><li>Anything that matches a crate goes straight in. Anything else goes into the <b>tray</b>.</li></ul><h3>The tray</h3><ul><li>Get <b>three of the same thing</b> in the tray and they’re set aside for later.</li><li>If the tray fills up, the room is lost, so watch it when it turns red.</li></ul><h3>Helpers</h3><ul><li>↶ <b>Undo</b> puts the last thing back. ⤨ <b>Shuffle</b> mixes the heap. 💡 <b>Hint</b> shows a good move.</li><li>Finish without boosters for 3 stars. Beat the clock for your best time.</li><li>Spend coins on decorating your own house. There’s a new daily room every day.</li><li>The Kids player gets bigger pictures and a gentler tray.</li></ul>", "before": "#snd"});</script>
 </body>
 </html>

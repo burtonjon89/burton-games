@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#3d4a3a" data-dark="#0e110d">
 <title>Wriggle</title>
 <script src="../theme.js"></script>
+<script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -330,5 +331,6 @@ window.__wriggle={get mode(){return mode},get snake(){return snake},get score(){
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<script>GRHelp.add({"title": "How to play Wriggle", "body": "<p>Steer the snake to eat food. Every bite makes it longer. Don’t crash!</p><h3>Controls</h3><ul><li><b>Swipe</b> on the screen, or use the arrow buttons, to turn.</li><li><b>OK</b> starts, pauses and carries on.</li><li>On a keyboard: the arrow keys or WASD, and Space to pause.</li></ul><h3>The rules</h3><ul><li>Hitting a wall or your own tail ends the game.</li><li>In the <b>Open</b> maze you can go off one edge and come back on the other side.</li><li>After every 5 bites a <b>bonus critter</b> appears for a short time. Catch it for extra points.</li><li>Faster speeds score more per bite. Pick the speed and maze on the menu.</li></ul>", "before": "#sndB",onOpen:()=>{const w=window.__wriggle;if(w&&w.mode==='play')w.press('ok')}});</script>
 </body>
 </html>

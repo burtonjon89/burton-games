@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#4a3aa8" data-dark="#15112e">
 <title>Cosmic Jellies</title>
 <script src="../theme.js"></script>
+<script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -322,5 +323,6 @@ window.__cj={get state(){return state},get score(){return score},get alive(){ret
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script>GRHelp.add({"title": "How to play Cosmic Jellies", "body": "<p>Wobbly space jellies are drifting down toward Moon Base. Pop them all before they land!</p><h3>Controls</h3><ul><li><b>Slide your finger anywhere</b> on the screen to steer the rocket left and right, like a trackpad.</li><li>The rocket <b>fires by itself while you’re touching</b> the screen.</li><li>On a keyboard: ← → (or A and D) to move, Space to fire.</li></ul><h3>The rules</h3><ul><li>You have ❤️ 3 lives. You lose one if jelly goo hits you, or if the jellies reach the ground (then they float back up).</li><li>The grey <b>moon rocks</b> are shields. Hide under them, but they chip away as they’re hit.</li><li>Clear every jelly to start the next wave. Each wave is a bit faster.</li><li>Shoot the <b>comet</b> that zooms across the top for bonus points and a ✨ triple shot.</li><li>Score 1,000 points for an extra life, then another every 1,500 (up to 5).</li></ul><p>❚❚ pauses the game.</p>", "before": "#pz",onOpen:()=>{if(document.getElementById('pz').textContent==='❚❚')document.getElementById('pz').click()}});</script>
 </body>
 </html>
