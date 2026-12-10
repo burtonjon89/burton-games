@@ -69,6 +69,9 @@ html[data-theme=dark] .inst{background:#ffffff12}
     <a class="game" href="cosmic-jellies/"><img src="cosmic-jellies/icon-192.png" alt=""><div><h2>Cosmic Jellies</h2><p>Pop the space jellies before they land on Moon Base.</p><span class="tag new" id="p-jelly">New</span></div><span class="go">▶</span></a>
     <a class="game" href="wriggle/"><img src="wriggle/icon-192.png" alt=""><div><h2>Wriggle</h2><p>Steer the pixel snake to the food. Don’t bite your tail!</p><span class="tag new" id="p-wrig">New</span></div><span class="go">▶</span></a>
     <a class="game" href="mossling/"><img src="mossling/icon-192.png" alt=""><div><h2>Mossling</h2><p>A pocket pet that lives in real time. Feed it, clean up, and watch it grow.</p><span class="tag new" id="p-moss">New</span></div><span class="go">▶</span></a>
+    <a class="game" href="gummy-drop/"><img src="gummy-drop/icon-192.png" alt=""><div><h2>Gummy Drop</h2><p>Fit the falling gummy sweets together to fill rows and pop them.</p><span class="tag new" id="p-gum">New</span></div><span class="go">▶</span></a>
+    <a class="game" href="burrow-dash/"><img src="burrow-dash/icon-192.png" alt=""><div><h2>Burrow Dash</h2><p>Gather the seeds in the garden maze and dodge the foxes.</p><span class="tag new" id="p-burrow">New</span></div><span class="go">▶</span></a>
+    <a class="game" href="beat-hop/"><img src="beat-hop/icon-192.png" alt=""><div><h2>Beat Hop</h2><p>One button, lots of music. Hop, glide and flip through spiky levels.</p><span class="tag new" id="p-beat">New</span></div><span class="go">▶</span></a>
     <a class="game" href="locked-study/"><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#4a2e22"/><rect x="14" y="14" width="64" height="64" rx="6" fill="#b5523b"/><rect x="30" y="34" width="32" height="44" rx="3" fill="#6b4330"/><circle cx="56" cy="58" r="3" fill="#e0b24f"/><path d="M38 22a8 8 0 0 1 16 0v8H38z" fill="none" stroke="#e0b24f" stroke-width="4"/><rect x="34" y="28" width="24" height="12" rx="3" fill="#e0b24f"/></svg><div><h2>The Locked Study</h2><p>Find the clues and escape the room.</p><span class="tag">Puzzle</span></div><span class="go">▶</span></a>
   </div>
   <details class="inst" id="inst"><summary>📲 Save Game Room to your phone</summary>
@@ -91,9 +94,12 @@ try{const w=JSON.parse(localStorage.getItem('daily-word')||'null'),d=new Date(),
  if(w&&w.days){const n=[0,1,2].filter(i=>w.days[`${k}:${i}`]&&w.days[`${k}:${i}`].done).length;if(n){e.textContent=`${n}/3 played today`+(w.streak&&w.last===k?` · 🔥 ${w.streak} day streak`:'');e.classList.remove('new')}else if(w.streak){e.textContent=`🔥 ${w.streak} day streak · play today!`}}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem('cosmic-jellies')||'null');if(j&&j.best){const e=document.getElementById('p-jelly');e.textContent=`Best: ${j.best}`;e.classList.remove('new')}}catch(e){}
 try{const g=JSON.parse(localStorage.getItem('wriggle')||'null'),b=g&&g.best&&Math.max(0,...Object.values(g.best));if(b){const e=document.getElementById('p-wrig');e.textContent=`Best ${b}`;e.classList.remove('new')}}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('burrow-dash')||'null');if(g&&g.best){const e=document.getElementById('p-burrow');e.textContent=`Best: ${g.best}`;e.classList.remove('new')}}catch(e){}
 try{const m=JSON.parse(localStorage.getItem('mossling2')||'null'),e=document.getElementById('p-moss');
  if(m&&m.form){const h=(Date.now()-m.t)/36e5;e.classList.remove('new');
   e.textContent=m.gone?'🌱 A new seed is waiting':m.pause?`${m.name} is at day care`:Object.values(m.calls||{}).some(c=>!c.m)||m.naughty||m.sick||(h>2&&!m.sleep)?`🔴 ${m.name} needs you!`:m.sleep?`${m.name} is asleep 😴`:`${m.name} is happy 💚`}}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('gummy-drop')||'null');if(g&&(g.best||g.bestChill)){const e=document.getElementById('p-gum');e.textContent=`Best ${Math.max(g.best||0,g.bestChill||0)}`;e.classList.remove('new')}}catch(e){}
+try{const b=JSON.parse(localStorage.getItem('beat-hop')||'null'),e=document.getElementById('p-beat');if(b){const n=Object.keys(b.done||{}).length,best=Math.max(0,...Object.values(b.best||{}));if(n){e.textContent=`${n} of 6 levels beaten`;e.classList.remove('new')}else if(best){e.textContent=`Best ${best}%`;e.classList.remove('new')}}}catch(e){}
 {const b=document.getElementById('themeB'),u=()=>b.textContent=GRTheme.label();u();b.onclick=()=>{GRTheme.cycle();u()}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
@@ -128,7 +134,7 @@ if(window.GRBirthday&&GRBirthday.isToday()){
   document.querySelector('.sub').textContent=`Party day! Every game has a special level for ${n} 🎉`;
   const b=document.createElement('button');b.className='bday-banner';b.innerHTML=`<i class="cake">🎂</i><b>Happy Birthday, ${n}!</b><span>Tap for more confetti 🎉</span>`;
   b.onclick=()=>{GRBirthday.confetti(1800,120);balloons(4)};list.before(b);
-  ['p-tidy','p-car','p-jelly','p-wrig','p-moss'].forEach(id=>{const t=document.getElementById(id);if(t){const s=document.createElement('span');s.className='tag bt';s.textContent='🎂 Birthday level';t.after(s)}});
+  ['p-tidy','p-car','p-jelly','p-wrig','p-moss','p-beat'].forEach(id=>{const t=document.getElementById(id);if(t){const s=document.createElement('span');s.className='tag bt';s.textContent='🎂 Birthday level';t.after(s)}});
   const COL=['#ff5d8f','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ff9f1c'];
   function balloons(k){for(let i=0;i<k;i++)setTimeout(()=>{const e=document.createElement('i');e.className='balloon';
     e.style.left=(5+Math.random()*85)+'vw';e.style.background=COL[Math.random()*COL.length|0];e.style.animationDuration=(7+Math.random()*5)+'s';
