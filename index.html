@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#5b3fc4">
 <title>Game Room</title>
 <script src="theme.js"></script>
+<script src="birthday.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -95,6 +96,46 @@ try{const m=JSON.parse(localStorage.getItem('mossling2')||'null'),e=document.get
   e.textContent=m.gone?'🌱 A new seed is waiting':m.pause?`${m.name} is at day care`:Object.values(m.calls||{}).some(c=>!c.m)||m.naughty||m.sick||(h>2&&!m.sleep)?`🔴 ${m.name} needs you!`:m.sleep?`${m.name} is asleep 😴`:`${m.name} is happy 💚`}}catch(e){}
 {const b=document.getElementById('themeB'),u=()=>b.textContent=GRTheme.label();u();b.onclick=()=>{GRTheme.cycle();u()}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<style id="bday-css">
+/* Anita's birthday party theme: only switched on when GRBirthday.isToday() (10 Dec, Sydney time). */
+html.bday body{background:#7a1f5c}
+html.bday .app{background:linear-gradient(#ff8fb8,#c04bd6 55%,#6a3fd1);overflow:hidden;padding-top:calc(env(safe-area-inset-top) + 40px)}
+html.bday .themeb{top:calc(env(safe-area-inset-top) + 40px)}
+html[data-theme=dark].bday body{background:#1a0a1e}
+html[data-theme=dark].bday .app{background:linear-gradient(#5a1d4e,#2a1240 60%,#16122e)}
+.bday-banner{position:relative;margin:2px 0 16px;background:#fff;border-radius:22px;padding:14px 16px 14px 74px;box-shadow:0 6px 0 #0003;cursor:pointer;border:0;width:100%;text-align:left;font:inherit;color:#22203a}
+.bday-banner .cake{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:46px;animation:bdayBob 1.6s ease-in-out infinite}
+.bday-banner b{display:block;font:800 24px/1.05 'Baloo 2',sans-serif;background:linear-gradient(90deg,#ff4f8b,#ff9f1c,#06b98a,#4c8df0,#a45cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bday-banner span{font-size:14px;color:#5d5870;font-weight:700}
+html[data-theme=dark] .bday-banner{background:#1f1b33}html[data-theme=dark] .bday-banner span{color:#b3abd6}
+.tag.bt{background:linear-gradient(90deg,#ff5d8f,#ffb347);color:#fff;margin-left:4px}
+.bday-flags{position:absolute;left:0;right:0;top:0;height:34px;pointer-events:none;background:
+ conic-gradient(from 135deg at 50% 0,#ff5d8f 0 90deg,transparent 0) 0 0/40px 30px repeat-x,
+ conic-gradient(from 135deg at 50% 0,#ffd166 0 90deg,transparent 0) 20px 0/40px 24px repeat-x;opacity:.9}
+.balloon{position:fixed;bottom:-120px;width:46px;height:56px;border-radius:50% 50% 48% 48%;pointer-events:none;z-index:5;opacity:.85;animation:bdayRise linear forwards}
+.balloon::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:46px;background:#fff9}
+@keyframes bdayRise{to{transform:translateY(calc(-100vh - 200px)) rotate(8deg)}}
+@keyframes bdayBob{50%{transform:translateY(-58%) rotate(-6deg)}}
+@media (prefers-reduced-motion: reduce){.balloon{display:none}.bday-banner .cake{animation:none}}
+</style>
+<script id="bday-js">
+/* Birthday party: banner, flags, balloons, confetti and "Birthday level" tags. Off on every other day. */
+if(window.GRBirthday&&GRBirthday.isToday()){
+  const n=GRBirthday.name;document.documentElement.classList.add('bday');document.title=`🎂 Happy Birthday ${n}!`;
+  const app=document.querySelector('.app'),list=document.querySelector('.list');
+  const f=document.createElement('div');f.className='bday-flags';app.prepend(f);
+  document.querySelector('.sub').textContent=`Party day! Every game has a special level for ${n} 🎉`;
+  const b=document.createElement('button');b.className='bday-banner';b.innerHTML=`<i class="cake">🎂</i><b>Happy Birthday, ${n}!</b><span>Tap for more confetti 🎉</span>`;
+  b.onclick=()=>{GRBirthday.confetti(1800,120);balloons(4)};list.before(b);
+  ['p-tidy','p-car','p-jelly','p-wrig','p-moss'].forEach(id=>{const t=document.getElementById(id);if(t){const s=document.createElement('span');s.className='tag bt';s.textContent='🎂 Birthday level';t.after(s)}});
+  const COL=['#ff5d8f','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ff9f1c'];
+  function balloons(k){for(let i=0;i<k;i++)setTimeout(()=>{const e=document.createElement('i');e.className='balloon';
+    e.style.left=(5+Math.random()*85)+'vw';e.style.background=COL[Math.random()*COL.length|0];e.style.animationDuration=(7+Math.random()*5)+'s';
+    document.body.appendChild(e);e.addEventListener('animationend',()=>e.remove())},i*700)}
+  addEventListener('load',()=>{GRBirthday.confetti(3500,160);balloons(6)});
+  setInterval(()=>{if(!document.hidden)balloons(1)},6000);
+}
 </script>
 </body>
 </html>

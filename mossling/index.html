@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#3a9a63">
 <title>Mossling</title>
+<script src="../birthday.js"></script>
 <script src="../theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -280,7 +281,7 @@ puddlecap:`
 const ICO={poop:['...#.','..##.','.####','#.#.#','#####'],sick:['#.#.#','.###.','##.##','.###.','#.#.#'],
   z:['####','..#.','.#..','#...','####'],bang:['##','##','##','..','##'],meal:['.####.','#....#','#.##.#','######','.####.','..##..'],
   snack:['..#...','.####.','######','#.#.#.','.####.','.####.'],herb:['.###.','..#..','.###.','#...#','#.#.#','#...#','.###.'],
-  rock:['.##.','####','####'],spark:['.#.','###','.#.'],angry:['.#.#.','##.##','.....','##.##','.#.#.'],heart:['.#.#.','#####','#####','.###.','..#..'],
+  rock:['.##.','####','####'],gift:['#..#','.##.','####','####'],cake:['..#.#.','..#.#.','.####.','######','#.##.#','######'],spark:['.#.','###','.#.'],angry:['.#.#.','##.##','.....','##.##','.#.#.'],heart:['.#.#.','#####','#####','.###.','..#..'],
   nest:['..##.#.##.#.##..','.##############.','#..............#','.#............#.','..############..']};
 const grid=s=>s.trim().split('\n').map(r=>r.padEnd(16,'.').slice(0,16));
 for(const k in SPR)SPR[k]=grid(SPR[k]);
@@ -402,7 +403,8 @@ async function act(k){if(busy)return;
   if(k==='light'){S.light=!S.light;hideTxt();if(!S.light&&!S.sleep)say('<b>LIGHTS OFF</b>',900);if(S.light&&S.sleep)say('<b>Zzz…</b><small>turn me off!</small>',900);save();hud();draw();return}
   if(S.sleep){SFX.no();say('<b>Zzz…</b><small>sleeping till morning</small>',1500);return}
   if(!S.light){say('<b>TOO DARK!</b><small>turn the 💡 on</small>');return}
-  if(k==='feed')return say(`<b>FEED</b><div class="row"><button data-f="meal">MEAL</button><button data-f="snack">SNACK</button></div>`,0,ev=>{const f=ev.target.closest('[data-f]');hideTxt();if(f)feed(f.dataset.f)});
+  if(k==='feed')return say(`<b>FEED</b><div class="row"><button data-f="meal">MEAL</button><button data-f="snack">SNACK</button>${BDAY?'<button data-f="cake">🎂 CAKE</button>':''}</div>`,0,ev=>{const f=ev.target.closest('[data-f]');hideTxt();if(f)feed(f.dataset.f)});
+  if(k==='play'&&BDAY)return say(`<b>PLAY</b><div class="row"><button data-g="hop">HOP</button><button data-g="party">🎂 PARTY</button></div>`,0,ev=>{const g=ev.target.closest('[data-g]');hideTxt();if(g)hop(g.dataset.g==='party')});
   if(k==='play')return hop();
   if(k==='clean')return clean();
   if(k==='meds')return meds();
@@ -411,9 +413,10 @@ function refuse(){SFX.no();return scene(5,k=>{spr(SPR[S.form],12,8,{flip:k%2===1
 async function feed(kind){busy=true;hideTxt();
   if(S.naughty&&kind==='meal'){await refuse();say('<b>NO!</b><small>being naughty… ✋?</small>');busy=false;return}
   if(kind==='meal'&&S.hun>=4){await refuse();say('<b>FULL!</b>');busy=false;return}
-  const food=kind==='meal'?ICO.meal:ICO.snack;
+  const food=kind==='meal'?ICO.meal:kind==='cake'?ICO.cake:ICO.snack;
   await scene(6,k=>{spr(SPR[S.form],18,8,{flip:true,closed:k%2===1});if(k<6)spr(food.map(r=>r.slice(0,Math.max(0,6-k))),6,14);if(k%2===1)SFX.yum()});
-  if(kind==='meal'){S.hun=Math.min(4,S.hun+1);S.w+=1}
+  if(kind==='cake'){S.hap=Math.min(4,S.hap+2);S.w+=2;SFX.yay();say('<b>YUM, CAKE!</b><small>happy birthday Anita 🎂</small>',2200)}
+  else if(kind==='meal'){S.hun=Math.min(4,S.hun+1);S.w+=1}
   else{S.hap=Math.min(4,S.hap+1);S.w+=2;S.snacks=S.snacks.filter(t=>Date.now()-t<HOUR);S.snacks.push(Date.now());
     if(!S.sick&&S.snacks.length>=4&&Math.random()<.5){getSick();say('<b>TUMMY ACHE!</b><small>too many snacks</small>',2000)}}
   busy=false;save();hud()}
@@ -439,9 +442,11 @@ const PAGES=[()=>`<b>${S.name.toUpperCase()}</b><small>${FORMS[S.form].n} · gen
 function stats(){const p=(page+1)%(PAGES.length+1);if(p===PAGES.length){hideTxt();return}say(PAGES[p](),0,()=>stats());page=p}
 
 /* ---------- the hop game: jump the rolling pebbles ---------- */
-async function hop(){if(S.naughty){busy=true;await refuse();say('<b>WON’T PLAY!</b><small>being naughty… ✋?</small>');busy=false;return}
+/* Anita's birthday: cake on the feed menu and a party version of the hop game (jump 10 presents), on 10 Dec only */
+const BDAY=!!(window.GRBirthday&&GRBirthday.isToday());
+async function hop(party){if(S.naughty){busy=true;await refuse();say('<b>WON’T PLAY!</b><small>being naughty… ✋?</small>');busy=false;return}
   if(S.sick){say('<b>TOO POORLY</b><small>give medicine 🌿</small>');return}
-  busy=true;gameOn=true;let score=0,n=0,jump=-1,rock=null,dead=0;const ROCKS=8;
+  busy=true;gameOn=true;let score=0,n=0,jump=-1,rock=null,dead=0;const ROCKS=party?10:8,OB=party?ICO.gift:ICO.rock,OY=party?20:21,CLEAR=2;
   const jumpNow=()=>{if(jump<0){jump=0;SFX.hop()}};cv.onclick=jumpNow;hideTxt();
   const kd=e=>{if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();jumpNow()}};addEventListener('keydown',kd);
   const pad=e=>{if(e.target.closest('.k')){e.stopPropagation();jumpNow()}};$('pad').addEventListener('click',pad,true);
@@ -449,14 +454,16 @@ async function hop(){if(S.naughty){busy=true;await refuse();say('<b>WON’T PLAY
   await new Promise(done=>{let last=performance.now(),acc=0;
     const step=now=>{acc+=now-last;last=now;while(acc>=70){acc-=70;
         if(!rock&&n<ROCKS){rock={x:W+Math.floor(Math.random()*12),hit:false};n++}
-        if(rock){rock.x--;if(!rock.hit&&rock.x<=11&&rock.x>=4&&jy()<2){rock.hit=true;dead=6;SFX.bump()}
+        if(rock){rock.x--;if(!rock.hit&&rock.x<=11&&rock.x>=4&&jy()<CLEAR){rock.hit=true;dead=6;SFX.bump()}
           if(rock.x<-4){if(!rock.hit){score++;SFX.click()}rock=null}}
         if(jump>=0&&++jump>JUMP)jump=-1;if(dead)dead--}
-      buf.fill(0);spr(SPR[S.form],1,8-jy(),{closed:dead>0});if(rock)spr(ICO.rock,rock.x,21);window.__mlRock=rock;for(let x=0;x<W;x+=3)px(x,23);
+      buf.fill(0);spr(SPR[S.form],1,8-jy(),{closed:dead>0});if(rock)spr(OB,rock.x,OY);window.__mlRock=rock;for(let x=0;x<W;x+=3)px(x,23);
       for(let i=0;i<score;i++)px(W-2-i*2,0);flush();
       if(n>=ROCKS&&!rock){done();return}requestAnimationFrame(step)};requestAnimationFrame(step)});
   cv.onclick=null;removeEventListener('keydown',kd);$('pad').removeEventListener('click',pad,true);gameOn=false;
-  const win=score>=5;S.w=Math.max(0,S.w-1);if(win)S.hap=Math.min(4,S.hap+1);
+  const win=score>=(party?6:5);S.w=Math.max(0,S.w-1);if(win)S.hap=Math.min(4,S.hap+1);
+  if(win&&party){S.hap=4;SFX.yay();GRBirthday.confetti(3000);await scene(6,k=>{spr(SPR[S.form],4,8-(k%2)*3);spr(ICO.cake,30,16);spr(ICO.spark,26+(k%2)*8,4)});
+    say(`<b>HAPPY BIRTHDAY</b><small>ANITA! 🎂 ${score}/${ROCKS} presents</small>`,3500);busy=false;save();hud();return}
   if(win){SFX.yay();await scene(4,k=>{spr(SPR[S.form],12,8-(k%2)*3);spr(ICO.heart,32,3)})}else SFX.no();
   say(`<b>${score}/${ROCKS}</b><small>${win?'YOU WIN! ♥':'TRY AGAIN!'}</small>`,1800);busy=false;save();hud()}
 
@@ -524,6 +531,7 @@ cv.addEventListener('click',()=>{if(busy||anim||gameOn)return;AC();if(!S.form)re
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else tick()});addEventListener('pagehide',save);
 const away=S.form&&!S.gone?(Date.now()-S.t)/HOUR:0;
 tick();draw();
+if(BDAY&&S.form&&!S.gone)setTimeout(()=>{if(!busy&&$('txt').hidden)say('<b>HAPPY BIRTHDAY</b><small>ANITA! 🎂 cake in 🍙, party in 🪨</small>',3500)},1200);
 if(!S.form)plantCard();else if(S.gone&&!$('ov').classList.contains('on'))goneCard();else if(!S.gone&&away>3&&!S.pause&&!$('ov').classList.contains('on'))toast(`${S.name} missed you! 💚`,2200);
 window.__ml={get S(){return S},set S(v){S=v},minute,catchUp,tick,hud,draw,act,pic,FORMS,SPR};
 }
