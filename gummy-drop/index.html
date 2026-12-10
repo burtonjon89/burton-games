@@ -73,6 +73,7 @@ html[data-theme=dark] .btn.alt{background:#3a2636;color:#fbe6ee;box-shadow:0 3px
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
 (function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
 </script>
+<script src="../stats.js"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -320,12 +321,12 @@ function pause(){if(state!=='play')return;state='pause';ptr=null;for(const a in 
 function resume(){if(state!=='pause')return;state='play';$('pz').textContent='❚❚';hideCard();last=performance.now()}
 $('pz').onclick=()=>state==='play'?pause():state==='pause'?resume():0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-function gameOver(){state='over';cur=null;SFX.over();const k=mode==='chill'?'bestChill':'best';const nb=mode!=='party'&&score>S[k];if(nb){S[k]=score;save()}
+function gameOver(){state='over';cur=null;window.GRStats&&GRStats.round({score,label:mode==='chill'?'Chill':mode==='party'?'Party':'Play'});SFX.over();const k=mode==='chill'?'bestChill':'best';const nb=mode!=='party'&&score>S[k];if(nb){S[k]=score;save()}
   setTimeout(()=>{if(state!=='over')return;
   showCard(`<h2>${mode==='party'?'The cake got squished!':'The jar is full!'}</h2><p>You cleared ${lines} row${lines===1?'':'s'}${mode==='classic'?` and reached level ${level}`:''}.</p><div class="big">⭐ ${score}</div>${nb&&score?'<span class="nb">New best!</span>':mode!=='party'?`<p>Best: ${S[k]}</p>`:''}
   <div class="row"><button class="btn${mode==='chill'?' chill':mode==='party'?' bday':''}" id="ag">Play again</button><button class="btn alt" id="mn">Menu</button></div>`);
   $('ag').onclick=()=>newGame(mode);$('mn').onclick=menu;$('ag').focus()},900)}
-function partyWin(){state='over';cur=null;S.party=1;save();SFX.win();for(let i=0;i<5;i++)burst(Math.random()*COLS,8+Math.random()*6,COL[1+i],14,8);window.GRBirthday&&GRBirthday.confetti(3000);
+function partyWin(){state='over';cur=null;window.GRStats&&GRStats.round({score,won:true,label:'Party'});S.party=1;save();SFX.win();for(let i=0;i<5;i++)burst(Math.random()*COLS,8+Math.random()*6,COL[1+i],14,8);window.GRBirthday&&GRBirthday.confetti(3000);
   showCard(`<h2>🎂 Happy Birthday, Anita!</h2><p>You cleared the whole cake in ${lines} rows 🎉</p><div class="big">⭐ ${score}</div>
   <div class="row"><button class="btn bday" id="ag">Party again</button><button class="btn" id="go">Normal game</button></div><div class="row"><a class="btn alt small" href="../">🏠 All games</a></div>`);
   $('ag').onclick=()=>newGame('party');$('go').onclick=()=>newGame('classic')}

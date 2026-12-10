@@ -98,6 +98,7 @@ html[data-theme=dark] .sw small{color:#9aa3c7!important}
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
 (function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
 </script>
+<script src="../stats.js"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -174,6 +175,7 @@ async function submit(){const row=rowEl();
   busy=true;const g=G.cur,sc=score(g,G.ans);G.guesses.push(g);G.cur='';
   const won=g===G.ans,lost=!won&&G.guesses.length>=6;if(won||lost){G.done=true;G.won=won;G.save.done=true;G.save.won=won}
   if(mode==='daily'&&(won||lost))record(won);save();
+  if(won||lost)window.GRStats&&GRStats.round({won,score:won?G.guesses.length:undefined,label:mode==='daily'?'Daily word':'Practice'});
   for(let i=0;i<5;i++){const t=row.children[i];t.style.animation='flip .45s ease';await sleep(225);t.className='t '+sc[i];SFX.tile(sc[i]);await sleep(150)}
   for(const t of row.children)t.style.animation='';
   drawKeys();busy=false;
