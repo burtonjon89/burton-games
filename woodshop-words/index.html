@@ -41,7 +41,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2p
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 .card h2{margin:0 0 4px;font:800 32px/1.05 'Baloo 2',sans-serif;color:#9a5b2e}
 .card p{margin:6px 0;color:#6b5240}
-.card .stars{font-size:38px;letter-spacing:4px;margin:4px 0}
+.card .stars{font-size:38px;letter-spacing:4px;margin:4px 0;color:#f5b400}
 .btn{min-height:50px;border-radius:14px;border:0;background:#e07a3a;color:#fff;font:800 18px Nunito,sans-serif;padding:0 18px;cursor:pointer;margin:4px;box-shadow:0 3px 0 #a5521f;text-decoration:none;display:inline-grid;place-items:center}
 .btn.wide{display:grid;width:100%;margin:6px 0}
 .btn.alt{background:#f4e4cc;color:var(--ink);box-shadow:0 3px 0 #d8bf9a}
@@ -408,5 +408,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 window.__ww={get G(){return G},params,makeLevel,newLogic,place,needs,allDone,isCovered,screwPos,tapScrew};
 
 </script>
+<script>GRHelp.add({title:'How to play Woodshop Words',before:'#menuB',cls:'ib',onOpen:()=>{},body:`<p>Tap a screw to take it out. Its letter flies up to spell the words at the top.</p><ul>
+<li>Words fill up from <b>left to right</b>, so the next letter you need has a dotted box.</li>
+<li>A letter that isn’t needed yet waits in the <b>toolbox</b>. If the toolbox fills up, you’re stuck!</li>
+<li>Screws under a panel can’t be reached. Take out a panel’s screws and it <b>swings and drops</b>, showing what’s underneath.</li>
+<li>Stuck? <b>↶</b> undoes a screw and <b>💡</b> shows a good one. Finish with no undo or hints for 3 stars.</li></ul>`});</script>
 </body>
 </html>
