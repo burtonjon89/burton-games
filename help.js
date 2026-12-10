@@ -12,8 +12,9 @@
 .grh-card .grh-ok{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:14px;background:#ef6f5e;color:#fff;font:800 17px Nunito,system-ui,sans-serif;cursor:pointer}
 .grh-btn{min-width:44px;height:44px;border-radius:12px;border:0;background:#fff3;color:#fff;font:800 20px Nunito,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
 html[data-theme=dark] .grh-card{background:#23202c;color:#efe9f5}`;
-  let ov,card,last;
-  function ensure(){if(ov)return;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
+  let ov,card,last,styled=false;
+  function style(){if(styled)return;styled=true;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)}
+  function ensure(){style();if(ov)return;
     ov=document.createElement('div');ov.className='grh-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
     card=document.createElement('div');card.className='grh-card';ov.appendChild(card);document.body.appendChild(ov);
     ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.grh-ok'))close()});
@@ -21,7 +22,7 @@ html[data-theme=dark] .grh-card{background:#23202c;color:#efe9f5}`;
   function open(o){ensure();card.innerHTML=`<h2>${o.title||'How to play'}</h2>${o.body}<button class="grh-ok">Got it!</button>`;ov.classList.add('on');card.scrollTop=0;
     if(o.onOpen)o.onOpen();setTimeout(()=>card.querySelector('.grh-ok').focus(),30)}
   function close(){ov.classList.remove('on');if(last&&last.onClose)last.onClose()}
-  function add(o){const go=()=>{const host=document.querySelector(o.into||'.top');if(!host)return;
+  function add(o){const go=()=>{style();const host=document.querySelector(o.into||'.top');if(!host)return;
       const b=document.createElement('button');b.className=o.cls||'grh-btn';b.textContent=o.label||'?';b.setAttribute('aria-label','How to play');b.title='How to play';
       b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();last=o;open(o)});
       const ref=o.before&&host.querySelector(o.before);ref?host.insertBefore(b,ref):host.appendChild(b)};
