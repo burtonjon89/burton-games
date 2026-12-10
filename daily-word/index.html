@@ -82,6 +82,15 @@ html[data-theme=dark] .hb{background:#3a3420;color:#ffe9a8;border-color:#000;box
 .cf{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;z-index:30;pointer-events:none;animation:cf 2s ease-in forwards}
 @keyframes cf{to{transform:translate(var(--dx),105dvh) rotate(var(--r))}}
 @media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+/* tablets: use the extra room for a bigger board and keys */
+@media(min-width:700px) and (min-height:700px){
+ .app{max-width:720px}
+ .board{max-height:620px;gap:8px}.row{gap:8px}
+ .t{font-size:clamp(24px,min(5vw,4.6dvh),44px);border-radius:12px}
+ .kr{gap:7px}.k{max-width:62px;height:clamp(52px,calc(var(--app-h,100dvh)*.07),70px);font-size:22px;border-radius:11px}.k.w{max-width:100px;font-size:16px}
+ .mode button{font-size:16px;padding:8px 16px}.sub{font-size:16px}.top h1{font-size:28px}
+ .hb{font-size:17px;min-height:44px}.hint{font-size:17px}
+ .card{max-width:440px}}
 /* dark mode */
 html[data-theme=dark]{--bg:#121522;--tile:#1c2133;--miss:#4a5063}
 html[data-theme=dark] body{background:#0a0c14;color:#e9edff}
