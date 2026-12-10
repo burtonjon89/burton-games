@@ -47,6 +47,8 @@ button:focus-visible,.ib:focus-visible{outline:3px solid var(--ink);outline-offs
 .lcdtxt button{font:inherit;background:none;border:3px solid #1e2a1c;border-radius:6px;color:#1e2a1c;padding:4px 12px;cursor:pointer;min-height:44px;flex:1;max-width:46%}
 .lcdtxt .meter{width:80%;height:16px;border:3px solid #1e2a1c;padding:2px}.lcdtxt .meter i{display:block;height:100%;background:#1e2a1c}
 .lcdtxt small{font-size:20px;opacity:.8}
+.zz{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin:-2px 0;padding:6px 10px;border:3px solid var(--ink);border-radius:12px;background:#2a3550;color:#fff;font:800 14px/1.2 Nunito,sans-serif;text-align:center;cursor:pointer}
+.zz[hidden]{display:none}.zz.warn{background:#ffd75e;color:var(--ink);animation:lamp 1s steps(2) infinite}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .k{aspect-ratio:1;max-height:64px;border:3px solid var(--ink);border-radius:50%;background:#fdfbf2;color:var(--ink);font:800 10px/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;justify-self:center;width:100%}
 .k i{font-style:normal;font-size:clamp(18px,6vw,24px);line-height:1}
@@ -98,6 +100,7 @@ html[data-theme=dark] .sw small{color:#a9bdb0}
   <div class="wrap"><div class="shell" id="shell">
     <div class="brand"><span>MOSSLING</span><span class="lamp" id="lamp" title="Needs you"></span></div>
     <div class="bezel"><canvas id="lcd" width="320" height="192" aria-label="Your Mossling"></canvas><div class="lcdtxt" id="txt" hidden></div></div>
+    <div class="zz" id="zz" hidden></div>
     <div class="pad" id="pad">
       <button class="k" data-k="feed"><i>🍙</i>Feed</button>
       <button class="k" data-k="play"><i>🪨</i>Play</button>
@@ -278,6 +281,23 @@ puddlecap:`
 ...#........#...
 ....########....
 ....##....##....
+................`,
+plumpling:`
+................
+......#..#......
+.......##.......
+....########....
+...#........#...
+..#..........#..
+.#...e....e...#.
+.#...e....e...#.
+.#.##......##.#.
+.#.....##.....#.
+.#............#.
+..#..........#..
+...##########...
+....##....##....
+................
 ................`};
 const ICO={poop:['...#.','..##.','.####','#.#.#','#####'],sick:['#.#.#','.###.','##.##','.###.','#.#.#'],
   z:['####','..#.','.#..','#...','####'],bang:['##','##','##','..','##'],meal:['.####.','#....#','#.##.#','######','.####.','..##..'],
@@ -290,23 +310,27 @@ for(const k in SPR)SPR[k]=grid(SPR[k]);
 /* forms: what your Mossling can grow into */
 const FORMS={seed:{n:'Seed',st:0},mote:{n:'Mote',st:1},sproutle:{n:'Sproutle',st:2},leafkin:{n:'Leafkin',st:3},mudlet:{n:'Mudlet',st:3},
   bloomguard:{n:'Bloomguard',st:4,d:'Perfect care and good manners.'},thistlepup:{n:'Thistlepup',st:4,d:'Well cared for, but a bit cheeky.'},
-  barkback:{n:'Barkback',st:4,d:'Missed some care, but well behaved.'},puddlecap:{n:'Puddlecap',st:4,d:'Missed a lot of care. Still loves you!'}};
+  barkback:{n:'Barkback',st:4,d:'Missed some care, but well behaved.'},puddlecap:{n:'Puddlecap',st:4,d:'Missed a lot of care. Still loves you!'},
+  plumpling:{n:'Plumpling',st:4,d:'Loved its snacks a little too much!'}};
 /* each life stage: how long it lasts (minutes), minutes per heart lost, minutes between messes, and bedtime (minutes after midnight) */
-const STAGE=[{n:'Seed',dur:1},{n:'Baby',dur:60,hun:6,hap:8,poo:25},{n:'Child',dur:1440,hun:60,hap:50,poo:180,bed:[1170,420]},
+const STAGE=[{n:'Seed',dur:5},{n:'Baby',dur:60,hun:6,hap:8,poo:25},{n:'Child',dur:1440,hun:60,hap:50,poo:180,bed:[1170,420]},
   {n:'Teen',dur:2880,hun:75,hap:65,poo:210,bed:[1230,420]},{n:'Adult',dur:Infinity,hun:90,hap:80,poo:240,bed:[1260,450]}];
 const SHELLS=[['Mint','#8fdcab','#5fb884'],['Sky','#a9d6ff','#6aaee8'],['Peach','#ffc6a0','#f2955e'],['Lilac','#d3bdff','#a184ec'],['Lemon','#ffe68f','#f0c34a']];
 const NAMES=['Pip','Bramble','Fern','Nibs','Sprout','Mochi','Pebble','Juniper','Biscuit','Clover','Tumble','Wisp'];
 
 /* ---------- save ---------- */
 const KEY='mossling2';
-const fresh=()=>({v:2,name:'',shell:0,form:'',born:0,t:0,sm:0,hun:2,hap:2,disc:0,w:0,mist:0,mStage:0,hT:0,pT:0,poT:0,hr:0,starve:0,sickMin:0,
+const fresh=()=>({v:3,name:'',shell:0,form:'',born:0,t:0,sm:0,hun:2,hap:2,disc:0,w:0,mist:0,mStage:0,hT:0,pT:0,poT:0,hr:0,starve:0,sickMin:0,
   sick:0,naughty:0,sleep:false,light:true,poops:[],calls:{},snacks:[],pause:0,gone:null,news:[],gen:1,tree:[],rules:'pause',mute:false,seenHelp:false});
 let S=fresh();
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+/* v3: weight now burns off each awake hour; trim weight built up under the old rules */
+if(S.v<3){S.v=3;S.w=Math.min(S.w,4)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const stg=()=>FORMS[S.form]?FORMS[S.form].st:-1;
 const weight=()=>[1,5,10,20,30][Math.max(0,stg())]+S.w;
 const ageDays=()=>S.born?Math.floor((Date.now()-S.born)/DAY):0;
+const CHUBBY=8,chubby=()=>S.w>=CHUBBY;
 const lifeMin=()=>(10-Math.min(5,Math.floor(S.mist/3)))*1440;
 
 /* ---------- time ----------
@@ -314,6 +338,9 @@ const lifeMin=()=>(10-Math.min(5,Math.floor(S.mist/3)))*1440;
    A need that comes up while you're here gives you 15 minutes to answer before it counts as a care mistake;
    one that came up while the game was closed gives you an hour, since a phone can't beep from a closed web page. */
 function inBed(t,R){if(!R.bed)return false;const d=new Date(t),m=d.getHours()*60+d.getMinutes(),[a,b]=R.bed;return a>b?(m>=a||m<b):(m>=a&&m<b)}
+const hm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${h%12||12}${mm?':'+String(mm).padStart(2,'0'):''} ${h<12?'AM':'PM'}`};
+const wakeAt=()=>{const R=STAGE[stg()];return R&&R.bed?hm(R.bed[1]):''};
+const bedAt=()=>{const R=STAGE[stg()];return R&&R.bed?hm(R.bed[0]):''};
 function minute(t,live){
   if(S.gone||!S.form)return;
   if(S.pause){if(t-S.pause<10*HOUR)return;S.pause=0;S.news.push(['care-end'])}
@@ -326,7 +353,8 @@ function minute(t,live){
     if(++S.hT>=R.hun*(S.sick?.7:1)){S.hT=0;S.hun=Math.max(0,S.hun-1)}
     if(++S.pT>=R.hap*(S.sick?.7:1)){S.pT=0;S.hap=Math.max(0,S.hap-1)}
     if(++S.poT>=R.poo){S.poT=0;if(S.poops.length<4)S.poops.push(t)}
-    if(++S.hr>=60){S.hr=0;const old=S.poops.filter(p=>t-p>=HOUR).length;
+    if(++S.hr>=60){S.hr=0;S.w=Math.max(0,S.w-1);const old=S.poops.filter(p=>t-p>=HOUR).length;
+      if(!S.sick&&S.w>=CHUBBY+4&&Math.random()<.05)getSick();
       if(!S.sick&&old&&Math.random()<.15*old)getSick();
       if(st>=2&&!S.naughty&&S.disc<100&&S.hun>0&&S.hap>0&&Math.random()<.2){S.naughty=t;if(live)SFX.call()}}
     S.starve=S.hun===0?S.starve+1:0;if(!S.sick&&S.starve>=180)getSick();
@@ -337,7 +365,7 @@ function minute(t,live){
   for(const k in need){if(!need[k]){delete S.calls[k];continue}const c=S.calls[k];
     if(!c){S.calls[k]={s:t,w:live?15:60};if(live)SFX.call()}else if(!c.m&&t-c.s>=c.w*MIN){c.m=1;S.mist++;S.mStage++}}
   if(S.sm>=R.dur){if(st===1)evolve('sproutle',t);else if(st===2)evolve(S.mStage<=2?'leafkin':'mudlet',t);
-    else if(st===3)evolve(S.mStage<=2?(S.disc>=75?'bloomguard':'thistlepup'):(S.disc>=50?'barkback':'puddlecap'),t)}
+    else if(st===3)evolve(chubby()?'plumpling':S.mStage<=2?(S.disc>=75?'bloomguard':'thistlepup'):(S.disc>=50?'barkback':'puddlecap'),t)}
   else if(st===4&&S.sm>=lifeMin())leave('old',t)}
 function getSick(){S.sick=Math.random()<.4?2:1;S.sickMin=0}
 function evolve(f,t){S.form=f;S.sm=0;S.mStage=0;if(f==='mote'){S.born=t;S.hun=2;S.hap=2;S.light=true}S.news.push(['grow',f])}
@@ -376,9 +404,11 @@ setInterval(()=>{frame++;draw()},500);
 const calling=()=>!S.gone&&!S.pause&&(!!S.naughty||Object.values(S.calls).some(c=>!c.m));
 function hud(){const st=stg();
   $('title').firstChild.textContent=S.form?S.name:'Mossling';
-  $('sub').textContent=!S.form?'':S.gone?'Gone back to the forest':S.pause?'At day care':st===0?'Hatching…':`${FORMS[S.form].n} · ${STAGE[st].n} · gen ${S.gen}`;
+  $('sub').textContent=!S.form?'':S.gone?'Gone back to the forest':S.pause?'At day care':st===0?'Hatching…':S.sleep?`Asleep · wakes at ${wakeAt()}`:`${FORMS[S.form].n} · ${STAGE[st].n} · gen ${S.gen}`;
   $('lamp').classList.toggle('on',calling());
   document.querySelectorAll('.k').forEach(b=>b.classList.toggle('dim',!S.form||!!S.gone||stg()===0||(S.sleep&&!['light','stats','care'].includes(b.dataset.k))||(!!S.pause&&b.dataset.k!=='care')));
+  const z=$('zz'),zon=!!S.form&&!S.gone&&!S.pause&&S.sleep;z.hidden=!zon;
+  if(zon){z.classList.toggle('warn',S.light);z.innerHTML=S.light?`💡 ${S.name} is asleep. Tap <b>Light</b> to turn it off!`:`😴 Asleep until ${wakeAt()}. It wakes up by itself.`}
   const sh=SHELLS[S.shell];$('shell').style.setProperty('--shell',sh[1]);$('shell').style.setProperty('--shell2',sh[2])}
 function toast(t,ms=1800){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms)}
 
@@ -401,12 +431,11 @@ async function act(k){if(busy)return;
   if(k==='care')return careBtn();
   if(S.pause){say('<b>AT DAY CARE</b><small>tap 🧺 to bring it home</small>',2000);return}
   if(k==='stats')return stats();
-  if(k==='light'){S.light=!S.light;hideTxt();if(!S.light&&!S.sleep)say('<b>LIGHTS OFF</b>',900);if(S.light&&S.sleep)say('<b>Zzz…</b><small>turn me off!</small>',900);save();hud();draw();return}
-  if(S.sleep){SFX.no();say('<b>Zzz…</b><small>sleeping till morning</small>',1500);return}
+  if(k==='light'){S.light=!S.light;hideTxt();if(!S.light&&!S.sleep)say('<b>LIGHTS OFF</b>',900);if(!S.light&&S.sleep)say(`<b>NIGHT NIGHT</b><small>wakes at ${wakeAt()}</small>`,1500);if(S.light&&S.sleep)say('<b>Zzz…</b><small>turn me off!</small>',900);save();hud();draw();return}
+  if(S.sleep){SFX.no();say(`<b>Zzz… ASLEEP</b><small>wakes by itself at ${wakeAt()}</small>`,2200);return}
   if(!S.light){say('<b>TOO DARK!</b><small>turn the 💡 on</small>');return}
   if(k==='feed')return say(`<b>FEED</b><div class="row"><button data-f="meal">MEAL</button><button data-f="snack">SNACK</button>${BDAY?'<button data-f="cake">🎂 CAKE</button>':''}</div>`,0,ev=>{const f=ev.target.closest('[data-f]');hideTxt();if(f)feed(f.dataset.f)});
-  if(k==='play'&&BDAY)return say(`<b>PLAY</b><div class="row"><button data-g="hop">HOP</button><button data-g="party">🎂 PARTY</button></div>`,0,ev=>{const g=ev.target.closest('[data-g]');hideTxt();if(g)hop(g.dataset.g==='party')});
-  if(k==='play')return hop();
+  if(k==='play')return say(`<b>PLAY</b><div class="row"><button data-g="guess">◀ GUESS ▶</button><button data-g="hop">HOP</button>${BDAY?'<button data-g="party">🎂 PARTY</button>':''}</div>`,0,ev=>{const g=ev.target.closest('[data-g]');hideTxt();if(g)g.dataset.g==='guess'?guess():hop(g.dataset.g==='party')});
   if(k==='clean')return clean();
   if(k==='meds')return meds();
   if(k==='scold')return scold()}
@@ -436,8 +465,9 @@ function careBtn(){if(S.pause){S.pause=0;S.t=Date.now();say('<b>WELCOME HOME!</b
   $('dc').onclick=()=>{close();catchUp();S.pause=Date.now();S.naughty=0;save();hud();say('<b>SEE YOU SOON!</b>')}}
 
 /* status pages: tap the screen or 💚 to flip through */
-const PAGES=[()=>`<b>${S.name.toUpperCase()}</b><small>${FORMS[S.form].n} · gen ${S.gen}</small><small>AGE ${ageDays()} · ${weight()}g</small>`,
+const PAGES=[()=>`<b>${S.name.toUpperCase()}</b><small>${FORMS[S.form].n} · gen ${S.gen}</small><small>AGE ${ageDays()} · ${weight()}g${chubby()?' · CHUBBY':''}</small>`,
   ()=>`<small>HUNGRY</small><b>${hearts(S.hun)}</b>`,()=>`<small>HAPPY</small><b>${hearts(S.hap)}</b>`,
+  ()=>`<small>WEIGHT</small><b>${weight()}g</b><small>${chubby()?'chubby! fewer snacks, more games':'just right'}</small>`,
   ()=>`<small>MANNERS</small><div class="meter"><i style="width:${S.disc}%"></i></div><small>${S.disc}%</small>`,
   ()=>`<small>CARE MISTAKES</small><b>${S.mist}</b>${S.sick?'<small>feeling poorly 🌿</small>':''}`];
 function stats(){const p=(page+1)%(PAGES.length+1);if(p===PAGES.length){hideTxt();return}say(PAGES[p](),0,()=>stats());page=p}
@@ -445,6 +475,18 @@ function stats(){const p=(page+1)%(PAGES.length+1);if(p===PAGES.length){hideTxt(
 /* ---------- the hop game: jump the rolling pebbles ---------- */
 /* Anita's birthday: cake on the feed menu and a party version of the hop game (jump 10 presents), on 10 Dec only */
 const BDAY=!!(window.GRBirthday&&GRBirthday.isToday());
+/* ---------- the guess game: which way will it turn? 5 goes, get 3 right to win ---------- */
+async function guess(){if(S.naughty){busy=true;await refuse();say('<b>WON’T PLAY!</b><small>being naughty… ✋?</small>');busy=false;return}
+  if(S.sick){say('<b>TOO POORLY</b><small>give medicine 🌿</small>');return}
+  busy=true;const g=SPR[S.form];let right=0;
+  for(let i=0;i<5;i++){
+    const pick=await new Promise(res=>{anim={draw:f=>{spr(g,12,8+(f%2));px(2,1);for(let j=0;j<5;j++)if(j<i)px(W-2-j*2,0)}};draw();
+      say(`<small>GO ${i+1} OF 5 · ${right} RIGHT</small><b>WHICH WAY?</b><div class="row"><button data-d="-1">◀ LEFT</button><button data-d="1">RIGHT ▶</button></div>`,0,ev=>{const b=ev.target.closest('[data-d]');if(b){hideTxt();res(+b.dataset.d)}})});
+    anim=null;const turn=Math.random()<.5?-1:1,ok=turn===pick;if(ok){right++;SFX.yum()}else SFX.no();
+    await scene(3,k=>{spr(g,12+turn*k*3,8,{flip:turn<0});if(ok&&k>0)spr(ICO.heart,turn<0?30:4,3)})}
+  const win=right>=3;S.w=Math.max(0,S.w-1);if(win)S.hap=Math.min(4,S.hap+1);
+  if(win){SFX.yay();await scene(4,k=>{spr(g,12,8-(k%2)*3);spr(ICO.heart,32,3)})}
+  say(`<b>${right}/5</b><small>${win?'YOU WIN! ♥':'TRY AGAIN!'}</small>`,1800);busy=false;save();hud()}
 async function hop(party){if(S.naughty){busy=true;await refuse();say('<b>WON’T PLAY!</b><small>being naughty… ✋?</small>');busy=false;return}
   if(S.sick){say('<b>TOO POORLY</b><small>give medicine 🌿</small>');return}
   busy=true;gameOn=true;let score=0,n=0,jump=-1,rock=null,dead=0;const ROCKS=party?10:8,OB=party?ICO.gift:ICO.rock,OY=party?20:21,CLEAR=2;
@@ -487,7 +529,7 @@ function plantCard(){let sh=S.shell,name=NAMES[Math.floor(Math.random()*NAMES.le
     $('dice').onclick=()=>{let n;do n=NAMES[Math.floor(Math.random()*NAMES.length)];while(n===name);name=n;$('nm').value=n};
     $('plant').onclick=()=>{AC();name=$('nm').value.trim().slice(0,12)||'Pip';const keep={shell:sh,gen:S.gen,tree:S.tree,rules:S.rules,mute:S.mute,seenHelp:S.seenHelp};
       S=Object.assign(fresh(),keep);S.name=name[0].toUpperCase()+name.slice(1);S.form='seed';S.t=Date.now();save();close();hud();
-      say('<b>PLANTED!</b><small>it hatches in a minute</small>',2500);if(!S.seenHelp){S.seenHelp=true;save();setTimeout(helpCard,2600)}}};
+      say('<b>PLANTED!</b><small>hatches in about 5 minutes</small>',2500);if(!S.seenHelp){S.seenHelp=true;save();setTimeout(helpCard,2600)}}};
   draw()}
 function goneCard(){const g=S.gone,days=Math.max(1,Math.round((g.t-S.born)/DAY));
   const why={old:`${S.name} lived a long, happy life (${days} day${days>1?'s':''}) and has gone back to the forest. 🌲`,
@@ -496,17 +538,18 @@ function goneCard(){const g=S.gone,days=Math.max(1,Math.round((g.t-S.born)/DAY))
   $('again').onclick=()=>{S.gen++;S.gone=null;S.form='';save();plantCard()}}
 function growCard(f){const st=FORMS[f].st;SFX.grow();
   card(`<h2>${f==='mote'?`${S.name} hatched! 🎉`:`${S.name} grew up! 🎉`}</h2><img class="px" src="${pic(f)}" alt=""><p>${S.name} is now a <b>${FORMS[f].n}</b> (${STAGE[st].n}).</p>${FORMS[f].d?`<p>${FORMS[f].d}</p>`:''}
-   ${st===1?'<p>Babies get hungry fast! Keep an eye on it for the next hour.</p>':''}${st===2?'<p>From now on it goes to bed at night. Turn the 💡 off when it’s asleep.</p>':''}<button class="btn" data-c="close">Yay!</button>`)}
-const helpCard=()=>card(`<div class="help"><h2>Looking after a Mossling</h2>
-  <p>Your Mossling lives on its own clock, even when this game is closed, just like an old pocket pet.</p>
-  <ul><li>🍙 <b>Meal</b> fills hunger, <b>snack</b> adds happiness (too many snacks gives a tummy ache).</li>
-  <li>🪨 <b>Play</b>: tap to jump the pebbles. Win to add happiness.</li>
-  <li>🧽 <b>Clean</b> up messes, or it may fall ill. 🌿 <b>Medicine</b> makes it better.</li>
-  <li>💡 It goes to bed by itself at night. Turn the light off, and it wakes up in the morning.</li>
-  <li>✋ Sometimes it’s naughty: it calls you but refuses food and games. <b>Scold</b> it then to teach manners.</li>
-  <li>🔴 The red light means it needs you. Answer within 15 minutes (an hour if the game was closed) or it’s a <b>care mistake</b>.</li>
-  <li>🧺 <b>Day care</b> stops time for up to 10 hours, for school or work.</li></ul>
-  <p>🌱 It grows from Seed to Baby (1 hour) to Child (1 day) to Teen (2 days) to Adult. Fewer care mistakes and better manners make a better grown-up. There are 4 different adults to find!</p><button class="btn" data-c="close">Got it</button></div>`);
+   ${st===1?'<p>Babies get hungry fast! Keep an eye on it for the next hour.</p>':''}${st===2?'<p>From now on it goes to bed at ${bedAt()} and wakes at ${wakeAt()}. When it’s asleep, turn the 💡 off.</p>':''}<button class="btn" data-c="close">Yay!</button>`)}
+const helpCard=()=>{const R=STAGE[Math.max(2,stg())];card(`<div class="help"><h2>How to play</h2>
+  <p>Your Mossling lives in real time, even when the game is closed. Check on it a few times a day.</p>
+  <ul><li>🔴 <b>Red light</b> = it needs you. Help within 15 minutes.</li>
+  <li>🍙 <b>Meal</b> fills hunger. <b>Snack</b> adds happiness, but too many make it chubby.</li>
+  <li>🪨 <b>Play</b> a game to cheer it up and keep it fit.</li>
+  <li>🧽 <b>Clean</b> up mess or it gets sick. 🌿 <b>Medicine</b> makes it better.</li>
+  <li>✋ <b>Scold</b> only when it refuses food or games for no reason.</li>
+  <li>🧺 <b>Day care</b> pauses time for up to 10 hours.</li></ul>
+  <p><b>😴 Bedtime</b><br>It goes to sleep by itself at night${S.form&&stg()>=2?` (${bedAt()})`:' (from Child age)'} and <b>can’t be woken up</b>. Just turn the 💡 <b>Light</b> off. It wakes by itself at ${hm(R.bed[1])}.</p>
+  <p><b>🌱 Growing up</b><br>Baby, Child, Teen, then Adult, one year older each day. Good care, manners and weight decide which of 5 grown-ups it becomes.</p>
+  <button class="btn" data-c="close">Got it</button></div>`)};
 $('helpB').onclick=helpCard;
 $('setB').onclick=()=>{card(`<h2>Settings</h2>
   <label class="sw">Look<button class="btn alt" id="sTheme" style="min-height:40px;margin:0">${GRTheme.label()}</button></label>
@@ -528,6 +571,7 @@ function news(){const n=S.news;S.news=[];let shown=false;
 function tick(){if(busy)return;catchUp();news();hud();save()}
 setInterval(tick,5000);
 cv.addEventListener('click',()=>{if(busy||anim||gameOn)return;AC();if(!S.form)return plantCard();if(S.gone)return goneCard();if(stg()===0){SFX.click();frame++;draw();return}
+  if(S.sleep&&!S.pause){SFX.no();say(`<b>Zzz… ASLEEP</b><small>wakes by itself at ${wakeAt()}</small>`,2200);return}
   if(!S.sleep&&!S.pause){SFX.click();dir=-dir}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else tick()});addEventListener('pagehide',save);
 const away=S.form&&!S.gone?(Date.now()-S.t)/HOUR:0;
