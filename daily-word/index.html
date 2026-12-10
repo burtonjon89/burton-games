@@ -48,7 +48,7 @@ button:focus-visible,.ib:focus-visible{outline:3px solid var(--ink);outline-offs
 .k{flex:1;max-width:44px;height:clamp(38px,calc(var(--app-h,100dvh)*.068),58px);border:0;border-radius:9px;background:#fff;box-shadow:0 3px 0 #b7c3de;font:800 17px Nunito,sans-serif;color:var(--ink);cursor:pointer;text-transform:uppercase;padding:0}
 .k.w{flex:1.6;max-width:70px;font-size:13px}
 .k:active{translate:0 2px;box-shadow:0 1px 0 #b7c3de}
-.k.hit{background:var(--hit);color:#fff;box-shadow:0 3px 0 #0003}.k.near{background:var(--near);color:#fff;box-shadow:0 3px 0 #0003}.k.miss{background:var(--miss);color:#fff;box-shadow:0 3px 0 #0003}
+.k.hit{background:var(--hit);color:#fff;box-shadow:0 3px 0 #0003}.k.near{background:var(--near);color:#fff;box-shadow:0 3px 0 #0003}.k.miss{background:#2b2f3d;color:#8a91a8;box-shadow:0 3px 0 #0006;transition:background .2s,color .2s}
 .toast{position:absolute;left:50%;top:120px;translate:-50% 0;background:var(--ink);color:#fff;font-weight:800;padding:10px 16px;border-radius:12px;z-index:20;pointer-events:none;opacity:0;transition:opacity .2s}
 .toast.on{opacity:1}
 .ov{position:absolute;inset:0;background:#1f234099;display:none;place-items:center;padding:16px;z-index:10}
@@ -88,6 +88,8 @@ html[data-theme=dark] .t{color:#e9edff;border-color:#2e3550}
 html[data-theme=dark] .t.f{border-color:#7c86ad}
 html[data-theme=dark] .t.hit,html[data-theme=dark] .t.near,html[data-theme=dark] .t.miss{border-color:#0a0c14}
 html[data-theme=dark] .k{background:#2a3048;color:#e9edff;box-shadow:0 3px 0 #0a0c14}
+html[data-theme=dark] .k.hit{background:var(--hit);color:#fff}html[data-theme=dark] .k.near{background:var(--near);color:#fff}
+html[data-theme=dark] .k.miss{background:#05060a;color:#454b60;box-shadow:0 3px 0 #000}
 html[data-theme=dark] .card{background:#1a1f30;color:#e9edff;border-color:#000;box-shadow:0 8px 0 #000}
 html[data-theme=dark] .btn{border-color:#000;box-shadow:0 3px 0 #000}
 html[data-theme=dark] .btn.alt{background:#2a3048;color:#e9edff}
@@ -158,6 +160,8 @@ function drawBoard(){const b=$('board');b.innerHTML='';
 function keyState(){const st={},rank={miss:1,near:2,hit:3};G.guesses.forEach(g=>score(g,G.ans).forEach((s,i)=>{if(!st[g[i]]||rank[s]>rank[st[g[i]]])st[g[i]]=s}));return st}
 function drawKeys(){const st=keyState(),rows=['qwertyuiop','asdfghjkl','+zxcvbnm-'];
   $('kb').innerHTML=rows.map(r=>`<div class="kr">${[...r].map(c=>c==='+'?'<button class="k w" data-k="enter">Enter</button>':c==='-'?'<button class="k w" data-k="back" aria-label="Delete">⌫</button>':`<button class="k ${st[c]||''}" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}
+/* colour one key as its tile flips; a key only ever moves up (grey -> yellow -> green) */
+function setKey(c,s){const k=$('kb').querySelector(`[data-k="${c}"]`),rank={miss:1,near:2,hit:3};if(!k)return;const cur=['hit','near','miss'].find(x=>k.classList.contains(x));if(cur&&rank[cur]>=rank[s])return;k.classList.remove('hit','near','miss');k.classList.add(s)}
 function rowEl(){return $('board').children[G.guesses.length]}
 function toast(t,ms=1400){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms)}
 
@@ -174,7 +178,7 @@ async function submit(){const row=rowEl();
   busy=true;const g=G.cur,sc=score(g,G.ans);G.guesses.push(g);G.cur='';
   const won=g===G.ans,lost=!won&&G.guesses.length>=6;if(won||lost){G.done=true;G.won=won;G.save.done=true;G.save.won=won}
   if(mode==='daily'&&(won||lost))record(won);save();
-  for(let i=0;i<5;i++){const t=row.children[i];t.style.animation='flip .45s ease';await sleep(225);t.className='t '+sc[i];SFX.tile(sc[i]);await sleep(150)}
+  for(let i=0;i<5;i++){const t=row.children[i];t.style.animation='flip .34s ease';await sleep(170);t.className='t '+sc[i];setKey(g[i],sc[i]);SFX.tile(sc[i]);await sleep(105)}
   for(const t of row.children)t.style.animation='';
   drawKeys();busy=false;
   if(won){[...row.children].forEach((t,i)=>t.animate([{transform:'none'},{transform:'translateY(-18px)'},{transform:'translateY(4px)'},{transform:'none'}],{duration:500,delay:i*90}));SFX.win();confetti();
