@@ -90,6 +90,7 @@ html[data-theme=dark] .sw small{color:#a9bdb0}
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
 (function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
 </script>
+<script src="../stats.js"></script>
 </head>
 <body>
 <div class="app" id="app">

@@ -103,6 +103,7 @@ html[data-theme=dark] .lot{background:#3c4856}.boardw{background:#4a5868}.board{
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
 (function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
 </script>
+<script src="../stats.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -316,7 +317,7 @@ function step(){if(!G||G.over){if(G)G.busy=false;return}
   setTimeout(step,95)}
 function checkStuck(){if(!G||G.over||G.busy||G.moving)return;if(G.park.some(p=>!p)||G.park.some(p=>p&&p.leaving))return;
   const col=G.queue[G.qi];if(G.park.some(p=>p&&p.car.color===col&&p.filled<p.car.seats))return;
-  G.over=true;SFX.lose();
+  G.over=true;SFX.lose();window.GRStats&&GRStats.round({label:G.L==='bday'?'Party level':'Level '+G.L});
   card(`<h2>Car park full!</h2><p>No one waiting fits in a parked car.</p><button class="btn blue" data-k="more">🅿️ Add a space (${G.extra>0?'free':'40 coins'})</button><br><button class="btn" data-k="retry">Try again</button> <button class="btn alt" data-k="map">Levels</button>`)}
 function addSpace(){if(G.extra>0)G.extra--;else if(P.coins>=40){P.coins-=40;save();setCoins()}else{say('Not enough coins');SFX.bump();return false}
   G.park.push(null);$('nsp').textContent=G.extra||'40';layout();drawLot();SFX.coin();return true}
@@ -324,7 +325,7 @@ $('space').onclick=()=>{if(!G||G.over)return;if(G.park.length>=10){say('That’s
 $('retry').onclick=()=>{if(G){SFX.click();start(G.L)}};
 
 /* ---------- end of a level ---------- */
-function win(){if(G.over)return;G.over=true;
+function win(){if(G.over)return;G.over=true;window.GRStats&&GRStats.round({won:true,label:G.L==='bday'?'Party level':'Level '+G.L});
   if(G.L==='bday'){const first=!P.bday,gain=first?100:10;P.bday=1;P.coins+=gain;save();setCoins();SFX.win();confetti();window.GRBirthday&&GRBirthday.confetti(3000);
     return card(`<h2>🎂 Happy Birthday, Anita!</h2><p>Everyone made it to the party 🎉</p><p class="gain"><i class="coin"></i> +${gain} coins</p><button class="btn" data-k="retry">Play again</button> <button class="btn alt" data-k="map">Levels</button>`)}
   const first=!P.done.includes(G.L);const gain=first?20+G.L*2:5;if(first)P.done.push(G.L);P.coins+=gain;P.best=Math.max(P.best,G.L);save();setCoins();SFX.win();confetti();

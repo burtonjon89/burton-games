@@ -149,6 +149,7 @@ html[data-theme=dark] .card p,.intro p{color:#d8cde2}
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
 (function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
 </script>
+<script src="../stats.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -612,7 +613,7 @@ function pullTray(){
       fly(t.k,t.c,from,$('goals').children[si],0,()=>{drawGoals();bump(si);if(g.got>=g.n)complete(si);else pullTray()});return}}
 }
 function win(){
-  G.over=true;clearInterval(tick);const secs=(Date.now()-G.t0)/1000;let h='',gain=0,extra='';
+  G.over=true;clearInterval(tick);const secs=(Date.now()-G.t0)/1000;window.GRStats&&GRStats.round({won:true,label:G.id==='daily'?'Daily room':G.id==='bday'?'Party room':G.L.name,score:G.mode==='timed'?secs:undefined,unit:G.mode==='timed'?'s':''});let h='',gain=0,extra='';
   if(G.mode==='timed'){const k=String(G.id),best=P.best[k];if(!best||secs<best)P.best[k]=secs;gain=15;
     h=`<h2>Beat the clock!</h2><p>${G.L.name} in <b>${fmt(secs)}</b>${best?` · best ${fmt(Math.min(best,secs))}`:''}</p>`}
   else if(G.id==='daily'){const d=today().k;if(P.daily!==d){const y=new Date(Date.now()-864e5),yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;P.streak=P.daily===yk?P.streak+1:1;P.daily=d;gain=30+Math.min(P.streak,7)*5}else gain=5;
@@ -625,7 +626,7 @@ function win(){
   const nx=G.mode==='classic'&&typeof G.id==='number';
   card(`${h}${extra}<p class="gain"><i class="coin"></i> +${gain} coins</p>${nx?`<button class="btn" data-k="next">${G.kid?'▶ Next room':`Next: ${level(G.id+1).name}`}</button>`:''}<br><button class="btn alt" data-k="house">Decorate my house</button> <button class="btn alt" data-k="map">Rooms</button>`);
 }
-function lose(why){clearInterval(tick);SFX.lose();
+function lose(why){clearInterval(tick);SFX.lose();window.GRStats&&GRStats.round({label:G.L&&G.L.name});
   card(why==='time'?`<h2>Time's up!</h2><p>So close. Have another go?</p><button class="btn" data-k="retry">Try again</button> <button class="btn alt" data-k="map">Rooms</button>`
    :`<h2>Out of space!</h2><p>The tray is full. Take a few things back out, or start again.</p><button class="btn" data-k="free">Put 3 back (${G.undo>0?'uses Undo':'20 coins'})</button><br><button class="btn alt" data-k="retry">Try again</button> <button class="btn alt" data-k="map">Rooms</button>`)}
 function card(h){$('card').innerHTML=h;$('ov').classList.add('on')}

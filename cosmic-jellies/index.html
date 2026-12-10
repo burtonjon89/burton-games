@@ -63,6 +63,7 @@ html[data-theme=dark] .btn.alt{background:#2e2752;color:#ece8ff;box-shadow:0 3px
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
 (function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
 </script>
+<script src="../stats.js"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -282,12 +283,12 @@ function step(dt){t+=dt;
   // bonus comet
   if(comet){comet.x+=comet.v*dt;if(comet.x<-30||comet.x>W+30)comet=null}
   else if((cometT-=dt)<=0&&alive>6){const l=Math.random()<.5;comet={x:l?-24:W+24,y:30,v:l?75:-75};cometT=16+Math.random()*12;SFX.comet()}}
-function bdayWin(){state='over';S.bday=1;if(score>S.best)S.best=score;save();SFX.wave();burst(W/2,H*.4,'#ff8fb8',60,200);window.GRBirthday&&GRBirthday.confetti(3000);
+function bdayWin(){state='over';window.GRStats&&GRStats.round({score,won:true,label:'Party wave'});S.bday=1;if(score>S.best)S.best=score;save();SFX.wave();burst(W/2,H*.4,'#ff8fb8',60,200);window.GRBirthday&&GRBirthday.confetti(3000);
   showCard(`<h2>🎂 Happy Birthday, Anita!</h2><p>You popped every party jelly 🎉</p><div class="big">⭐ ${score}</div>
   <div class="row"><button class="btn bday" id="go">Party again</button><button class="btn alt" id="nm">Normal game</button></div><div class="row"><a class="btn alt small" href="../">🏠 All games</a></div>`);
   $('go').onclick=()=>{AC();newGame(true)};$('nm').onclick=()=>{AC();newGame()}}
 function hit(){lives--;hud();SFX.hurt();burst(ship.x,playerY,'#ffd166',30,140);burst(ship.x,playerY,'#ff5d73',20,100);deadT=1.4;triple=0;shots=[]}
-function gameOver(){state='over';SFX.over();const nb=score>S.best;if(nb){S.best=score;save()}
+function gameOver(){state='over';window.GRStats&&GRStats.round({score,label:'Wave '+wave});SFX.over();const nb=score>S.best;if(nb){S.best=score;save()}
   showCard(`<h2>Moon Base needs you!</h2><p>The jellies got through on wave ${wave}.</p><div class="big">⭐ ${score}</div>${nb&&score?'<span class="nb">New best!</span>':`<p>Best: ${S.best}</p>`}
   <div class="row"><button class="btn" id="go">Play again</button><a class="btn alt" href="../">All games</a></div>`);const b=bday;$('go').onclick=()=>{AC();newGame(b)};$('go').focus()}
 

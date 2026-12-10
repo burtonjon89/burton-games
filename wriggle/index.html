@@ -66,6 +66,7 @@ html[data-theme=dark] .lcd{box-shadow:inset 0 0 18px #8fd14a22,inset 0 3px 8px #
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
 (function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
 </script>
+<script src="../stats.js"></script>
 </head>
 <body>
 <div class="app">
@@ -182,6 +183,7 @@ function step(){
  if(bonus&&--bonus.t<=0)bonus=null;
 }
 function finish(){
+ window.GRStats&&GRStats.round({score,won:mode==='over',label:M().name.charAt(0)+M().name.slice(1).toLowerCase()+' maze'});
  if(score>best()){S.best[M().name]=score;newBest=score>0;if(newBest)SFX.best()}
  save();
 }

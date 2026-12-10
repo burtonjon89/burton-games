@@ -73,6 +73,7 @@ html[data-theme=dark] .pb{background:#ffffff14}
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
 (function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
 </script>
+<script src="../stats.js"></script>
 </head>
 <body>
 <div class="app">
@@ -233,7 +234,7 @@ function update(dt){clock+=dt;
   if(dx*dx+(f.y-bun.y)**2<.42){
    if(f.scared){f.scared=false;f.state='home';const pts=200*2**Math.min(combo,3);combo++;add(pts);pop(f.x,f.y,pts);SFX.tag();buzz(25);freezeT=.45}
    else{mode='dying';modeT=0;SFX.die();buzz([60,40,120]);return}}}}
-function gameOver(){mode='over';const nb=score>S.best;if(nb)S.best=score;save();
+function gameOver(){mode='over';window.GRStats&&GRStats.round({score,label:'Level '+level});const nb=score>S.best;if(nb)S.best=score;save();
  showOv(`<div class="big">${nb&&score?'🏆':'🦊'}</div><h2>${nb&&score?'New best!':'Caught!'}</h2><p class="sc">${score}</p><p>Level ${level} · Best ${S.best}</p><button class="btn" id="goB">Play again</button><a class="btn alt" href="../" style="text-decoration:none;display:grid;place-items:center">All games</a>`);
  $('goB').onclick=()=>{AC();newGame()}}
 function menu(){mode='menu';
