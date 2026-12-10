@@ -177,7 +177,7 @@ function drawHint(){const on=!G.done&&G.guesses.length>=HINT_FROM,left=hintLeft(
   $('hintT').innerHTML=G.hints.map(i=>`Letter ${i+1} is <b>${G.ans[i]}</b>`).join(' · ')}
 function useHint(){if(!G||busy||!hintLeft())return;const spots=hintSpots(),i=spots[Math.floor(Math.random()*spots.length)];
   G.hints.push(i);save();drawHint();setKey(G.ans[i],'hit');tone(988,.15,'triangle',.06);toast(`Letter ${i+1} is ${G.ans[i].toUpperCase()}`,1800)}
-$('hintB').onclick=useHint;
+$('hintB').onclick=()=>{if(!G||busy||!hintLeft())return;card(`<h2>💡 Use a hint?</h2><p>This shows you one letter of the word in its right spot. You get one hint on each of your last two guesses.</p><button class="btn" data-c="hint">Yes, show me</button><button class="btn alt" data-c="close">No thanks</button>`)};
 function rowEl(){return $('board').children[G.guesses.length]}
 function toast(t,ms=1400){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms)}
 
@@ -215,6 +215,7 @@ $('ov').addEventListener('click',e=>{if(e.target.id==='ov'){$('ov').classList.re
   if(c==='close')$('ov').classList.remove('on');
   if(c==='prac'){$('ov').classList.remove('on');S.prac=null;newGame('prac')}
   if(c==='share')share();
+  if(c==='hint'){$('ov').classList.remove('on');useHint()}
   if(c==='nextw'){$('ov').classList.remove('on');newGame('daily',W+1)}});
 function statsHTML(){const max=Math.max(1,...S.dist),me=mode==='daily'&&G.won?G.guesses.length-1:-1;
   return `<div class="stats"><div><b>${S.played}</b><span>Played</span></div><div><b>${S.played?Math.round(S.won/S.played*100):0}</b><span>Win %</span></div><div><b>${liveStreak()}</b><span>Day streak</span></div><div><b>${S.best}</b><span>Best streak</span></div></div>
