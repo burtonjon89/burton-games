@@ -105,6 +105,22 @@ html[data-theme=dark] .news{background:#4a3a1c;color:#fff1cf}
 .d-alt{animation:dalt 1.2s steps(1) infinite}@keyframes dalt{0%{transform:translate(0,0)}50%{transform:translate(130px,0)}}
 .d-taps{animation:dtaps 1.8s ease-in-out infinite}@keyframes dtaps{0%{transform:translate(-30px,-20px)}15%{transform:translate(-30px,-26px) scale(.9)}33%{transform:translate(30px,-10px)}48%{transform:translate(30px,-16px) scale(.9)}66%{transform:translate(0,30px)}81%{transform:translate(0,24px) scale(.9)}100%{transform:translate(-30px,-20px)}}
 @media(prefers-reduced-motion:reduce){.d-swipe,.d-circle,.d-hold,.d-fill,.d-needle,.d-tap2,.d-alt,.d-taps{animation-duration:4s}}
+
+/* sideways: the cooking stage sits on the right, Anita and the controls on the left */
+@media (orientation:landscape) and (max-height:640px){
+ .app{width:100vw;padding-bottom:max(env(safe-area-inset-bottom),6px)}
+ .top{padding:4px 10px;border-bottom-width:3px}.top h1{font-size:19px}.ib{height:38px;min-width:40px}
+ #play{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr auto;column-gap:10px}
+ #play .coach{grid-column:1;grid-row:1;min-height:0}.coach svg{width:64px;height:78px}.coach .bubble{font-size:14px;margin-bottom:14px;padding:6px 10px}
+ #play .steps{grid-column:1;grid-row:2}#play .tbar{grid-column:1;grid-row:3}
+ #play .hint{grid-column:1;grid-row:4;align-self:end}#play .ctl{grid-column:1;grid-row:5;min-height:0;padding-bottom:4px}
+ #play .stagew{grid-column:2;grid-row:1/6;padding:6px 10px 6px 0;min-height:0;height:100%}
+ #stage{height:100%;width:auto;max-width:none;max-height:none}
+ .hello{padding-top:2px}.hello svg{width:90px;height:108px}.bubble{margin-bottom:24px}
+ .book{grid-template-columns:repeat(4,1fr)}
+ .ov{padding:8px}.card{max-width:460px}
+ .ed .pv{width:96px;height:115px}
+}
 @keyframes bob{50%{transform:translateY(-4px)}}
 .bob{animation:bob 1.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.card,.pop,.bob,.spk{animation:none}}
@@ -141,7 +157,7 @@ html[data-theme=dark] .hint{color:#f3e6dc}
  <pattern id="pStove" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#gStove)"/><path d="M0 50L50 0" stroke="#ffffff22" stroke-width="10"/></pattern>
 </defs></svg>
 <div class="app" id="app">
-  <div class="top"><a class="ib" href="../" aria-label="All games">🏠</a><button class="ib" id="back" aria-label="Back" hidden>‹</button><h1 id="ttl">Cooking Anita</h1><button class="ib" id="snd" aria-label="Sound on">🔊</button></div>
+  <div class="top"><a class="ib" href="../" aria-label="All games">🏠</a><button class="ib" id="back" aria-label="Back" hidden>‹</button><h1 id="ttl">Cooking Anita</h1><button class="ib" id="fsB" aria-label="Full screen and sideways">⛶</button><button class="ib" id="snd" aria-label="Sound on">🔊</button></div>
   <div class="screen" id="home"></div>
   <div class="screen" id="edit" hidden></div>
   <div class="screen" id="play" hidden>
@@ -753,6 +769,16 @@ function timingGame(o){return new Promise(res=>{let i=0,a=0,dir=1,raf,scores=[],
     if(i>=o.n){TT.stop();cancelAnimationFrame(raf);ctl('');res(scores.reduce((x,y)=>x+y,0)/scores.length);return}a=0;dir=1;lock=false;setCoach('smile',o.line(o.n-i))};
   $('tg').onclick=hitIt;stage.onpointerdown=hitIt})}
 
+
+/* ---------- full screen and sideways play ---------- */
+const DE=document.documentElement,isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),canFS=!!(DE.requestFullscreen||DE.webkitRequestFullscreen);
+async function goFS(side){try{if(!isFS())await (DE.requestFullscreen||DE.webkitRequestFullscreen).call(DE,{navigationUI:'hide'});
+  if(screen.orientation&&screen.orientation.lock){try{side?await screen.orientation.lock('landscape'):screen.orientation.unlock()}catch(e){}}}catch(e){}$('ov').classList.remove('on')}
+async function exitFS(){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}$('ov').classList.remove('on')}
+$('fsB').onclick=()=>{SFX.click();
+  if(!canFS){card(`<h2>Play sideways</h2><p style="font-size:44px;margin:4px 0">📱↔️</p><p>Just turn your phone on its side and Cooking Anita switches to a wide layout. Make sure rotation lock is off.</p><p>For full screen on iPhone, add <b>Game Room</b> to your Home Screen (Share, then Add to Home Screen) and open it from there.</p><button class="big" data-k="close">OK</button>`);return}
+  card(`<h2>Screen</h2><button class="big" id="fsUp">⛶ Full screen</button><br><br><button class="big" id="fsSide">📱↔️ Full screen, sideways</button><br><br>${isFS()?'<button class="big alt" id="fsOff">Exit full screen</button><br><br>':''}<p style="font-size:14px">You can also just turn your phone on its side.</p><button class="big alt" data-k="close">Close</button>`);
+  $('fsUp').onclick=()=>goFS(false);$('fsSide').onclick=()=>goFS(true);if($('fsOff'))$('fsOff').onclick=exitFS};
 addEventListener('themechange',()=>applyKitchen());
 showHome();
 window.__ca={howTo,GAMES,R,anita,P,setV:v=>{ANV=v},party:v=>{PARTY=v},get RUN(){return RUN},cook,demo:(g,st,ri)=>{RUN={r:R[ri],i:ri,lvl:0,tops:[],scores:[]};show("play");GAMES[g](st,R[ri])}};
