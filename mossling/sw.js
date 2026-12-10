@@ -1,5 +1,5 @@
 // Keeps Mossling playable offline: fresh copy when online, saved copy when not.
-const C='mossling-v2';
+const C='mossling-v3';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','../theme.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'])));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.startsWith('mossling')).map(k=>caches.delete(k)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
