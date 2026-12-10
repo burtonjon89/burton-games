@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#4a3aa8" data-dark="#15112e">
 <title>Cosmic Jellies</title>
+<script src="../birthday.js"></script>
 <script src="../theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -41,6 +42,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2p
 .card .how div{margin:3px 0}
 .card .big{font:800 40px/1 'Baloo 2',sans-serif;color:var(--ink);margin:6px 0}
 .btn{min-height:48px;border-radius:14px;border:0;background:#ff7a6b;color:#fff;font:800 17px Nunito,sans-serif;padding:0 20px;cursor:pointer;margin:4px;box-shadow:0 3px 0 #c9503f;text-decoration:none;display:inline-grid;place-items:center}
+.btn.bday{background:linear-gradient(120deg,#ff8fb8,#c04bd6);box-shadow:0 3px 0 #8a2f9e}
 .btn.alt{background:#ece8ff;color:var(--ink);box-shadow:0 3px 0 #c9c0ee}
 .btn.small{min-height:40px;font-size:14px;padding:0 14px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:8px}
@@ -149,6 +151,10 @@ function drawJelly(row,x,y,f,t){const k=KINDS[row],look=Math.max(-1.2,Math.min(1
     eye(0,0,4.6,look*1.3);
     ctx.fillStyle='#ff6f9133';ctx.beginPath();ctx.arc(-8,4,2.5,0,7);ctx.arc(8,4,2.5,0,7);ctx.fill();
   }
+  if(bday){const hy=k.name==='Puff'?-9:k.name==='Zip'?-7:-7,hc=['#ffd166','#b388ff','#06d6a0','#4cc9f0'][(row+Math.round(x/36))%4];
+    ctx.fillStyle=hc;ctx.beginPath();ctx.moveTo(-5,hy);ctx.lineTo(0,hy-12);ctx.lineTo(5,hy);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-2.7,hy-5);ctx.lineTo(2.7,hy-5);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,hy-12,2,0,7);ctx.fill()}
   ctx.restore()}
 
 /* ---------- the rocket ---------- */
@@ -194,13 +200,15 @@ function drawBg(t){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.
   ctx.fillStyle=P.crater;[[40,7,6],[130,10,4],[220,6,7],[310,11,5]].forEach(([x,y,r])=>{ctx.beginPath();ctx.ellipse(x,groundY+y,r*1.6,r*.6,0,0,7);ctx.fill()})}
 
 /* ---------- game state ---------- */
+/* Anita's birthday wave: one heart of jellies in party hats */
+let bday=false;const HEART=['.XX..XX.','XXXXXXXX','XXXXXXXX','.XXXXXX.','..XXXX..'];
 let state='menu',score=0,lives=3,wave=1,nextLife=1000,t=0;
 let J=[],fx=0,fy=0,dir=1,stepT=0,frame=0,alive=0;
 let shots=[],goo=[],parts=[],pops=[],comet=null,cometT=18,fireT=1.5,cool=0,triple=0,banner=0,invT=0,deadT=0;
 const ship={x:W/2,tx:W/2};
-function newWave(){J=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)J.push({r,c,on:true});alive=J.length;
+function newWave(){J=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)J.push({r,c,on:true});alive=J.length;if(bday){J.forEach(j=>j.on=HEART[j.r][j.c]==='X');alive=J.filter(j=>j.on).length}
   fx=(W-(COLS-1)*SX)/2;fy=64+Math.min(wave-1,5)*10;dir=1;stepT=0;shots=[];goo=[];comet=null;cometT=14+Math.random()*10;fireT=1.6;makeRocks();banner=1.6}
-function newGame(){score=0;lives=3;wave=1;nextLife=1000;triple=0;invT=0;deadT=0;ship.x=ship.tx=W/2;parts=[];pops=[];newWave();hud();state='play';hideCard()}
+function newGame(b){bday=!!b;score=0;lives=3;wave=1;nextLife=1000;triple=0;invT=0;deadT=0;ship.x=ship.tx=W/2;parts=[];pops=[];newWave();hud();state='play';hideCard()}
 const jx=j=>fx+j.c*SX,jy=j=>fy+j.r*SY;
 function hud(){$('sc').textContent=score;$('lv').textContent='❤️ '+Math.max(0,lives);$('lv').setAttribute('aria-label',lives+' lives')}
 function addScore(n){score+=n;if(score>=nextLife){nextLife+=1500;if(lives<5){lives++;SFX.life();pops.push({x:ship.x,y:playerY-30,txt:'+1 ❤️',a:1.4})}}hud()}
@@ -217,7 +225,7 @@ addEventListener('keydown',e=>{const k=e.key;
   if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=true;else if(k==='ArrowRight'||k==='d'||k==='D')keys.r=true;
   else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){kfire=true;if(state==='play')e.preventDefault()}
   else if((k==='p'||k==='P'||k==='Escape')&&(state==='play'||state==='pause')){state==='play'?pause():resume()}
-  else if(k==='Enter'&&(state==='menu'||state==='over')){AC();newGame()}
+  else if(k==='Enter'&&(state==='menu'||state==='over')){AC();newGame(state==='over'&&bday)}
   else return;AC()});
 addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=false;else if(k==='ArrowRight'||k==='d'||k==='D')keys.r=false;else if(k===' '||k==='ArrowUp'||k==='w'||k==='W')kfire=false});
 $('pz').onclick=()=>{AC();state==='play'?pause():state==='pause'?resume():0};
@@ -250,6 +258,7 @@ function step(dt){t+=dt;
       if(comet&&Math.abs(comet.x-s.x)<18&&Math.abs(comet.y-s.y)<11){const pts=[50,100,150][Math.random()*3|0];burst(comet.x,comet.y,'#ffd166',26,120);pops.push({x:comet.x,y:comet.y+14,txt:'+'+pts+' ✨ triple shot!',a:1.6});addScore(pts);triple=9;SFX.bonus();comet=null;gone=true;break}
       for(let g=goo.length-1;g>=0;g--){const b=goo[g];if(Math.abs(b.x-s.x)<6&&Math.abs(b.y-s.y)<9){goo.splice(g,1);burst(b.x,b.y,b.col,6,50);gone=true;break}}}
     if(gone)shots.splice(i,1)}
+  if(alive===0&&bday)return bdayWin();
   if(alive===0){wave++;addScore(50);SFX.wave();newWave();pops.push({x:W/2,y:H*.45+26,txt:'+50 wave bonus',a:1.5});return}
   // formation march: faster as fewer jellies are left
   stepT-=dt;const iv=(.05+.55*alive/J.length)/(1+.1*(wave-1));
@@ -272,10 +281,14 @@ function step(dt){t+=dt;
   // bonus comet
   if(comet){comet.x+=comet.v*dt;if(comet.x<-30||comet.x>W+30)comet=null}
   else if((cometT-=dt)<=0&&alive>6){const l=Math.random()<.5;comet={x:l?-24:W+24,y:30,v:l?75:-75};cometT=16+Math.random()*12;SFX.comet()}}
+function bdayWin(){state='over';S.bday=1;if(score>S.best)S.best=score;save();SFX.wave();burst(W/2,H*.4,'#ff8fb8',60,200);window.GRBirthday&&GRBirthday.confetti(3000);
+  showCard(`<h2>🎂 Happy Birthday, Anita!</h2><p>You popped every party jelly 🎉</p><div class="big">⭐ ${score}</div>
+  <div class="row"><button class="btn bday" id="go">Party again</button><button class="btn alt" id="nm">Normal game</button></div><div class="row"><a class="btn alt small" href="../">🏠 All games</a></div>`);
+  $('go').onclick=()=>{AC();newGame(true)};$('nm').onclick=()=>{AC();newGame()}}
 function hit(){lives--;hud();SFX.hurt();burst(ship.x,playerY,'#ffd166',30,140);burst(ship.x,playerY,'#ff5d73',20,100);deadT=1.4;triple=0;shots=[]}
 function gameOver(){state='over';SFX.over();const nb=score>S.best;if(nb){S.best=score;save()}
   showCard(`<h2>Moon Base needs you!</h2><p>The jellies got through on wave ${wave}.</p><div class="big">⭐ ${score}</div>${nb&&score?'<span class="nb">New best!</span>':`<p>Best: ${S.best}</p>`}
-  <div class="row"><button class="btn" id="go">Play again</button><a class="btn alt" href="../">All games</a></div>`);$('go').onclick=()=>{AC();newGame()};$('go').focus()}
+  <div class="row"><button class="btn" id="go">Play again</button><a class="btn alt" href="../">All games</a></div>`);const b=bday;$('go').onclick=()=>{AC();newGame(b)};$('go').focus()}
 
 /* ---------- draw ---------- */
 function draw(){if(!P)return;ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*offX,0);drawBg(t);
@@ -291,24 +304,24 @@ function draw(){if(!P)return;ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*offX,0
   for(const p of parts){ctx.globalAlpha=Math.max(0,p.a);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
   ctx.textAlign='center';ctx.fillStyle=P.text;
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.a*2);ctx.font="800 14px 'Baloo 2',Nunito,sans-serif";ctx.fillText(p.txt,Math.max(70,Math.min(W-70,p.x)),p.y)}ctx.globalAlpha=1;
-  if(state!=='menu'){ctx.textAlign='left';ctx.font="800 13px Nunito,sans-serif";ctx.globalAlpha=.8;ctx.fillText('Wave '+wave,8,16);ctx.textAlign='right';ctx.fillText('Best '+Math.max(S.best,score),W-8,16);ctx.globalAlpha=1}
-  if(banner>0&&state==='play'){ctx.textAlign='center';ctx.globalAlpha=Math.min(1,banner*2);ctx.font="800 34px 'Baloo 2',sans-serif";ctx.fillStyle='#fff';ctx.shadowColor='#0006';ctx.shadowBlur=6;ctx.fillText('Wave '+wave,W/2,H*.45);ctx.shadowBlur=0;ctx.globalAlpha=1}}
+  if(state!=='menu'){ctx.textAlign='left';ctx.font="800 13px Nunito,sans-serif";ctx.globalAlpha=.8;ctx.fillText(bday?'🎂 Party wave':'Wave '+wave,8,16);ctx.textAlign='right';ctx.fillText('Best '+Math.max(S.best,score),W-8,16);ctx.globalAlpha=1}
+  if(banner>0&&state==='play'){ctx.textAlign='center';ctx.globalAlpha=Math.min(1,banner*2);ctx.font=`800 ${bday?24:34}px 'Baloo 2',sans-serif`;ctx.fillStyle='#fff';ctx.shadowColor='#0006';ctx.shadowBlur=6;ctx.fillText(bday?'Happy Birthday Anita!':'Wave '+wave,W/2,H*.45);ctx.shadowBlur=0;ctx.globalAlpha=1}}
 
 /* ---------- cards ---------- */
 function showCard(h){$('card').innerHTML=h;$('ov').hidden=false}
 function hideCard(){$('ov').hidden=true}
 const sndLabel=()=>S.mute?'🔇 Sound off':'🔊 Sound on';
-function menu(){state='menu';J=[];newWave();banner=0;for(const j of J)if(Math.random()<.2)j.on=false;
+function menu(){state='menu';bday=false;J=[];newWave();banner=0;for(const j of J)if(Math.random()<.2)j.on=false;
   showCard(`<h2>Cosmic Jellies</h2><p>Wobbly space jellies are drifting down toward Moon Base. Pop them before they land!</p>
   <div class="how"><div>👆 <b>Slide your finger</b> anywhere to steer. Your rocket fires while you touch.</div><div>⌨️ <b>← →</b> to move, <b>Space</b> to fire.</div><div>🪨 Hide behind the moon rocks. ✨ Hit the shooting star for triple shot!</div></div>
-  ${S.best?`<p>Best score: <b>${S.best}</b></p>`:''}<div class="row"><button class="btn" id="go">Play</button></div>
+  ${S.best?`<p>Best score: <b>${S.best}</b></p>`:''}<div class="row"><button class="btn" id="go">Play</button><button class="btn bday" id="bd">🎂 Anita's Party</button></div>
   <div class="row"><button class="btn alt small" id="snd">${sndLabel()}</button><button class="btn alt small" id="thm">${GRTheme.label()}</button></div>`);
-  wire()}
+  wire();$('bd').onclick=()=>{AC();newGame(true)}}
 function pause(){if(state!=='play')return;state='pause';ptr=null;kfire=false;keys={};$('pz').textContent='▶';
   showCard(`<h2>Paused</h2><p>Wave ${wave} · ⭐ ${score}</p><div class="row"><button class="btn" id="go">Keep playing</button></div>
   <div class="row"><button class="btn alt small" id="rs">↻ Start over</button><a class="btn alt small" href="../">🏠 All games</a></div>
   <div class="row"><button class="btn alt small" id="snd">${sndLabel()}</button><button class="btn alt small" id="thm">${GRTheme.label()}</button></div>`);
-  wire();$('go').onclick=resume;$('rs').onclick=()=>{$('pz').textContent='❚❚';newGame()}}
+  wire();$('go').onclick=resume;$('rs').onclick=()=>{$('pz').textContent='❚❚';newGame(bday)}}
 function resume(){if(state!=='pause')return;state='play';$('pz').textContent='❚❚';hideCard();last=performance.now()}
 function wire(){if($('go'))$('go').onclick=()=>{AC();newGame()};
   $('snd').onclick=e=>{S.mute=!S.mute;save();e.target.textContent=sndLabel();if(!S.mute)tone(880,880,.1,'triangle',.06)};

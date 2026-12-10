@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#3d8fd6">
 <title>Car Park Jam</title>
+<script src="../birthday.js"></script>
 <script src="../theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -62,6 +63,7 @@ button:focus-visible{outline:3px solid #22303d;outline-offset:2px}
 /* map */
 #map{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#8fcf7a}
 .hero{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 4px 0 #0002;display:flex;gap:12px;align-items:center}
+.hero.bday{margin-top:10px;width:100%;border:0;font:inherit;text-align:left;cursor:pointer;background:linear-gradient(120deg,#ff8fb8,#c04bd6);color:#fff}.hero.bday .cake{font-size:46px;flex:none}
 .hero svg{width:64px;height:64px;flex:none}.hero h2{margin:0;font:800 22px/1.1 'Baloo 2',sans-serif}.hero p{margin:2px 0 0;font-size:14px}
 .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .lv{aspect-ratio:1;border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #0002;font:800 20px 'Baloo 2',sans-serif;color:var(--ink);cursor:pointer;position:relative}
@@ -197,7 +199,7 @@ function occ(cars,cols,rows){const g=new Int16Array(cols*rows).fill(-1);cars.for
 function pathFree(c,g,cols,rows){const [dx,dy]=DV[c.dir],cs=cellsOf(c);let [x,y]=dx>0||dy>0?cs[cs.length-1]:cs[0];let n=0;
   for(;;){x+=dx;y+=dy;if(x<0||y<0||x>=cols||y>=rows)return Infinity;if(g[y*cols+x]>=0&&g[y*cols+x]!==c.id)return n;n++}}
 function params(L){return{cols:Math.min(9,5+Math.floor((L-1)/4)),rows:Math.min(12,6+Math.floor((L-1)/2)),ncol:Math.min(8,3+Math.floor((L-1)/3)),longP:L<3?0:.22,hidP:L<5?0:Math.min(.28,.04*(L-4)),mix:L<3?1:L<9?2:3,holes:L<3?.2:L<8?.06:.02}}
-function gen(L){const r=rng(L*92821+17),p=params(L),{cols,rows}=p;
+function gen(L){const B=L==='bday',r=rng(B?20261210:L*92821+17),p=B?{...params(9),ncol:4,hidP:.08,mix:2}:params(L),{cols,rows}=p;
   /* each new car must have a clear way out past the cars already placed,
      so driving them out in reverse order always works */
   const cars=[];const g=new Int16Array(cols*rows).fill(-1);const target=Math.round(cols*rows*(1-p.holes)/2.15);
@@ -211,7 +213,7 @@ function gen(L){const r=rng(L*92821+17),p=params(L),{cols,rows}=p;
   while(live.length){const gg=occ(live,cols,rows);const free=live.filter(c=>pathFree(c,gg,cols,rows)===Infinity);
     const c=free[Math.floor(r()*free.length)];R.push(c);live=live.filter(o=>o!==c)}
   cars.forEach((c,i)=>{c.id=i});
-  const palette=shuffle(CK.slice(),r).slice(0,p.ncol);
+  const palette=B?['pink','purple','yellow','cyan']:shuffle(CK.slice(),r).slice(0,p.ncol);
   cars.forEach(c=>{c.color=palette[Math.floor(r()*palette.length)];c.seats=c.len===3?6:4});
   const g0=occ(cars,cols,rows);cars.forEach(c=>{c.hidden=pathFree(c,g0,cols,rows)!==Infinity&&r()<p.hidP});
   /* queue: passengers arrive in the order cars can be freed, mixed between a few cars at a time */
@@ -222,9 +224,9 @@ function gen(L){const r=rng(L*92821+17),p=params(L),{cols,rows}=p;
 let G=null,cell=40;
 function start(L){
   const lv=gen(L);G={...lv,qi:0,park:Array(lv.slots).fill(null),extra:1,busy:false,over:false,moving:0,anim:0};
-  show('play');$('ttl').textContent='Level '+L;$('ov').classList.remove('on');$('nsp').textContent=G.extra;
+  show('play');$('ttl').textContent=L==='bday'?"🎂 Anita's Party":'Level '+L;$('ov').classList.remove('on');$('nsp').textContent=G.extra;
   drawQueue();layout();drawLot();layout();drawBoard();requestAnimationFrame(()=>{if(G){layout();drawLot();drawBoard()}});
-  say(L===1?'Tap a car with a clear road out':`${G.cars.length} cars to clear`,2200);
+  say(L==='bday'?'Everyone’s off to Anita’s party! 🎉':L===1?'Tap a car with a clear road out':`${G.cars.length} cars to clear`,2200);
 }
 function layout(){if(!G)return;const w=$('boardw').clientWidth-16,h=$('boardw').clientHeight-16;cell=Math.floor(Math.min(w/G.cols,h/G.rows));
   const b=$('board');b.style.width=cell*G.cols+'px';b.style.height=cell*G.rows+'px';$('gridbg').style.backgroundSize=`${cell}px ${cell}px`;
@@ -321,7 +323,10 @@ $('space').onclick=()=>{if(!G||G.over)return;if(G.park.length>=10){say('That’s
 $('retry').onclick=()=>{if(G){SFX.click();start(G.L)}};
 
 /* ---------- end of a level ---------- */
-function win(){if(G.over)return;G.over=true;const first=!P.done.includes(G.L);const gain=first?20+G.L*2:5;if(first)P.done.push(G.L);P.coins+=gain;P.best=Math.max(P.best,G.L);save();setCoins();SFX.win();confetti();
+function win(){if(G.over)return;G.over=true;
+  if(G.L==='bday'){const first=!P.bday,gain=first?100:10;P.bday=1;P.coins+=gain;save();setCoins();SFX.win();confetti();window.GRBirthday&&GRBirthday.confetti(3000);
+    return card(`<h2>🎂 Happy Birthday, Anita!</h2><p>Everyone made it to the party 🎉</p><p class="gain"><i class="coin"></i> +${gain} coins</p><button class="btn" data-k="retry">Play again</button> <button class="btn alt" data-k="map">Levels</button>`)}
+  const first=!P.done.includes(G.L);const gain=first?20+G.L*2:5;if(first)P.done.push(G.L);P.coins+=gain;P.best=Math.max(P.best,G.L);save();setCoins();SFX.win();confetti();
   card(`<h2>Level ${G.L} cleared!</h2><p>Everyone got a ride 🚗</p><p class="gain"><i class="coin"></i> +${gain} coins</p><button class="btn" data-k="next">Next level</button> <button class="btn alt" data-k="map">Levels</button>`)}
 function card(h){$('card').innerHTML=h;$('ov').classList.add('on')}
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;SFX.click();const k=b.dataset.k;
@@ -337,10 +342,11 @@ function show(v){$('map').hidden=v!=='map';$('play').hidden=v!=='play'}
 function showMap(){G=null;show('map');$('ov').classList.remove('on');$('ttl').textContent='Car Park Jam';setCoins();
   const next=P.best+1,n=Math.max(HANDMADE,next+4);
   $('map').innerHTML=`<div class="hero"><svg viewBox="0 0 100 200" style="transform:rotate(90deg)">${carArt(2,'red',false)}</svg><div><h2>Car Park Jam</h2><p>Tap cars out of the jam and give everyone at the stop a ride.</p></div></div>
+   <button class="hero bday" data-l="bday"><span class="cake">🎂</span><div><h2>Anita's Party</h2><p>${P.bday?'Done! Drive everyone again any time':'Special birthday jam · 100 coins'}</p></div></button>
    <div class="grid5">${Array.from({length:n},(_,i)=>{const L=i+1,done=P.done.includes(L),lock=L>next;return `<button class="lv${done?' done':''}${L===next?' next':''}${lock?' lock':''}" data-l="${L}">${L}</button>`}).join('')}</div>
    ${P.best>=HANDMADE?'<div class="soon"><b>You’ve beaten all the starter levels!</b><br>Bonus levels keep coming, each one a fresh jam.</div>':''}`;
   const nx=$('map').querySelector('.next');nx&&nx.scrollIntoView({block:'center'})}
-$('map').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;AC();const L=+b.dataset.l;if(L>P.best+1){SFX.bump();return}SFX.click();start(L)});
+$('map').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;AC();if(b.dataset.l==='bday'){SFX.click();return start('bday')}const L=+b.dataset.l;if(L>P.best+1){SFX.bump();return}SFX.click();start(L)});
 $('menu').onclick=()=>{SFX.click();if(G&&!G.over&&G.qi>0)card(`<h2>Leave this level?</h2><p>You’ll lose your progress on it.</p><button class="btn" data-k="leave">Leave</button> <button class="btn alt" data-k="close">Keep playing</button>`);else showMap()};
 showMap();
 window.__cpj={gen,get G(){return G},tapCar,pathFree,occ};

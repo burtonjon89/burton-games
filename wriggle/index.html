@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#3d4a3a" data-dark="#0e110d">
 <title>Wriggle</title>
+<script src="../birthday.js"></script>
 <script src="../theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -88,6 +89,8 @@ const $=id=>document.getElementById(id);
 const KEY='wriggle';
 let S={speed:4,maze:0,best:{},mute:false,games:0};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+/* on the birthday itself, open on the cake maze once */
+if(window.GRBirthday&&GRBirthday.isToday()&&S.bdayShown!==new Date().getFullYear()){S.maze=5;S.bdayShown=new Date().getFullYear()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- sound: little square-wave beeps, like a phone buzzer ---------- */
@@ -135,7 +138,9 @@ const MAZES=[
  {name:'OPEN',wrap:true,start:8},
  {name:'TUNNEL',start:8,walls:()=>{const w=[];for(let x=4;x<=17;x++)w.push([x,4],[x,12]);return w}},
  {name:'CROSS',start:1,walls:()=>{const w=[];for(let y=2;y<=14;y++)if(y<7||y>9)w.push([10,y],[11,y]);for(let x=3;x<=18;x++)if(x<8||x>13)w.push([x,8]);return w}},
- {name:'RING',start:2,walls:()=>{const w=[];for(let x=5;x<=16;x++)if(x<10||x>11)w.push([x,5],[x,11]);for(let y=6;y<=10;y++)if(y!==8)w.push([5,y],[16,y]);return w}}];
+ {name:'RING',start:2,walls:()=>{const w=[];for(let x=5;x<=16;x++)if(x<10||x>11)w.push([x,5],[x,11]);for(let y=6;y<=10;y++)if(y!==8)w.push([5,y],[16,y]);return w}},
+ /* Anita's birthday maze: a two-tier cake with candles. Eat 10 snacks for a birthday message. */
+ {name:'CAKE',start:2,party:10,walls:()=>{const w=[];for(let x=8;x<=13;x++)w.push([x,9],[x,10]);for(let x=6;x<=15;x++)for(let y=11;y<=13;y++)w.push([x,y]);[9,12].forEach(x=>w.push([x,7],[x,8]));return w}}];
 const SPEED_MS=[0,400,320,255,205,165,135,110,90,72];
 
 /* ---------- game state ---------- */
@@ -168,6 +173,7 @@ function step(){
  if(isWall(x,y)||onSnake(x,y,!eats&&grow===0))return die();
  snake.unshift({x,y});
  if(eats){score+=S.speed;eaten++;grow++;SFX.eat();food=randFree();
+   if(M().party&&eaten===M().party){mode='party';dieT=0;SFX.best();buzz([40,40,40]);window.GRBirthday&&GRBirthday.confetti(3000)}
    if(!food){food=null;return win()}
    if(eaten%5===0&&!bonus){const p=randFree(true);if(p)bonus={x:p.x,y:p.y,kind:Math.floor(Math.random()*CRIT.length),t:22};SFX.pop()}}
  if(bonus&&y===bonus.y&&(x===bonus.x||x===bonus.x+1)){score+=S.speed*3+bonus.t;bonus=null;grow++;SFX.bonus();buzz(20)}
@@ -275,13 +281,14 @@ function drawMenu(){
  const rows=['PLAY','SPEED < '+S.speed+' >','MAZE < '+M().name+' >'];
  rows.forEach((r,i)=>{const y=ROWY()[i];if(i===sel){rect(3,y-2,W-6,9);text(r,'c',y,1,0)}else text(r,'c',y)});
  text('BEST '+pad4(best()),'c',62+m);
- if(Math.floor(clock/600)%2)text('PRESS OK','c',70+m);
+ if(Math.floor(clock/600)%2)text(M().party&&Math.floor(clock/1200)%2?'FOR ANITA!':'PRESS OK','c',70+m);
 }
 function render(){
  clear();
  if(mode==='menu')drawMenu();
  else if(mode==='play')drawGame();
  else if(mode==='dying')drawGame(Math.floor(dieT/160)%2===0);
+ else if(mode==='party'){drawGame();box(['HAPPY','BIRTHDAY','ANITA!'],20+MY())}
  else if(mode==='pause'){drawGame();box(['PAUSED','OK  GO ON','<  QUIT'],24+MY())}
  else if(mode==='over'){drawGame();box(['GAME OVER','SCORE '+pad4(score),newBest?(Math.floor(clock/300)%2?'NEW BEST!':''):'BEST '+pad4(best()),'OK  AGAIN','<  MENU'],16+MY())}
 }
@@ -317,6 +324,7 @@ function frame(t){
  const dt=Math.min(100,lastT?t-lastT:16);lastT=t;clock+=dt;
  if(mode==='play'){acc+=dt;const ms=SPEED_MS[S.speed];while(acc>=ms&&mode==='play'){acc-=ms;step()}}
  else if(mode==='dying'){dieT+=dt;if(dieT>1300)mode='over'}
+ else if(mode==='party'){dieT+=dt;if(dieT>3500){mode='play';acc=0}}
  render();present();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

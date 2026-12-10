@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ff9f68">
+<script src="../birthday.js"></script>
 <script src="../theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -99,6 +100,7 @@ button:focus-visible{outline:3px solid #2b2433;outline-offset:2px}
 .sw i{width:30px;height:30px;border-radius:8px;display:block;border:1px solid #0002}.sw small{color:#c98b57}
 .sw.sel{border-color:var(--coral);box-shadow:0 0 0 2px #ff7a6b55}
 .daily{display:flex;align-items:center;gap:12px;border:0;border-radius:16px;padding:10px 14px;background:linear-gradient(120deg,#ffd166,#ff9f43);color:#2b2433;font:700 14px Nunito,sans-serif;text-align:left;cursor:pointer;box-shadow:0 4px 0 #e08a2e}
+.daily.bday{background:linear-gradient(120deg,#ff8fb8,#c04bd6);color:#fff;box-shadow:0 4px 0 #8a2f9e;margin-top:8px;width:100%}
 .daily svg{width:52px;height:52px;flex:none;background:#fff8;border-radius:12px}.daily b{font-size:18px}
 .lv.bonus{background:#fffaf0}.lv .bt{font-size:11px;color:#5c7cfa}
 .soon{background:#fff;border:2px dashed var(--coral);border-radius:16px;padding:12px;text-align:center;font-size:14px;margin:4px 0}
@@ -354,6 +356,8 @@ function mixTheme(r){const pk=()=>LV[Math.floor(r()*HAND)],w=pk(),f=pk(),v=pk(),
    th:{wp:w.th.wp,w2:w.th.w2,wain:w.th.wain,base:w.th.base,tint:w.th.tint,fl:f.th.fl,f2:f.th.f2,win:v.th.win,wx:v.th.wx,wy:v.th.wy,ww:v.th.ww,wh:v.th.wh,cur:v.th.cur,round:v.th.round,
      deco:(d.th.deco||[]).filter(x=>!['sign','shopSign','rafters'].includes(x)),rug:fu.rug?1:0}}}
 function level(id){
+  if(id==='bday')return{name:'Party Room',wall:'#ffd6e5',floor:'#c99a68',rug:'#ffd166',awn:'#c04bd6',acc:'#ff7a6b',furn:'sofa',kinds:['cupcake','candy','lollipop','donut','cookie','teddy','cup','plate'],
+    th:{wp:'candy',w2:'#fff4f8',fl:'boards',win:'day',wx:200,ww:200,cur:'#c04bd6',deco:['bunting','lights','frames']},id,total:96,seed:20261210};
   if(id==='daily'){const d=today(),r=rng(d.seed);const b=LV[Math.floor(r()*HAND)];return{...b,...mixTheme(r),id,name:'Daily Room',kinds:pickN(ALLK,8,r),total:110,seed:d.seed}}
   if(id<HAND)return{...LV[id],id,total:id<12?60+id*6:128+(id-12)*2,seed:id*7919+101};
   const r=rng(id*31337+7),b=LV[Math.floor(r()*HAND)];
@@ -612,6 +616,7 @@ function win(){
     h=`<h2>Beat the clock!</h2><p>${G.L.name} in <b>${fmt(secs)}</b>${best?` · best ${fmt(Math.min(best,secs))}`:''}</p>`}
   else if(G.id==='daily'){const d=today().k;if(P.daily!==d){const y=new Date(Date.now()-864e5),yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;P.streak=P.daily===yk?P.streak+1:1;P.daily=d;gain=30+Math.min(P.streak,7)*5}else gain=5;
     h=`<h2>Daily room done!</h2><p>${P.streak>1?`🔥 ${P.streak}-day streak!`:'Come back tomorrow for a new room.'}</p>`}
+  else if(G.id==='bday'){gain=50;P.bday=1;h=`<h2>🎂 Happy Birthday, Anita!</h2><p>The party room is spotless. Time for cake!</p>`;window.GRBirthday&&GRBirthday.confetti(3000)}
   else{const st=G.kid||G.used===0?3:G.used===1?2:1;gain=10+st*5;P.stars[G.id]=Math.max(P.stars[G.id]||0,st);
     h=`<h2>${G.kid?'🎉 Great job!':G.L.name+' tidied!'}</h2><div class="stars">${[1,2,3].map(i=>i<=st?'★':'<i>★</i>').join('')}</div>${st<3?'<p>Finish without boosters for 3 stars</p>':''}`;
     if(G.id===HAND-1&&!G.kid)extra=`<div class="soon"><b>You tidied every room in the house!</b><br>New hand-made rooms are on the way. Until then, bonus rooms keep coming, and there's a fresh Daily Room every day.</div>`}
@@ -646,13 +651,14 @@ function showMap(){
   $('app').dataset.who=who;
   $('map').innerHTML=`<div class="who"><button data-who="kids" class="${kid()?'on':''}">🧸 Kids</button><button data-who="grown" class="${kid()?'':'on'}">🏠 Grown-up</button></div>
    <button class="daily" data-l="daily"><svg viewBox="-42 -42 84 84">${D.lollipop('#ffd166')}</svg><span><b>Daily Room</b><br>${dd?'Done today! Play again for practice':'A new heap every day · bonus coins'}${P.streak>1?` · 🔥 ${P.streak}`:''}</span></button>
+   <button class="daily bday" data-l="bday"><svg viewBox="-42 -42 84 84">${D.cupcake('#ff8fb8')}</svg><span><b>🎂 Anita's Party</b><br>${P.bday?'Tidied! Play again any time':'Special birthday room · 50 coins'}</span></button>
    <div class="grid">${Array.from({length:shown},(_,i)=>{const L=level(i),lock=!unlocked(i),st=P.stars[i]||0,bonus=i>=HAND,k=L.kinds[0];
      return `<button class="lv${lock?' lock':''}${bonus?' bonus':''}" data-l="${i}"><span class="n">${i+1}</span><svg viewBox="-42 -42 84 84" style="background:${L.wall}">${lock?'<path d="M-12-2v-8a12 12 0 0 1 24 0v8" stroke="#9a8c80" stroke-width="5" fill="none"/><rect x="-16" y="-2" width="32" height="24" rx="4" fill="#9a8c80"/>':D[k](PAL[k]?PAL[k][1]||PAL[k][0]:0)}</svg>${L.name}<span class="st">${[1,2,3].map(j=>j<=st?'★':'<i>★</i>').join('')}</span>${P.best[i]?`<span class="bt">⏱ ${fmt(P.best[i])}</span>`:''}</button>`}).join('')}</div>
    ${n>=HAND&&!kid()?'<div class="soon"><b>More hand-made rooms are coming soon!</b><br>Bonus rooms keep going until then.</div>':''}`;
 }
 $('map').addEventListener('click',e=>{const w=e.target.closest('button[data-who]');if(w){AC();if(w.dataset.who==='kids'&&!kid()){SFX.click();setWho('kids')}else if(w.dataset.who==='grown'&&kid()){SFX.click();setWho('grown')}return}
   const b=e.target.closest('[data-l]');if(!b)return;SFX.click();const v=b.dataset.l;
-  if(v==='daily')return start('daily');const i=+v;if(!unlocked(i)){SFX.blocked();return}
+  if(v==='daily')return start('daily');if(v==='bday')return start('bday');const i=+v;if(!unlocked(i)){SFX.blocked();return}
   if(P.stars[i]&&!kid())card(`<h2>${level(i).name}</h2><p>How do you want to play?</p><button class="btn" data-k="play" data-l="${i}">Classic</button> <button class="btn" data-k="timed" data-l="${i}" style="background:#5c7cfa;box-shadow:0 3px 0 #3b5bdb">⏱ Beat the clock</button>${P.best[i]?`<p style="margin-top:8px">Best time ${fmt(P.best[i])}</p>`:''}<br><button class="btn alt" data-k="close">Back</button>`);
   else start(i)});
 /* ---------- my house ---------- */
