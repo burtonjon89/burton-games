@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cooking Anita">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#ef6f5e">
+<meta name="theme-color" content="#f27f9a">
 <title>Cooking Anita</title>
 <script src="../theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,7 +18,7 @@
 <style>
 /* Cooking Anita: Anita walks you through each recipe as a run of quick kitchen
    mini-games. Warm tiled kitchen, chunky buttons, Anita always on screen. */
-:root{--ink:#3a2a24;--coral:#ef6f5e;--cream:#fff8ee;--mint:#5ec4a8;--gold:#f2b632}
+:root{--ink:#3a2a24;--coral:#f27f9a;--cream:#fff8ee;--mint:#5ec4a8;--gold:#f2b632}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
@@ -26,7 +26,7 @@ body{background:#5a3328;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--in
 .app{height:var(--app-h,100dvh);width:min(100vw,calc(var(--app-h,100dvh)*.62));margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;
  background:#f7efe2 repeating-linear-gradient(90deg,transparent 0 47px,#e9dcc7 47px 49px),#f7efe2;background-size:auto;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) max(env(safe-area-inset-bottom),12px) env(safe-area-inset-left)}
-.top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#ff8b7a,#ef6f5e 55%,#e35a48);border-bottom:4px solid #2a1d18;color:#fff;z-index:3}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#ff9fb4,#f27f9a 55%,#e8677f);border-bottom:4px solid #2a1d18;color:#fff;z-index:3}
 .top h1{flex:1;margin:0;font:800 22px/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{min-width:44px;height:44px;border-radius:12px;border:0;background:#fff3;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -34,16 +34,18 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .scroll{overflow:auto;padding:12px}
 /* home */
 .hello{display:flex;align-items:flex-end;gap:6px;padding:8px 12px 0}
-.hello svg{width:140px;height:168px;flex:none}
-.bubble{position:relative;background:#fff;border-radius:18px;padding:10px 14px;border:3px solid #2a1d18;box-shadow:0 4px 0 #2a1d1840;font-weight:800;margin-bottom:40px}
+.hello{position:relative}.hello svg{width:140px;height:168px;flex:none}
+.spk{position:absolute;pointer-events:none;color:#ffc94d;font-size:18px;animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25;transform:scale(.7) rotate(20deg)}}
+.bubble{position:relative;background:#fff;border-radius:22px;padding:10px 14px;border:3px solid #2a1d18;box-shadow:0 4px 0 #2a1d1840;font-weight:800;margin-bottom:40px}
 .bubble::after{content:"";position:absolute;left:-13px;bottom:14px;width:16px;height:16px;background:#fff;border-left:3px solid #2a1d18;border-bottom:3px solid #2a1d18;transform:rotate(45deg)}
 .btnrow{display:flex;gap:8px;padding:6px 12px}
-.big{flex:1;min-height:52px;border-radius:16px;border:3px solid #2a1d18;background:linear-gradient(#ff8b7a,#ef6f5e 60%,#de5444);color:#fff;font:800 17px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 #2a1d18,inset 0 3px 0 #ffffff55;text-shadow:0 2px 0 #0004}
+.big{flex:1;min-height:52px;border-radius:20px;border:3px solid #2a1d18;background:linear-gradient(#ff9fb4,#f27f9a 60%,#e8677f);color:#fff;font:800 17px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 #2a1d18,inset 0 3px 0 #ffffff55;text-shadow:0 2px 0 #0004}
 .big.alt{background:linear-gradient(#fff,#f3ebe0);color:var(--ink);text-shadow:none}
 .big:active{translate:0 2px;box-shadow:0 2px 0 #0002}
 .book{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 12px 16px}
-.rc{border:3px solid #2a1d18;border-radius:18px;background:#fff;box-shadow:0 4px 0 #2a1d18;padding:8px 8px 10px;cursor:pointer;font:800 15px 'Baloo 2',sans-serif;color:var(--ink);position:relative;text-align:center}
-.rc svg{width:100%;height:auto;aspect-ratio:1;display:block;border-radius:12px;background:repeating-linear-gradient(45deg,#ffe7b3 0 14px,#ffdd9a 14px 28px);border:2px solid #2a1d1830}
+.rc{border:3px solid #2a1d18;border-radius:22px;background:#fff;box-shadow:0 4px 0 #2a1d18;padding:8px 8px 10px;cursor:pointer;font:800 15px 'Baloo 2',sans-serif;color:var(--ink);position:relative;text-align:center}
+.rc svg{width:100%;height:auto;aspect-ratio:1;display:block;border-radius:14px;background:radial-gradient(circle,#ffffffb0 3px,transparent 4px) 0 0/22px 22px,linear-gradient(160deg,#ffe3ec,#fff0d6);border:2px solid #2a1d1830}
 .rc .md{position:absolute;right:8px;top:8px;width:28px;height:28px}
 .rc.lock{opacity:.5}.rc.lock svg{filter:grayscale(1) brightness(1.1)}
 .rc .st{display:block;font:700 12px Nunito,sans-serif;color:#8a7466}
@@ -85,7 +87,7 @@ html[data-theme=dark] .news{background:#4a3a1c;color:#fff1cf}
 @keyframes cf{to{transform:translate(var(--dx),105dvh) rotate(var(--r))}}
 @keyframes bob{50%{transform:translateY(-4px)}}
 .bob{animation:bob 1.6s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.card,.pop,.bob{animation:none}}
+@media(prefers-reduced-motion:reduce){.card,.pop,.bob,.spk{animation:none}}
 /* dark mode: evening kitchen; the cooking scenes stay bright so food is easy to see */
 html[data-theme=dark] {--ink:#f3e6dc}
 html[data-theme=dark] body{background:#1a1210}
@@ -168,42 +170,59 @@ const sndUI=()=>{$('snd').textContent=muted?'🔇':'🔊'};
 $('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('ca-mute',muted?'1':'0')}catch(e){}sndUI();SFX.click()};sndUI();
 
 /* ---------- save ---------- */
-const DEF_LOOK={skin:'#efc6a2',hair:'#1e1512',style:'swept',eyes:'almond',glasses:0,apron:'#ef6f5e',top:'#b98fc4',hat:0,lips:'#c9706a',kitchen:'cream'};
+const DEF_LOOK={eyecol:'#6b3f22',skin:'#efc6a2',hair:'#1e1512',style:'swept',eyes:'almond',glasses:0,apron:'#ef6f5e',top:'#b98fc4',hat:0,lips:'#c9706a',kitchen:'cream'};
 let P={medals:{},look:{...DEF_LOOK},seen:0,stars:0,daily:''};try{const d=JSON.parse(localStorage.getItem('cooking-anita')||'null');if(d)P=Object.assign(P,d,{look:{...DEF_LOOK,...(d.look||{})}})}catch(e){}
 const save=()=>{try{localStorage.setItem('cooking-anita',JSON.stringify(P))}catch(e){}};
 
 /* ---------- Anita ---------- */
 function anita(mood='smile',L=P.look){
-  const s=L.skin,h=L.hair,shade='#0000001f';
-  const back={long:`<path d="M44 92q-6 70 6 112h100q12-42 6-112z" fill="${h}"/>`,curly:[...Array(9)].map((_,i)=>`<circle cx="${50+i*12.5}" cy="${150+Math.sin(i)*6}" r="16" fill="${h}"/>`).join('')+`<path d="M46 90q-6 50 4 70h100q10-20 4-70z" fill="${h}"/>`,
-    ponytail:`<path d="M150 70q40 20 24 90q-8 20-20 6q10-50-14-70z" fill="${h}"/>`,
-    swept:`<path d="M136 128q34 12 30 66q-2 14-14 8q6-40-24-58z" fill="${h}"/>`,bob:`<path d="M44 90q-4 50 6 72h100q10-22 6-72z" fill="${h}"/>`,bun:''}[L.style]||'';
-  const front={bun:`<circle cx="100" cy="34" r="22" fill="${h}"/><path d="M46 96q0-56 54-56t54 56q-20-24-54-26q-34 2-54 26z" fill="${h}"/>`,
-    long:`<path d="M46 100q0-60 54-60t54 60q-16-30-40-34q-12 14-40 14q-20 4-28 20z" fill="${h}"/>`,
-    bob:`<path d="M44 108q0-68 56-68t56 68q-4-30-24-40q-18 10-56 8q-24 8-32 32z" fill="${h}"/>`,
-    curly:[...Array(11)].map((_,i)=>{const a=Math.PI*(1.05+i*.09);return `<circle cx="${100+58*Math.cos(a)}" cy="${98+52*Math.sin(a)}" r="15" fill="${h}"/>`}).join('')+`<path d="M52 90q0-44 48-44t48 44q-24-18-48-18t-48 18z" fill="${h}"/>`,
-    swept:`<path d="M46 108Q40 42 100 40Q160 42 154 108Q150 72 128 62Q112 56 100 56Q88 56 72 62Q50 72 46 108z" fill="${h}"/><path d="M100 41v15" stroke="#0004" stroke-width="2"/><path d="M50 92q-6 22 2 40M150 92q6 22-2 40" stroke="${h}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-    ponytail:`<path d="M46 98q0-58 54-58t54 58q-14-26-54-28q-24 0-38 12q-10 6-16 16z" fill="${h}"/><circle cx="150" cy="74" r="7" fill="${L.apron}"/>`}[L.style]||'';
-  const eyes=mood==='happy'?`<path d="M70 104q8-9 16 0M114 104q8-9 16 0" stroke="#2a1d18" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
-    :mood==='wow'?`<circle cx="78" cy="104" r="9" fill="#2a1d18"/><circle cx="122" cy="104" r="9" fill="#2a1d18"/><circle cx="81" cy="100" r="3.5" fill="#fff"/><circle cx="125" cy="100" r="3.5" fill="#fff"/><path d="M60 86l6 4M140 86l-6 4" stroke="${h}" stroke-width="3" stroke-linecap="round"/>`
-    :mood==='fix'?`<path d="M68 104q10-8 20 0" stroke="#2a1d18" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M112 104q10-8 20 0" stroke="#2a1d18" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M150 70l8-10M160 80l12-4M146 60l2-12" stroke="#f2b632" stroke-width="4" stroke-linecap="round"/>`
-    :mood==='oops'?`<path d="M70 104h16" stroke="#2a1d18" stroke-width="4.5" stroke-linecap="round"/><circle cx="122" cy="104" r="7" fill="#2a1d18"/><circle cx="124" cy="101" r="2.5" fill="#fff"/><path d="M150 82q6 10 0 16q-6-6 0-16z" fill="#8fd3f4"/>`
-    :L.eyes==='almond'?`<path d="M69 105q9-9 18 0q-9 5-18 0zM113 105q9-9 18 0q-9 5-18 0z" fill="#2a1d18"/><circle cx="80" cy="102" r="1.8" fill="#fff"/><circle cx="124" cy="102" r="1.8" fill="#fff"/><path d="M68 104q10-10 20-1M112 103q10-9 20 1" stroke="#2a1d18" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
-    :`<ellipse cx="78" cy="104" rx="6.5" ry="8" fill="#2a1d18"/><ellipse cx="122" cy="104" rx="6.5" ry="8" fill="#2a1d18"/><circle cx="80" cy="101" r="2.5" fill="#fff"/><circle cx="124" cy="101" r="2.5" fill="#fff"/>`;
-  const brows=mood==='fix'?`<path d="M66 86l22 8M112 94l22-8" stroke="${h}" stroke-width="5" stroke-linecap="round"/>`:mood==='oops'?`<path d="M68 88l18 4M114 92l18-4" stroke="${h}" stroke-width="4" stroke-linecap="round"/>`:`<path d="M68 90q10-6 20 0M112 90q10-6 20 0" stroke="${h}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  const mouth=mood==='fix'?`<path d="M82 124q18 16 36 0" fill="#fff" stroke="#7a2d2a" stroke-width="4"/><path d="M84 125h32" stroke="#7a2d2a" stroke-width="2"/>`:mood==='happy'||mood==='wow'?`<path d="M84 126q16 22 32 0z" fill="#7a2d2a"/><path d="M90 133q10 6 20 0" fill="#e8807a"/>`:mood==='oops'?`<path d="M88 132q6-6 12 0t12 0" stroke="#7a2d2a" stroke-width="4" fill="none" stroke-linecap="round"/>`:`<path d="M86 126q14 12 28 0" stroke="${L.lips}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  const glasses=L.glasses===1?`<g fill="#fff3" stroke="#3a2a24" stroke-width="3.5"><circle cx="78" cy="104" r="15"/><circle cx="122" cy="104" r="15"/><path d="M93 104q7-5 14 0" fill="none"/></g>`:L.glasses===2?`<g fill="#fff3" stroke="#3a2a24" stroke-width="3.5"><rect x="62" y="92" width="32" height="24" rx="6"/><rect x="106" y="92" width="32" height="24" rx="6"/><path d="M94 102h12" fill="none"/></g>`:'';
-  const hat=L.hat?`<path d="M58 70q-16-30 12-36q6-22 30-18q24-4 30 18q28 6 12 36z" fill="#fff"/><rect x="60" y="62" width="80" height="16" rx="5" fill="#fff"/><path d="M60 72h80" stroke="#e6ddd0" stroke-width="3"/>`:'';
-  const party=PARTY?`<g transform="rotate(-12 100 40)"><path d="M76 56L104 -6L130 56z" fill="#f27fb4"/><path d="M84 38l36 0M92 20l22 0" stroke="#ffd166" stroke-width="6"/><circle cx="96" cy="46" r="3" fill="#5c7cfa"/><circle cx="114" cy="30" r="3" fill="#5ec4a8"/><circle cx="104" cy="-8" r="9" fill="#ffd166"/></g>`:'';
+  /* cute anime look: big glossy eyes, jagged fringe, rosy cheeks, soft round chin */
+  const s=L.skin,h=L.hair,ec=L.eyecol||'#6b3f22',shade='#0000001f',sh='#ffffff5c';
+  const back={long:`<path d="M40 96q-10 70 4 112h112q14-42 4-112z" fill="${h}"/>`,
+    curly:[...Array(9)].map((_,i)=>`<circle cx="${48+i*13}" cy="${152+Math.sin(i)*6}" r="17" fill="${h}"/>`).join('')+`<path d="M42 92q-6 50 4 72h108q10-22 4-72z" fill="${h}"/>`,
+    ponytail:`<path d="M150 66q46 16 30 96q-8 22-22 8q12-54-14-76z" fill="${h}"/>`,
+    swept:`<path d="M138 120q36 14 30 70q-2 14-14 8q6-42-24-60z" fill="${h}"/>`,
+    bob:`<path d="M40 92q-6 52 6 76h108q12-24 6-76z" fill="${h}"/>`,bun:''}[L.style]||'';
+  const fringe=`<path d="M40 114Q34 34 100 32Q166 34 160 114Q156 96 151 86Q147 95 141 97Q137 82 129 72Q123 87 115 90Q108 78 100 68Q92 78 85 90Q77 87 71 72Q63 82 59 97Q53 95 49 86Q44 96 40 114Z" fill="${h}"/>`;
+  const swept=`<path d="M40 114Q34 34 100 32Q166 34 160 114L154 90Q146 66 118 62L104 86L96 66Q70 76 58 98L48 88Z" fill="${h}"/>`;
+  const locks=(a,b)=>`<path d="M44 96q-8 ${a} 4 ${b}l12-4q-8-${b-20} -2-${b-10}z" fill="${h}"/><path d="M156 96q8 ${a} -4 ${b}l-12-4q8-${b-20} 2-${b-10}z" fill="${h}"/>`;
+  const front={bun:`<circle cx="100" cy="28" r="22" fill="${h}"/><circle cx="92" cy="20" r="6" fill="${sh}"/>${fringe}${locks(30,50)}`,
+    long:fringe+locks(50,86),bob:fringe+locks(34,60),
+    curly:[...Array(11)].map((_,i)=>{const a=Math.PI*(1.05+i*.09);return `<circle cx="${100+60*Math.cos(a)}" cy="${98+56*Math.sin(a)}" r="15" fill="${h}"/>`}).join('')+fringe,
+    swept:swept+locks(40,60),
+    ponytail:fringe+locks(30,50)+`<circle cx="150" cy="66" r="8" fill="${L.apron}"/><circle cx="147" cy="63" r="2.5" fill="#fff8"/>`}[L.style]||fringe;
+  const shine=`<path d="M64 56Q100 40 136 56" stroke="${sh}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M76 50l-4 9M126 50l4 9" stroke="${sh}" stroke-width="4" stroke-linecap="round"/>`;
+  const round=L.eyes==='round',rx=round?16:18,ry=round?21:18,ey=115;
+  const eye=(cx,side,big=0)=>{const r1=rx+big,r2=ry+big;return `<ellipse cx="${cx}" cy="${ey}" rx="${r1}" ry="${r2}" fill="#fff"/>
+    <ellipse cx="${cx}" cy="${ey+2}" rx="${r1*.8}" ry="${r2*.9}" fill="${ec}"/><ellipse cx="${cx}" cy="${ey-4}" rx="${r1*.8}" ry="${r2*.5}" fill="#0000002e"/>
+    <ellipse cx="${cx}" cy="${ey+3}" rx="${r1*.38}" ry="${r2*.46}" fill="#1e1512"/><ellipse cx="${cx}" cy="${ey+r2*.6}" rx="${r1*.5}" ry="3" fill="#fff" opacity=".4"/>
+    <circle cx="${cx-r1*.35}" cy="${ey-r2*.35}" r="${5+big*.4}" fill="#fff"/><circle cx="${cx+r1*.35}" cy="${ey+r2*.3}" r="2.6" fill="#fff"/>
+    <path d="M${cx-r1-2} ${ey+2}Q${cx-r1} ${ey-r2-1} ${cx} ${ey-r2-1}Q${cx+r1} ${ey-r2-1} ${cx+r1+2} ${ey+2}" stroke="#2a1d18" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M${cx+side*(r1+1)} ${ey-r2*.4}l${side*7} -5M${cx+side*(r1-2)} ${ey-r2*.75}l${side*6} -7" stroke="#2a1d18" stroke-width="3.5" stroke-linecap="round"/>`};
+  const closed=(cx)=>`<path d="M${cx-14} ${ey+4}Q${cx} ${ey-12} ${cx+14} ${ey+4}" stroke="#2a1d18" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M${cx-15} ${ey}l-5 -3M${cx+15} ${ey}l5 -3" stroke="#2a1d18" stroke-width="3" stroke-linecap="round"/>`;
+  const sparkle=(x,y,r)=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}z" fill="#ffd166"/>`;
+  const eyes=mood==='happy'?closed(76)+closed(124)
+    :mood==='wow'?eye(76,-1,2)+eye(124,1,2)+sparkle(52,84,9)+sparkle(150,80,7)
+    :mood==='fix'?eye(76,-1)+eye(124,1)+`<path d="M60 92l26 8M140 92l-26 8" stroke="#2a1d18" stroke-width="5" stroke-linecap="round"/><path d="M152 66l8-10M162 78l12-4M146 56l2-12" stroke="#f2b632" stroke-width="4" stroke-linecap="round"/>`
+    :mood==='oops'?`<path d="M66 104l16 8-16 8M134 104l-16 8 16 8" stroke="#2a1d18" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 84q7 11 0 18q-7-7 0-18z" fill="#8fd3f4"/>`
+    :eye(76,-1)+eye(124,1);
+  const mouth=mood==='fix'?`<path d="M90 140q10 10 20 0z" fill="#fff" stroke="#7a2d2a" stroke-width="3"/>`
+    :mood==='happy'||mood==='wow'?`<path d="M90 138q10 16 20 0z" fill="#b8434a"/><path d="M94 145q6 4 12 0q-6-5-12 0z" fill="#ff8fa3"/>`
+    :mood==='oops'?`<path d="M92 144q4-4 8 0t8 0" stroke="#7a2d2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+    :`<path d="M93 139q4 5 7 0q3 5 7 0" stroke="${L.lips}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const blush=[64,136].map(x=>`<ellipse cx="${x}" cy="138" rx="12" ry="6.5" fill="#ff8fa3" opacity=".55"/><path d="M${x-7} 140l3-5M${x-1} 140l3-5M${x+5} 140l3-5" stroke="#ff6b81" stroke-width="1.8" stroke-linecap="round"/>`).join('');
+  const glasses=L.glasses===1?`<g fill="#fff2" stroke="#3a2a24" stroke-width="3.5"><circle cx="76" cy="${ey}" r="21"/><circle cx="124" cy="${ey}" r="21"/><path d="M97 ${ey-2}q3-4 6 0" fill="none"/></g>`:L.glasses===2?`<g fill="#fff2" stroke="#3a2a24" stroke-width="3.5"><rect x="54" y="${ey-18}" width="44" height="34" rx="9"/><rect x="102" y="${ey-18}" width="44" height="34" rx="9"/><path d="M98 ${ey-4}h4" fill="none"/></g>`:'';
+  const hat=L.hat?`<path d="M56 64q-16-30 12-36q6-22 32-18q26-4 32 18q28 6 12 36z" fill="#fff"/><rect x="58" y="56" width="84" height="16" rx="6" fill="#fff"/><path d="M58 66h84" stroke="#e6ddd0" stroke-width="3"/><path d="M100 36q-6-6 0-10q6 4 0 10z" fill="#f27fb4"/>`:'';
+  const party=PARTY?`<g transform="rotate(-12 100 36)"><path d="M76 52L104 -10L130 52z" fill="#f27fb4"/><path d="M84 34l36 0M92 16l22 0" stroke="#ffd166" stroke-width="6"/><circle cx="96" cy="42" r="3" fill="#5c7cfa"/><circle cx="114" cy="26" r="3" fill="#5ec4a8"/><circle cx="104" cy="-12" r="9" fill="#ffd166"/></g>`:'';
   return `<g filter="url(#ink2)">${back}
-   <path d="M30 240q0-56 70-60q70 4 70 60z" fill="${L.top}"/><path d="M30 240q0-56 70-60q70 4 70 60z" fill="${shade}" opacity=".3"/>
-   <rect x="88" y="152" width="24" height="32" fill="${s}"/><path d="M88 168q12 8 24 0v10q-12 6-24 0z" fill="${shade}"/>
-   <path d="M56 240v-44q0-12 14-14h60q14 2 14 14v44z" fill="${L.apron}"/><path d="M70 182l-10-18M130 182l10-18" stroke="${L.apron}" stroke-width="6"/><rect x="80" y="208" width="40" height="24" rx="6" fill="#fff" opacity=".35"/><path d="M84 206h32" stroke="#fff" stroke-width="3" opacity=".5"/>
-   <ellipse cx="46" cy="108" rx="9" ry="12" fill="${s}"/><ellipse cx="154" cy="108" rx="9" ry="12" fill="${s}"/><circle cx="46" cy="122" r="3.5" fill="#f2b632"/><circle cx="154" cy="122" r="3.5" fill="#f2b632"/>
-   <ellipse cx="100" cy="104" rx="54" ry="58" fill="${s}"/>
-   ${front}${hat}${party}
-   <circle cx="66" cy="122" r="9" fill="#f08a8a" opacity=".4"/><circle cx="134" cy="122" r="9" fill="#f08a8a" opacity=".4"/>
-   ${brows}${eyes}<path d="M98 112q-3 6 2 8" stroke="#0003" stroke-width="3" fill="none" stroke-linecap="round"/>${mouth}${glasses}</g>`;
+   <path d="M34 240q0-56 66-60q66 4 66 60z" fill="${L.top}"/><circle cx="46" cy="204" r="16" fill="${L.top}"/><circle cx="154" cy="204" r="16" fill="${L.top}"/><path d="M34 240q0-56 66-60q66 4 66 60z" fill="${shade}" opacity=".25"/>
+   <rect x="90" y="156" width="20" height="28" fill="${s}"/><path d="M90 170q10 7 20 0v8q-10 5-20 0z" fill="${shade}"/>
+   <path d="M58 240v-42q0-12 14-14h56q14 2 14 14v42z" fill="${L.apron}"/><path d="M72 184l-10-18M128 184l10-18" stroke="${L.apron}" stroke-width="6"/><path d="M58 198q42 10 84 0" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-dasharray="5 4"/>
+   <path d="M100 232q-16-11-13-20q5-8 13-1q8-7 13 1q3 9-13 20z" fill="#fff" opacity=".75"/>
+   <ellipse cx="44" cy="114" rx="9" ry="12" fill="${s}"/><ellipse cx="156" cy="114" rx="9" ry="12" fill="${s}"/><circle cx="44" cy="128" r="3.5" fill="#f2b632"/><circle cx="156" cy="128" r="3.5" fill="#f2b632"/>
+   <path d="M44 100Q44 48 100 46Q156 48 156 100Q156 142 126 160Q100 172 74 160Q44 142 44 100Z" fill="${s}"/>
+   ${blush}${front}${shine}${hat}${party}
+   ${eyes}<path d="M100 134l-2 3" stroke="#0004" stroke-width="2.5" stroke-linecap="round"/><g transform="translate(0 4)">${mouth}</g>${glasses}</g>`;
 }
 let PARTY=false;
 const setCoach=(mood,text)=>{$('coachA').innerHTML=anita(mood);if(text!=null){$('say').textContent=text;$('say').classList.remove('pop');void $('say').offsetWidth;$('say').classList.add('pop')}};
@@ -241,7 +260,11 @@ function foodShape(f){const w=f.w,h=f.h;
 /* ---------- dishes (also used on the recipe cards) ---------- */
 const plate=(c='#fff')=>`<ellipse cx="200" cy="230" rx="170" ry="120" fill="#0001"/><ellipse cx="200" cy="220" rx="165" ry="115" fill="${c}"/><ellipse cx="200" cy="220" rx="130" ry="88" fill="none" stroke="#e8ddcc" stroke-width="4"/>`;
 const bowl=(c='#fff',fill='#e98a3a')=>`<ellipse cx="200" cy="300" rx="120" ry="30" fill="#0002"/><path d="M50 190q10 130 150 130t150-130z" fill="${c}"/><ellipse cx="200" cy="190" rx="150" ry="52" fill="${c}"/><ellipse cx="200" cy="192" rx="132" ry="42" fill="${fill}"/>`;
-const dishSVG=id=>INK(DISH[id]());
+/* every dish gets a little kawaii face */
+const FACEAT={pancakes:[200,250],chocpancakes:[200,250],stirfry:[200,262],fruitsalad:[200,262],soup:[200,262],rice:[200,262],curry:[200,262],cococurry:[200,262],dumplings:[200,262],
+ pizza:[200,250],hawaiian:[200,250],omelette:[200,205],mushomelette:[200,214],cookies:[200,262],burger:[200,254],lasagna:[200,321,.7],gelatocake:[200,212],curryrice:[118,236,.8],cake:[200,200],bdaycake:[200,222]};
+const kawaii=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="-20" cy="10" rx="9" ry="5" fill="#ff8fa3" opacity=".6"/><ellipse cx="20" cy="10" rx="9" ry="5" fill="#ff8fa3" opacity=".6"/><ellipse cx="-14" cy="0" rx="4.5" ry="6" fill="#2a1d18"/><ellipse cx="14" cy="0" rx="4.5" ry="6" fill="#2a1d18"/><circle cx="-12.5" cy="-2.5" r="1.8" fill="#fff"/><circle cx="15.5" cy="-2.5" r="1.8" fill="#fff"/><path d="M-6 7q3 4 6 0q3 4 6 0" stroke="#2a1d18" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+const dishSVG=id=>INK(DISH[id]())+(FACEAT[id]?kawaii(...FACEAT[id]):'');
 const DISH={
  pancakes:()=>plate()+[0,1,2,3].map(i=>`<ellipse cx="200" cy="${250-i*22}" rx="110" ry="40" fill="#c98a3c"/><ellipse cx="200" cy="${244-i*22}" rx="106" ry="36" fill="#e9b05a"/>`).join('')+`<path d="M130 170q70 30 140 0q-10 40-30 60q-40 10-80 0q-20-20-30-60z" fill="#b5651d" opacity=".55"/>`,
  stirfry:()=>bowl('#2f3a4a','#c97b2f')+[...Array(16)].map((_,i)=>`<rect x="${100+(i*53)%200}" y="${170+(i*29)%40}" width="30" height="9" rx="4" fill="${['#f08a24','#e0453a','#3e9a4f','#f6d24a'][i%4]}" transform="rotate(${i*37} ${115+(i*53)%200} ${174+(i*29)%40})"/>`).join(''),
@@ -341,7 +364,7 @@ $('back').onclick=()=>{SFX.click();if(screen==='play'&&RUN&&!RUN.done){card(`<h2
 function showHome(){RUN&&RUN.stop&&RUN.stop();RUN=null;PARTY=isBday();show('home');$('ttl').textContent='Cooking Anita';
   const golds=MAIN.filter(m=>P.medals[m.id]>=3).length,DI=dailyIdx();applyKitchen();
   const lines=['What shall we cook today?','I’m hungry already!','Aprons on, let’s go!','Pick a recipe, any recipe!'];
-  $('home').innerHTML=`<div class="scroll" style="padding:0"><div class="hello"><svg viewBox="0 0 200 240" class="bob">${anita('happy')}</svg><div class="bubble">${isBday()?'It’s my birthday today! 🎂 Will you bake my birthday cake with me?':P.seen?lines[Math.floor(Math.random()*lines.length)]:'Hi! I’m Anita. Let’s cook something yummy together!'}</div></div>
+  $('home').innerHTML=`<div class="scroll" style="padding:0"><div class="hello"><span class="spk" style="left:8px;top:14px">✦</span><span class="spk" style="left:132px;top:6px;animation-delay:.8s;color:#ff8fa3">♥</span><span class="spk" style="left:120px;top:120px;animation-delay:1.5s">✧</span><svg viewBox="0 0 200 240" class="bob">${anita('happy')}</svg><div class="bubble">${isBday()?'It’s my birthday today! 🎂 Will you bake my birthday cake with me?':P.seen?lines[Math.floor(Math.random()*lines.length)]:'Hi! I’m Anita. Let’s cook something yummy together!'}</div></div>
    <div class="btnrow"><button class="big alt" id="toEdit">✏️ Dress up Anita</button><button class="big alt" id="toHelp">❓ How to play</button></div>
    <p style="margin:2px 14px 6px;font-weight:800;text-align:center">⭐ ${points()} medal points${P.daily===today()?' · today’s special done ✓':''}</p>
    <div class="book">${R.map((r,i)=>{if(r.variantOf&&!unlocked(i))return '';const lock=!unlocked(i),m=P.medals[r.id],has=m!=null,tr=(P.trophies||{})[r.id];const dly=!lock&&i===DI;return `<button class="rc${lock?' lock':''}${r.bonus?' bonus':''}" data-r="${i}" ${dly?'style="box-shadow:0 0 0 4px #f2b632,0 4px 0 #e2d3bd"':''}>${dly?'<span style="position:absolute;left:6px;top:6px;background:#f2b632;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">⭐ Today’s special</span>':''}<svg viewBox="0 0 400 400">${dishSVG(r.dish)}</svg>${has?medalSVG(m).replace('class="medal"','class="md"'):''}${tr?'<span style="position:absolute;right:38px;top:8px;font-size:22px">🏆</span>':''}${r.birthday?`<span style="position:absolute;left:6px;bottom:52px;background:#f27fb4;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🎂 ${isBday()?'Birthday today!':'Birthday special'}</span>`:''}${r.variantOf?'<span style="position:absolute;left:6px;bottom:52px;background:#9c6bd6;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">✨ Variation</span>':''}${lock?'🔒 ':''}${r.name}<span class="st">${lock?(r.gold?`${r.why} (${golds}/${MAIN.length})`:r.bonus?r.why:'Finish the one before'):has?MEDN[m]+(m?' medal':'')+(tr?' · 🏆':''):r.steps.filter(x=>x.g!=='extra').length+' steps'}</span></button>`}).join('')}</div></div>`;
@@ -360,6 +383,7 @@ const OPTS=[
  {k:'hair',n:'Hair colour',o:['#1e1512','#3b2418','#6b3f22','#a0522d','#d9a44a','#e8d3a0','#9a9a9a'],sw:1},
  {k:'style',n:'Hairstyle',o:[['swept','Swept back'],['bun','Bun'],['long','Long'],['bob','Bob'],['curly','Curly'],['ponytail','Ponytail']]},
  {k:'eyes',n:'Eyes',o:[['almond','Almond'],['round','Round']]},
+ {k:'eyecol',n:'Eye colour',o:['#6b3f22','#2a1d18','#a8742c','#3f7fd0','#3e9a6a','#9c6bd6',['#e0607e',4]],sw:1},
  {k:'glasses',n:'Glasses',o:[[0,'None'],[1,'Round'],[2,'Square']]},
  {k:'lips',n:'Lips',o:['#c9706a','#d0605e','#b8434a','#e58c84','#8a4a3a'],sw:1},
  {k:'top',n:'Top',o:['#b98fc4','#e8d6c0','#f2a7c3','#8fb8de','#ffffff',['#3a4a6b',4],['#f2b632',8]],sw:1},
@@ -623,7 +647,7 @@ function timingGame(o){return new Promise(res=>{let i=0,a=0,dir=1,raf,scores=[],
 
 addEventListener('themechange',()=>applyKitchen());
 showHome();
-window.__ca={GAMES,R,get RUN(){return RUN},cook,demo:(g,st,ri)=>{RUN={r:R[ri],i:ri,lvl:0,tops:[],scores:[]};show("play");GAMES[g](st,R[ri])}};
+window.__ca={GAMES,R,anita,P,get RUN(){return RUN},cook,demo:(g,st,ri)=>{RUN={r:R[ri],i:ri,lvl:0,tops:[],scores:[]};show("play");GAMES[g](st,R[ri])}};
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
