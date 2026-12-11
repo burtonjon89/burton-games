@@ -8,6 +8,7 @@
      GRMusic.mood('play'|'calm'|'hype')   optional: calm = soft, no drums; hype = a bit faster and busier
      GRMusic.tempo(1.1)         optional speed multiplier
      GRMusic.watch(()=>mood)    optional: checks the game's state twice a second
+   The Game Room's 🎵 Game music setting can turn music off, or off from 9 PM to 7 AM (the default).
    Preview: add ?music=<style> to a game's address to hear another style, ?xmas=1 for the Christmas version. */
 (function(){
 'use strict';
@@ -248,7 +249,10 @@ function Player(ctx,dest,name,opt){
 const styleName=qs.get('music')||(me&&me.dataset.style)||'kitchen';
 let ctx=null,master=null,player=null,timer=null,muted=false,musicOn=true,mood='play',tmul=1,started=false;
 const xmasOn=()=>{try{return !!(window.GRXmas&&GRXmas.isOn())}catch(e){return false}};
-const want=()=>!muted&&musicOn&&!document.hidden&&qs.get('music')!=='off';
+/* Game Room setting 'gr-music': 'on', 'night' (the default: no music 9 PM to 7 AM) or 'off' */
+const pref=()=>{try{return localStorage.getItem('gr-music')||'night'}catch(e){return 'night'}};
+const quiet=()=>{const p=pref();if(p==='off')return true;if(p!=='night'||qs.get('music'))return false;const h=new Date().getHours();return h>=21||h<7};
+const want=()=>!muted&&musicOn&&!document.hidden&&qs.get('music')!=='off'&&!quiet();
 function level(){if(!master)return;const t=ctx.currentTime,v=want()?(mood==='calm'?.7:1):0;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(v,t,v?.6:.08)}
 function update(){
   if(!ctx)return;level();
@@ -264,6 +268,7 @@ function begin(){
 const wake=()=>{if(ctx)update();else if(navigator.userActivation&&navigator.userActivation.isActive)begin()};
 ['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,begin,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',update);
+setInterval(()=>{if(ctx&&want()!==!!timer)update()},30000);// fade out at 9 PM, back at 7 AM
 
 window.GRMusic={
   style:styleName,STYLES,
