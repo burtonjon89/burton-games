@@ -3,7 +3,7 @@
    World units are blocks. x runs right, y runs up, the ground is at y=0.
    The runner moves right at SPEED blocks a second; one button does everything. */
 (function(root){
-const SPEED=10, DT=1/240;
+const SPEED=10, DT=1/240, COYOTE=.07, TAPBUF=.1;
 /* Forms: hop (tap/hold to jump), glide (hold to rise), roll (tap to flip gravity),
    zip (hold = up at 45°, let go = down), puff (each tap is a little puff upwards). */
 const FORMS={
@@ -43,7 +43,7 @@ function makeLevel(def){
 /* ---------- the runner ---------- */
 function newState(L){
   return {x:-1,y:0,vy:0,u:1,form:L.start,lo:0,hi:Infinity,ground:true,held:false,buf:false,
-    padCool:0,orbCool:0,dead:false,won:false,rot:0,t:0,jumps:0,ev:null};
+    padCool:0,orbCool:0,coy:0,tap:0,dead:false,won:false,rot:0,t:0,jumps:0,ev:null};
 }
 const clone=s=>Object.assign({},s,{ev:null});
 
@@ -55,14 +55,19 @@ function circleBox(cx,cy,r,x,y,w,h){const dx=cx-Math.max(x,Math.min(cx,x+w)),dy=
 function step(L,s,hold){
   if(s.dead||s.won)return s;
   const F=FORMS[s.form], sz=F.size, u=s.u;
-  if(hold&&!s.held)s.buf=true;
+  const pressed=hold&&!s.held;
+  if(pressed)s.buf=true;
   if(!hold)s.buf=false;
-  s.held=hold;
   s.padCool=Math.max(0,s.padCool-DT);s.orbCool=Math.max(0,s.orbCool-DT);
+  /* forgiveness: a hop still works just after running off an edge (coy), and a quick
+     tap just before landing is remembered (tap), so near-misses count */
+  s.coy=s.ground?COYOTE:Math.max(0,s.coy-DT);
+  s.tap=pressed?TAPBUF:Math.max(0,s.tap-DT);
+  s.held=hold;
   let ev=null;
   switch(s.form){
     case 'hop':
-      if(s.ground&&hold){s.vy=u*F.jump;s.ground=false;s.buf=false;s.jumps++;ev='jump'}
+      if((s.ground||s.coy>0)&&(hold||s.tap>0)){s.vy=u*F.jump;s.ground=false;s.coy=0;s.tap=0;s.buf=false;s.jumps++;ev='jump'}
       s.vy-=u*F.g*DT; if(s.vy*u<-F.maxFall)s.vy=-u*F.maxFall; break;
     case 'glide':
       s.vy+=(hold?u:-u)*F.acc*DT; s.vy=Math.max(-F.maxV,Math.min(F.maxV,s.vy)); break;
@@ -103,7 +108,7 @@ function step(L,s,hold){
       const hy=o.dn?o.y-.35:o.y;
       if(s.padCool===0&&overlap(s.x,s.y,sz,sz,o.x+.1,hy,.8,.35)){s.padCool=.12;ev='pad';bounce(s,o.k,1.35)}
     } else if(o.t==='o'){
-      if(s.buf&&s.orbCool===0&&circleBox(o.x+.5,o.y+.5,.75,s.x,s.y,sz,sz)){s.orbCool=.15;s.buf=false;ev='orb';bounce(s,o.k,1);s.ground=false;ground=false}
+      if(s.buf&&s.orbCool===0&&circleBox(o.x+.5,o.y+.5,.95,s.x,s.y,sz,sz)){s.orbCool=.15;s.buf=false;ev='orb';bounce(s,o.k,1);s.ground=false;ground=false}
     } else if(o.t==='f'){
       if(px+sz/2<o.x+.5&&s.x+sz/2>=o.x+.5&&(s.form!==o.form||s.lo!==o.lo||s.hi!==o.hi)){
         const was=s.form;s.form=o.form;s.lo=o.lo;s.hi=o.hi;ev='portal';
@@ -142,8 +147,8 @@ const LEVELS=[
   k.block(28,0,3,1); k.block(30,0,3,1); k.spike(30,0,1,-2);
   k.block(33,0,2,1); k.block(34,0,2,2); k.block(35,0,2,3);
   k.spike(36,0,3,1);
-  k.spike(40,0,1); k.pad(43,'y'); k.block(44,0,2,4); k.block(45,0,4,1,0); k.spike(45,1,1,1.5);
-  k.orb(49.6,2.5); k.spike(49,0,3,1);
+  k.spike(40,0,1); k.pad(43,'y',0,false,1.5); k.block(44,0,9,2,-1); k.spike(45,2,1,0.5);
+  k.orb(49.6,2.5); k.spike(49,0,2,1.5);
   k.spike(53,0,2); k.spike(55,0,2); k.spike(57,0,1);
   k.block(60,0,2,1); k.block(61,0,2,2); k.spike(62,0,2,-1.5);
   k.spike(66); k.spike(67); k.spike(68,0,2);
@@ -160,8 +165,8 @@ const LEVELS=[
   k.form(40,'hop');
   k.spike(43,0,3); k.orb(42.7,2.6);
   k.spike(46,0,3); k.orb(45.7,2.6);
-  k.block(50,0,2,1); k.block(51,0,6,2); k.spike(52,2,1,1);k.spike(53,2,1,2);
-  k.pad(56,'p'); k.spike(56,0,3,2);
+  k.block(50,0,3,1); k.block(51,0,6,2); k.spike(52,2,1,1);k.spike(53,2,1,2);
+  k.pad(56,'y',0,false,.5); k.spike(56,0,3,2.5);
   k.form(60,'glide',0,9);
   k.block(63,0,3,3); k.block(63,6,3,3);
   k.block(66,2,3,1); k.spike(66,3,3);
@@ -216,7 +221,7 @@ const LEVELS=[
  look:{sky:['#4d4a63','#2b2940'],hill:['#3b3850','#24223a'],ground:'#14131f',top:'#ffcf5a',block:'#2e2c44',edge:'#ffcf5a',spike:'#ffcf5a',bg:'bolt'},
  music:{root:45,scale:'minor',prog:[0,5,3,4],seed:77,drum:'drive',lead:'run'},
  build(k){
-  k.spike(4,0,2); k.spike(6,0,3); k.block(9,0,2,1); k.block(10,0,2,2); k.spike(11,0,3,1);
+  k.spike(4,0,2); k.spike(6,0,3); k.block(9,0,3,1); k.block(10,0,2,2); k.spike(11,0,3,1);
   k.orb(14.6,2.6); k.spike(14,0,4);
   k.form(17,'glide',0,8);
   k.block(19,0,2,3); k.block(19,6,2,2); k.block(22,3,2,5); k.block(24.5,0,2,4); k.saw(27,6,1.2); k.saw(28.5,2,1.2);
@@ -266,7 +271,7 @@ const LEVELS=[
   k.spike(25,0,2); k.spikeDn(26,7,1,2); k.spike(27,0,3,1);
   k.block(30,0,4,2); k.block(30,5,4,2);
   k.form(35,'hop');
-  k.spike(38,0,2); k.spike(40,0,3); k.block(43,0,2,1); k.block(44,0,2,2); k.spike(45,0,3,1);
+  k.spike(38,0,2); k.spike(40,0,3); k.block(43,0,3,1); k.block(44,0,2,2); k.spike(45,0,3,1);
   k.orb(48.6,2.6); k.spike(48,0,4);
   k.form(54,'zip',0,8);
   k.block(56,0,2,4); k.block(58,4,2,4); k.block(60,0,2,4); k.block(62,3,2,5); k.block(63,0,1,2);
@@ -299,7 +304,7 @@ const LEVELS=[
  look:{sky:['#0b1030','#26215c'],hill:['#2a2f6b','#1b1f4d'],ground:'#070a1f',top:'#7cf0ff',block:'#2b3270',edge:'#7cf0ff',spike:'#ff7eb6',bg:'space'},
  music:{root:50,scale:'minor',prog:[0,3,5,4],seed:113,drum:'drive',lead:'run'},
  build(k){
-  k.spike(4,0,2); k.spike(6,0,3); k.block(9,0,2,1); k.block(10,0,2,2); k.spike(11,0,3,1);
+  k.spike(4,0,2); k.spike(6,0,3); k.block(9,0,3,1); k.block(10,0,2,2); k.spike(11,0,3,1);
   k.orb(14.6,2.6); k.spike(14,0,4);
   k.form(17,'glide',0,8);
   k.block(19,0,2,3); k.block(19,6,2,2); k.block(22,3,2,5); k.block(24.5,0,2,4); k.saw(27,6,1.2); k.saw(28.5,2,1.2);
