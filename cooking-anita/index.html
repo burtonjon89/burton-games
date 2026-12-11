@@ -104,7 +104,12 @@ html[data-theme=dark] .news{background:#4a3a1c;color:#fff1cf}
 .d-heat{animation:dheat 1.2s ease-in-out infinite}@keyframes dheat{0%,100%{transform:translateX(-20px)}50%{transform:translateX(20px)}}
 .d-alt{animation:dalt 1.2s steps(1) infinite}@keyframes dalt{0%{transform:translate(0,0)}50%{transform:translate(130px,0)}}
 .d-taps{animation:dtaps 1.8s ease-in-out infinite}@keyframes dtaps{0%{transform:translate(-30px,-20px)}15%{transform:translate(-30px,-26px) scale(.9)}33%{transform:translate(30px,-10px)}48%{transform:translate(30px,-16px) scale(.9)}66%{transform:translate(0,30px)}81%{transform:translate(0,24px) scale(.9)}100%{transform:translate(-30px,-20px)}}
-@media(prefers-reduced-motion:reduce){.d-swipe,.d-circle,.d-hold,.d-fill,.d-needle,.d-tap2,.d-alt,.d-taps{animation-duration:4s}}
+.d-strip{animation:dstrip 1.6s ease-in-out infinite}@keyframes dstrip{0%{transform:translate(110px,225px);opacity:0}15%{opacity:1}75%{transform:translate(280px,225px);opacity:1}100%{transform:translate(280px,225px);opacity:0}}
+.d-drag{animation:ddrag 2s ease-in-out infinite}@keyframes ddrag{0%,15%{transform:translate(120px,180px)}70%,100%{transform:translate(250px,285px)}}
+.d-roll{animation:droll 1.4s ease-in-out infinite}@keyframes droll{0%,100%{transform:translateY(-45px)}50%{transform:translateY(45px)}}
+.d-zig{animation:dzig .9s ease-in-out infinite}@keyframes dzig{0%,100%{transform:translateX(-70px)}50%{transform:translateX(70px)}}
+.d-up{animation:dup 1.4s ease-out infinite}@keyframes dup{0%{transform:translate(200px,320px);opacity:0}15%{opacity:1}70%{transform:translate(200px,170px);opacity:1}100%{transform:translate(200px,170px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.d-swipe,.d-circle,.d-hold,.d-fill,.d-needle,.d-tap2,.d-alt,.d-taps,.d-strip,.d-drag,.d-roll,.d-zig,.d-up{animation-duration:4s}}
 
 /* sideways: the cooking stage sits on the right, Anita and the controls on the left */
 @media (orientation:landscape) and (min-aspect-ratio:5/4){
@@ -360,7 +365,7 @@ function foodShape(f){const w=f.w,h=f.h;
 const plate=(c='#fff')=>`<ellipse cx="200" cy="230" rx="170" ry="120" fill="#0001"/><ellipse cx="200" cy="220" rx="165" ry="115" fill="${c}"/><ellipse cx="200" cy="220" rx="130" ry="88" fill="none" stroke="#e8ddcc" stroke-width="4"/>`;
 const bowl=(c='#fff',fill='#e98a3a')=>`<ellipse cx="200" cy="300" rx="120" ry="30" fill="#0002"/><path d="M50 190q10 130 150 130t150-130z" fill="${c}"/><ellipse cx="200" cy="190" rx="150" ry="52" fill="${c}"/><ellipse cx="200" cy="192" rx="132" ry="42" fill="${fill}"/>`;
 /* every dish gets a little kawaii face */
-const FACEAT={pancakes:[200,250],chocpancakes:[200,250],stirfry:[200,262],fruitsalad:[200,262],soup:[200,262],rice:[200,262],curry:[200,262],cococurry:[200,262],dumplings:[200,262],congee:[200,262],
+const FACEAT={pancakes:[200,250],chocpancakes:[200,250],stirfry:[200,262],fruitsalad:[200,262],soup:[200,262],rice:[200,262],curry:[200,262],cococurry:[200,262],dumplings:[200,262],congee:[200,262],cupcakes:[200,205,.7],bananasplit:[200,196,.8],hotchoc:[200,236],carrotcake:[200,238,.9],partybiscuits:[200,254,.7],applecrumble:[200,236,.9],
  pizza:[200,250],hawaiian:[200,250],omelette:[200,205],mushomelette:[200,214],cookies:[200,262],burger:[200,254],lasagna:[200,321,.7],gelatocake:[200,212],curryrice:[118,236,.8],cake:[200,200],bdaycake:[200,222]};
 const kawaii=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="-20" cy="10" rx="9" ry="5" fill="#ff8fa3" opacity=".6"/><ellipse cx="20" cy="10" rx="9" ry="5" fill="#ff8fa3" opacity=".6"/><ellipse cx="-14" cy="0" rx="4.5" ry="6" fill="#2a1d18"/><ellipse cx="14" cy="0" rx="4.5" ry="6" fill="#2a1d18"/><circle cx="-12.5" cy="-2.5" r="1.8" fill="#fff"/><circle cx="15.5" cy="-2.5" r="1.8" fill="#fff"/><path d="M-6 7q3 4 6 0q3 4 6 0" stroke="#2a1d18" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
 const dishSVG=id=>INK(DISH[id]())+(FACEAT[id]?kawaii(...FACEAT[id]):'');
@@ -387,6 +392,12 @@ const DISH={
  congee:()=>bowl('#fff','#f6efe0')+[...Array(18)].map((_,i)=>`<ellipse cx="${92+(i*61)%216}" cy="${168+(i*29)%48}" rx="7" ry="3.5" fill="#fffdf6" stroke="#e8dcc6" stroke-width="1.5" transform="rotate(${i*47} ${92+(i*61)%216} ${168+(i*29)%48})"/>`).join('')+[[150,180],[240,176],[200,200],[170,206],[262,200]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#5bb873" stroke-width="4"/>`).join('')+[[214,172],[124,196],[280,188]].map(([x,y])=>`<rect x="${x}" y="${y}" width="18" height="4" rx="2" fill="#e9b860" transform="rotate(-20 ${x} ${y})"/>`).join(''),
  dumplings:()=>bowl('#fff','#6b3a24')+[[140,180],[200,170],[260,182],[170,205],[235,205]].map(([x,y])=>`<path d="M${x-30} ${y+8}q30-46 60 0q-30 14-60 0z" fill="#f6efe0"/><path d="M${x-18} ${y-6}q6 6 12 0t12 0t12 0" stroke="#e2d3b8" stroke-width="3" fill="none"/>`).join(''),
  bdaycake:()=>plate('#fff')+`<path d="M70 250v-60q0-10 10-10h240q10 0 10 10v60q-130 40-260 0z" fill="#ffc2d6"/><path d="M70 200q20 22 32 0t32 0t32 0t32 0t32 0t32 0t32 0t26 0v-10q0-10-10-10h-240q-10 0-10 10z" fill="#fff"/><path d="M110 180v-46q0-8 8-8h164q8 0 8 8v46z" fill="#c9b4f5"/><path d="M110 142q15 16 26 0t26 0t26 0t26 0t26 0t26 0t24 0v-8q0-8-8-8h-164q-8 0-8 8z" fill="#fff"/>`+[[95,232],[150,240],[205,242],[260,240],[310,232]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#ff7a6b"/>`).join('')+[150,175,200,225,250].map((x,i)=>`<rect x="${x-5}" y="92" width="10" height="36" rx="3" fill="${['#5c7cfa','#f2b632','#5ec4a8','#f27fb4','#ff7a6b'][i]}"/><path d="M${x-5} 104l10-6M${x-5} 118l10-6" stroke="#fff" stroke-width="3"/>`).join(''),
+ cupcakes:()=>plate()+[[200,172],[124,238],[276,238]].map(([x,y],i)=>`<path d="M${x-42} ${y}L${x+42} ${y}L${x+32} ${y+52}H${x-32}z" fill="${['#9c6bd6','#f27fb4','#5ec4a8'][i]}"/>${[-24,-8,8,24].map(d=>`<path d="M${x+d} ${y+3}l${d*.18} 46" stroke="#fff" stroke-width="4" opacity=".5"/>`).join('')}<path d="M${x-48} ${y+4}q-6-34 22-42q8-22 26-18q18-4 26 18q28 8 22 42z" fill="${['#fff','#ffc2d6','#fff3c8'][i]}"/><circle cx="${x}" cy="${y-40}" r="9" fill="#e83b4f"/>`).join(''),
+ bananasplit:()=>`<path d="M30 200q10 90 170 90t170-90z" fill="#bfe3f5"/><ellipse cx="200" cy="200" rx="170" ry="60" fill="#d9f0fb"/><path d="M48 196q152-64 304 0q-152-34-304 0z" fill="#f6d24a"/>`+[[132,'#f7a8c4'],[200,'#fff8ee'],[268,'#8a5634']].map(([x,c])=>`<circle cx="${x}" cy="192" r="40" fill="${c}"/>`).join('')+`<path d="M48 206q152 70 304 0q-152 40-304 0z" fill="#f6d24a"/>`,
+ hotchoc:()=>`<ellipse cx="200" cy="325" rx="150" ry="28" fill="#fff"/><path d="M296 170q64 0 64 56t-64 56" fill="none" stroke="#e8677f" stroke-width="26"/><path d="M90 130v150q0 44 110 44t110-44v-150z" fill="#f27f9a"/><ellipse cx="200" cy="130" rx="110" ry="30" fill="#ff9fb4"/><ellipse cx="200" cy="134" rx="96" ry="22" fill="#8a5634"/>`+[0,1,2].map(i=>`<path d="M${165+i*35} 96q-12-20 0-40" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>`).join(''),
+ carrotcake:()=>plate()+`<path d="M80 170v86q120 40 240 0v-86z" fill="#d9944a"/><path d="M80 212q120 40 240 0" stroke="#fff3d6" stroke-width="12" fill="none"/>`+[...Array(12)].map((_,i)=>`<circle cx="${95+(i*53)%210}" cy="${236+(i*7)%20}" r="3.5" fill="#f08a24"/>`).join('')+`<ellipse cx="200" cy="170" rx="120" ry="40" fill="#fff8ee"/>`,
+ partybiscuits:()=>plate()+[[130,180,'s'],[270,180,'h'],[200,250,'s'],[112,262,'c'],[290,262,'h']].map(([x,y,t])=>`<path d="${t==='s'?'M'+[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?22:46;return (x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}).join('L')+'z':t==='h'?`M${x} ${y+40}q-60-38-46-70q18-30 46-4q28-26 46 4q14 32-46 70z`:`M${x-40} ${y}a40 40 0 1 0 80 0a40 40 0 1 0-80 0z`}" fill="#e3a557"/>`).join(''),
+ applecrumble:()=>`<rect x="56" y="128" width="288" height="196" rx="30" fill="#5c7cfa"/><rect x="74" y="146" width="252" height="154" rx="18" fill="#f6e3a8"/>`+[...Array(26)].map((_,i)=>`<circle cx="${92+(i*47)%216}" cy="${160+(i*31)%126}" r="${12+i%3*4}" fill="${i%4?'#d9a05a':'#c98a3c'}"/>`).join(''),
  cake:()=>plate()+`<rect x="90" y="120" width="220" height="130" rx="20" fill="#fff"/>${['#ff7a6b','#ffb84d','#ffd166','#5bb873','#5c7cfa','#9c6b8f'].map((c,i)=>`<rect x="90" y="${130+i*20}" width="220" height="18" fill="${c}"/>`).join('')}<ellipse cx="200" cy="122" rx="110" ry="20" fill="#fff"/>`
 };
 const TOP={
@@ -419,6 +430,8 @@ const TOP={
  chilli:(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="#d6331f" opacity=".85"/><circle cx="${x+10}" cy="${y+6}" r="5" fill="#d6331f" opacity=".7"/><circle cx="${x-3}" cy="${y-3}" r="2" fill="#ffd3c4"/>`,
  fritter:(x,y)=>`<rect x="${x-22}" y="${y-6}" width="44" height="12" rx="6" fill="#d9963a"/><rect x="${x-20}" y="${y-4}" width="40" height="4" rx="2" fill="#f2c27a"/>`,
  egg:(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="24" ry="18" fill="#fff"/><circle cx="${x+2}" cy="${y-1}" r="9" fill="#f6b632"/>`,
+ marshmallow:(x,y)=>`<rect x="${x-11}" y="${y-9}" width="22" height="18" rx="7" fill="#fff"/><rect x="${x-8}" y="${y-8}" width="16" height="6" rx="3" fill="#ffd1e0"/>`,
+ minicarrot:(x,y)=>`<path d="M${x-7} ${y-10}h14l-7 26z" fill="#f08a24"/><path d="M${x} ${y-10}l-6-8M${x} ${y-10}l6-8M${x} ${y-10}v-9" stroke="#4fae4f" stroke-width="3" stroke-linecap="round"/>`,
  heart:(x,y)=>`<path d="M${x} ${y+12}q-18-12-14-22q6-9 14-1q8-8 14 1q4 10-14 22z" fill="#f25c8a" stroke="#fff" stroke-width="2"/>`,
  star:(x,y)=>`<path d="M${x} ${y-12}l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffd166"/>`
 };
@@ -426,24 +439,31 @@ const TOP={
 /* ---------- recipes ---------- */
 const R=[
  {id:'bdaycake',name:'Anita’s Birthday Cake',dish:'bdaycake',bonus:1,birthday:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:2},{g:'stir',what:'strawberry batter',col:'#ffc2d6'},{g:'oven',what:'birthday cake'},{g:'decorate',tops:['icing','strawberry','sprinkle','heart','star']},{g:'candles',n:5}]},
- {id:'pancakes',name:'Fluffy Pancakes',dish:'pancakes',steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'crack',n:2},{g:'stir',what:'batter',col:'#f4dca0'},{g:'extra',emoji:'🍫',label:'Chocolate chips',unlock:'chocpancakes'},{g:'flip',what:'pancake'},{g:'decorate',tops:['berry','strawberry','banana','syrup']}]},
+ /* Kids-only recipes: lots of hands-on stirring, peeling, rolling and decorating */
+ {id:'cupcakes',name:'Rainbow Cupcakes',dish:'cupcakes',bonus:1,kidsOnly:1,steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'whisk',what:'eggs',col:'#f4c542'},{g:'stir',what:'rainbow batter',col:'#ffd6e5',mix:['#ff7a6b','#ffd166','#5ec4a8','#5c7cfa','#c9b4f5']},{g:'oven',what:'cupcakes'},{g:'decorate',tops:['strawberry','heart','star','choc'],pipe:1}]},
+ {id:'bananasplit',name:'Banana Split',dish:'bananasplit',bonus:1,kidsOnly:1,steps:[{g:'peel',food:'banana'},{g:'chop',food:'banana',n:3},{g:'whisk',what:'cream',col:'#fffdf5'},{g:'stir',what:'chocolate sauce',col:'#6b3a24',mix:['#4a2a1a','#ffffff','#8a5634']},{g:'decorate',tops:['strawberry','berry','choc','banana'],pipe:1}]},
+ {id:'carrotcake',name:'Carrot Cake',dish:'carrotcake',bonus:1,kidsOnly:1,steps:[{g:'peel',food:'carrot'},{g:'chop',food:'carrot',n:4},{g:'stir',what:'cake batter',col:'#e9b871',mix:['#f08a24','#ffffff','#c98a3c']},{g:'oven',what:'carrot cake'},{g:'decorate',tops:['minicarrot','herb','star'],pipe:1}]},
+ {id:'applecrumble',name:'Apple Crumble',dish:'applecrumble',bonus:1,kidsOnly:1,steps:[{g:'peel',food:'apple'},{g:'chop',food:'apple',n:4},{g:'stir',what:'apples',col:'#f6e3a8',mix:['#d83b3b','#fbf1d6','#c98a3c']},{g:'knead',what:'crumble'},{g:'oven',what:'crumble'},{g:'decorate',tops:['cream','berry','mint'],pipe:1}]},
+ {id:'hotchoc',name:'Hot Chocolate',dish:'hotchoc',bonus:1,kidsOnly:1,steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'heat',what:'milk',col:'#fbf6ee'},{g:'stir',what:'cocoa',col:'#8a5634',mix:['#4a2a1a','#ffffff','#5a3520']},{g:'whisk',what:'froth',col:'#c89a6a'},{g:'decorate',tops:['marshmallow','cream','choc'],pipe:1}]},
+ {id:'partybiscuits',name:'Party Biscuits',dish:'partybiscuits',bonus:1,kidsOnly:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'knead',what:'biscuit dough'},{g:'roll',what:'biscuit dough'},{g:'oven',what:'biscuits'},{g:'decorate',tops:['choc','heart','star','berry'],pipe:1}]},
+ {id:'pancakes',name:'Fluffy Pancakes',dish:'pancakes',steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'crack',n:2},{g:'whisk',what:'batter',col:'#f4dca0'},{g:'extra',emoji:'🍫',label:'Chocolate chips',unlock:'chocpancakes'},{g:'flip',what:'pancake'},{g:'decorate',tops:['berry','strawberry','banana','syrup']}]},
  {id:'dumplings',name:'Dumplings & Poached Eggs',dish:'dumplings',steps:[{g:'knead',what:'dumpling dough'},{g:'chop',food:'springonion',n:5},{g:'stir',what:'filling',col:'#d9b08c'},{g:'heat',what:'dumplings',col:'#f3ecdc'},{g:'pour',what:'water',col:'#cfe8f5'},{g:'crack',n:2},{g:'heat',what:'poaching water',col:'#dcefff'},{g:'decorate',tops:['chilli','chive','sesame','egg']}]},
  {id:'fruitsalad',name:'Fruit Salad',dish:'fruitsalad',steps:[{g:'peel',food:'apple'},{g:'chop',food:'apple',n:4},{g:'chop',food:'banana',n:5},{g:'stir',what:'fruit',col:'#fff3c8'},{g:'decorate',tops:['mint','berry','strawberry']}]},
- {id:'omelette',name:'Cheesy Omelette',dish:'omelette',steps:[{g:'crack',n:3},{g:'shake',what:'salt & pepper'},{g:'stir',what:'eggs',col:'#f4c542'},{g:'extra',emoji:'🍄',label:'Mushrooms',unlock:'mushomelette'},{g:'flip',what:'omelette'},{g:'decorate',tops:['cheese','chive','tomato']}]},
+ {id:'omelette',name:'Cheesy Omelette',dish:'omelette',steps:[{g:'crack',n:3},{g:'shake',what:'salt & pepper'},{g:'whisk',what:'eggs',col:'#f4c542'},{g:'extra',emoji:'🍄',label:'Mushrooms',unlock:'mushomelette'},{g:'flip',what:'omelette'},{g:'decorate',tops:['cheese','chive','tomato']}]},
  {id:'rice',name:'Fluffy Rice',dish:'rice',steps:[{g:'pour',what:'water',col:'#bfe3f5'},{g:'heat',what:'rice'},{g:'stir',what:'rice',col:'#fbf8ef'},{g:'decorate',tops:['sesame','chive','herb']}]},
  {id:'congee',name:'Comforting Congee',dish:'congee',steps:[{g:'pour',what:'water',col:'#cfe8f5'},{g:'heat',what:'rice',col:'#f6efe0'},{g:'stir',what:'congee',col:'#f6efe0'},{g:'chop',food:'gingerroot',n:4},{g:'chop',food:'springonion',n:5},{g:'shake',what:'white pepper'},{g:'decorate',tops:['chive','ginger','egg','sesame','fritter']}]},
  {id:'stirfry',name:'Veggie Stir-fry',dish:'stirfry',steps:[{g:'chop',food:'carrot',n:5},{g:'chop',food:'pepper',n:4},{g:'heat',what:'wok'},{g:'stir',what:'stir-fry',col:'#c97b2f',wok:1},{g:'shake',what:'soy sauce'},{g:'decorate',tops:['sesame','herb','chive']}]},
  {id:'soup',name:'Tomato Soup',dish:'soup',steps:[{g:'chop',food:'leek',n:5},{g:'chop',food:'celery',n:5},{g:'heat',what:'soup'},{g:'stir',what:'soup',col:'#e0533a'},{g:'pour',what:'cream',col:'#fffdf5'},{g:'decorate',tops:['cream','herb','basil']}]},
  {id:'curry',name:'Chicken Curry',dish:'curry',steps:[{g:'peel',food:'potato'},{g:'chop',food:'potato',n:4},{g:'chop',food:'carrot',n:5},{g:'shake',what:'curry spice'},{g:'heat',what:'curry'},{g:'extra',emoji:'🥥',label:'Coconut milk',unlock:'cococurry'},{g:'stir',what:'curry',col:'#c9782a'},{g:'decorate',tops:['herb','cream','chive']}]},
- {id:'pizza',name:'Homemade Pizza',dish:'pizza',steps:[{g:'knead',what:'dough'},{g:'stir',what:'tomato sauce',col:'#e0453a'},{g:'extra',emoji:'🍍',label:'Pineapple',unlock:'hawaiian'},{g:'decorate',tops:['pepperoni','mushroom','olive','basil']},{g:'oven',what:'pizza'}]},
- {id:'cookies',name:'Choc Chip Cookies',dish:'cookies',steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:1},{g:'knead',what:'cookie dough'},{g:'oven',what:'cookies'},{g:'decorate',tops:['choc','sprinkle','icing']}]},
+ {id:'pizza',name:'Homemade Pizza',dish:'pizza',steps:[{g:'knead',what:'dough'},{g:'roll',what:'pizza base'},{g:'stir',what:'tomato sauce',col:'#e0453a'},{g:'extra',emoji:'🍍',label:'Pineapple',unlock:'hawaiian'},{g:'decorate',tops:['pepperoni','mushroom','olive','basil']},{g:'oven',what:'pizza'}]},
+ {id:'cookies',name:'Choc Chip Cookies',dish:'cookies',steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:1},{g:'knead',what:'cookie dough'},{g:'roll',what:'cookie dough'},{g:'oven',what:'cookies'},{g:'decorate',tops:['choc','sprinkle','icing']}]},
  {id:'burger',name:'Big Burger',dish:'burger',steps:[{g:'knead',what:'burger patty'},{g:'shake',what:'salt'},{g:'flip',what:'burger'},{g:'chop',food:'pickle',n:5},{g:'decorate',tops:['cheese','lettuce','tomato','bun']}]},
  {id:'lasagna',name:'Lasagne',dish:'lasagna',steps:[{g:'chop',food:'onion',n:4},{g:'heat',what:'meat sauce',col:'#a83a28'},{g:'stir',what:'meat sauce',col:'#a83a28'},{g:'pour',what:'white sauce',col:'#fbf6e9'},{g:'shake',what:'cheese'},{g:'oven',what:'lasagne'},{g:'decorate',tops:['basil','cheese','tomato']}]},
- {id:'gelatocake',name:'Gelato Cake',dish:'gelatocake',steps:[{g:'knead',what:'biscuit base'},{g:'pour',what:'cream',col:'#fffdf5'},{g:'stir',what:'gelato',col:'#f7c6d9'},{g:'chop',food:'strawberry',n:3},{g:'freeze',what:'gelato cake'},{g:'decorate',tops:['strawberry','berry','choc','mint']}]},
+ {id:'gelatocake',name:'Gelato Cake',dish:'gelatocake',steps:[{g:'knead',what:'biscuit base'},{g:'pour',what:'cream',col:'#fffdf5'},{g:'whisk',what:'cream',col:'#fffdf5'},{g:'stir',what:'gelato',col:'#f7c6d9'},{g:'chop',food:'strawberry',n:3},{g:'freeze',what:'gelato cake'},{g:'decorate',tops:['strawberry','berry','choc','mint']}]},
  {id:'caramelslice',name:'Caramel Slice',dish:'caramelslice',steps:[{g:'knead',what:'biscuit base'},{g:'oven',what:'base'},{g:'heat',what:'caramel',col:'#c8862e'},{g:'stir',what:'caramel',col:'#c8862e'},{g:'pour',what:'melted chocolate',col:'#5a3520'},{g:'freeze',what:'slice'},{g:'chop',food:'slab',n:4}]},
  {id:'sashimi',name:'Sashimi Platter',dish:'sashimi',steps:[{g:'chop',food:'salmon',n:5},{g:'chop',food:'tuna',n:5},{g:'peel',food:'daikon'},{g:'chop',food:'cucumber',n:5},{g:'pour',what:'soy sauce',col:'#3a1f12'},{g:'decorate',tops:['wasabi','ginger','shiso','sesame']}]},
  {id:'curryrice',name:'Curry & Rice Combo',dish:'curryrice',bonus:1,needs:['rice','curry'],why:'Cook Fluffy Rice and Chicken Curry',steps:[{g:'pour',what:'water',col:'#bfe3f5'},{g:'heat',what:'rice'},{g:'chop',food:'potato',n:5},{g:'heat',what:'curry'},{g:'stir',what:'curry',col:'#c9782a'},{g:'decorate',tops:['herb','chive','cream','star']}]},
- {id:'cake',name:'Anita’s Rainbow Cake',dish:'cake',bonus:1,gold:1,why:'Gold on every recipe',steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:3},{g:'stir',what:'cake batter',col:'#ffd6e5'},{g:'oven',what:'cake'},{g:'decorate',tops:['icing','sprinkle','candle','star']}]},
+ {id:'cake',name:'Anita’s Rainbow Cake',dish:'cake',bonus:1,gold:1,why:'Gold on every recipe',steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:3},{g:'stir',what:'cake batter',col:'#ffd6e5'},{g:'oven',what:'cake'},{g:'whisk',what:'cream',col:'#fffdf5'},{g:'decorate',tops:['icing','sprinkle','candle','star']}]},
  {id:'chocpancakes',name:'Choc Chip Pancakes',dish:'chocpancakes',bonus:1,variantOf:'pancakes',steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'crack',n:2},{g:'shake',what:'choc chips'},{g:'stir',what:'batter',col:'#e8c99a'},{g:'flip',what:'pancake'},{g:'decorate',tops:['choc','strawberry','syrup','cream']}]},
  {id:'mushomelette',name:'Mushroom Omelette',dish:'mushomelette',bonus:1,variantOf:'omelette',steps:[{g:'chop',food:'mushroom',n:4},{g:'crack',n:3},{g:'stir',what:'eggs',col:'#f4c542'},{g:'heat',what:'omelette'},{g:'flip',what:'omelette'},{g:'decorate',tops:['mushroom','cheese','chive']}]},
  {id:'hawaiian',name:'Pineapple Pizza',dish:'hawaiian',bonus:1,variantOf:'pizza',steps:[{g:'knead',what:'dough'},{g:'chop',food:'pineapple',n:5},{g:'stir',what:'tomato sauce',col:'#e0453a'},{g:'decorate',tops:['pineapple','ham','cheese','basil']},{g:'oven',what:'pizza'}]},
@@ -451,7 +471,7 @@ const R=[
 ];
 const MAIN=R.filter(r=>!r.bonus);/* variations sit at the end of the book */
 const cooked=id=>P.medals[id]!=null;
-const unlocked=i=>{const r=R[i];if(r.birthday||cooked(r.id))return true;if(r.variantOf)return !!(P.variants||{})[r.id];if(r.gold)return MAIN.every(m=>P.medals[m.id]>=3);if(r.needs)return r.needs.every(cooked);let k=i-1;while(k>=0&&R[k].bonus)k--;return k<0||cooked(R[k].id)||R.some((x,j)=>j>i&&!x.bonus&&cooked(x.id))};/* a later recipe already cooked (older saves, before the book was reordered) keeps this one open */
+const unlocked=i=>{const r=R[i];if(r.kidsOnly)return KID();if(r.birthday||cooked(r.id))return true;if(r.variantOf)return !!(P.variants||{})[r.id];if(r.gold)return MAIN.every(m=>P.medals[m.id]>=3);if(r.needs)return r.needs.every(cooked);let k=i-1;while(k>=0&&R[k].bonus)k--;return k<0||cooked(R[k].id)||R.some((x,j)=>j>i&&!x.bonus&&cooked(x.id))};/* a later recipe already cooked (older saves, before the book was reordered) keeps this one open */
 const isBday=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()===10};/* Anita’s birthday: 10 December */
 const today=()=>new Date().toISOString().slice(0,10);
 const dailyIdx=()=>{const open=R.map((r,i)=>i).filter(i=>unlocked(i));let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))|0;return open[Math.abs(h)%open.length]};
@@ -470,7 +490,7 @@ function showHome(){RUN&&RUN.stop&&RUN.stop();RUN=null;PARTY=isBday();show('home
    <div class="who"><button data-who="kids" class="${KID()?'on':''}">🧸 Kids</button><button data-who="grown" class="${KID()?'':'on'}">🍳 Grown-up</button></div>
    <div class="btnrow"><button class="big alt" id="toEdit">✏️ Dress up Anita</button><button class="big alt" id="toHelp">❓ How to play</button></div>
    <p style="margin:2px 14px 6px;font-weight:800;text-align:center">⭐ ${points()} medal points${P.daily===today()?' · today’s special done ✓':''}</p>
-   <div class="book">${R.map((r,i)=>{if(r.variantOf&&!unlocked(i))return '';const lock=!unlocked(i),m=P.medals[r.id],has=m!=null,tr=(P.trophies||{})[r.id];const dly=!lock&&i===DI;return `<button class="rc${lock?' lock':''}${r.bonus?' bonus':''}" data-r="${i}" ${dly?'style="box-shadow:0 0 0 4px #f2b632,0 4px 0 #e2d3bd"':''}>${dly?'<span style="position:absolute;left:6px;top:6px;background:#f2b632;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">⭐ Today’s special</span>':''}<svg viewBox="0 0 400 400">${dishSVG(r.dish)}</svg>${has?medalSVG(m).replace('class="medal"','class="md"'):''}${tr?'<span style="position:absolute;right:38px;top:8px;font-size:22px">🏆</span>':''}${r.birthday?`<span style="position:absolute;left:6px;bottom:52px;background:#f27fb4;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🎂 ${isBday()?'Birthday today!':'Birthday special'}</span>`:''}${r.variantOf?'<span style="position:absolute;left:6px;bottom:52px;background:#9c6bd6;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">✨ Variation</span>':''}${lock?'🔒 ':''}${r.name}<span class="st">${lock?(r.gold?`${r.why} (${golds}/${MAIN.length})`:r.bonus?r.why:'Finish the one before'):has?MEDN[m]+(m?' medal':'')+(tr?' · 🏆':''):r.steps.filter(x=>x.g!=='extra').length+' steps'}</span></button>`}).join('')}</div></div>`;
+   <div class="book">${R.map((r,i)=>{if((r.variantOf||r.kidsOnly)&&!unlocked(i))return '';const lock=!unlocked(i),m=P.medals[r.id],has=m!=null,tr=(P.trophies||{})[r.id];const dly=!lock&&i===DI;return `<button class="rc${lock?' lock':''}${r.bonus?' bonus':''}" data-r="${i}" ${dly?'style="box-shadow:0 0 0 4px #f2b632,0 4px 0 #e2d3bd"':''}>${dly?'<span style="position:absolute;left:6px;top:6px;background:#f2b632;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">⭐ Today’s special</span>':''}<svg viewBox="0 0 400 400">${dishSVG(r.dish)}</svg>${has?medalSVG(m).replace('class="medal"','class="md"'):''}${tr?'<span style="position:absolute;right:38px;top:8px;font-size:22px">🏆</span>':''}${r.birthday?`<span style="position:absolute;left:6px;bottom:52px;background:#f27fb4;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🎂 ${isBday()?'Birthday today!':'Birthday special'}</span>`:''}${r.kidsOnly?'<span style="position:absolute;left:6px;bottom:52px;background:#9a7cf2;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🧸 Kids</span>':''}${r.variantOf?'<span style="position:absolute;left:6px;bottom:52px;background:#9c6bd6;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">✨ Variation</span>':''}${lock?'🔒 ':''}${r.name}<span class="st">${lock?(r.gold?`${r.why} (${golds}/${MAIN.length})`:r.bonus?r.why:'Finish the one before'):has?MEDN[m]+(m?' medal':'')+(tr?' · 🏆':''):r.steps.filter(x=>x.g!=='extra').length+' steps'}</span></button>`}).join('')}</div></div>`;
   P.seen=1;save();
   $('app').dataset.who=who;$('home').querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>setWho(b.dataset.who));
   $('toEdit').onclick=()=>{SFX.click();showEdit()};$('toHelp').onclick=()=>{SFX.click();showHelp()};if(!P.helped){P.helped=1;save();showHelp()}}
@@ -508,7 +528,7 @@ function showHelp(){card(`<div class="help"><h2>How to play</h2>
 <p>👆 <b>Each step is a quick game.</b> Anita shows you how first. Tap <b>Start</b> when you’re ready.</p>
 <p>⏱️ <b>The bar at the top is your time.</b> No rush: if a step goes wrong, Anita fixes it and you carry on.</p>
 <p>🏅 <b>Do well to earn a medal.</b> Medals open new recipes, outfits and kitchens for dressing up Anita.</p>
-<p>🧸 <b>Kids</b> mode is slower and easier. 🍳 <b>Grown-up</b> mode gets faster as you get better. Each has its own save.</p>
+<p>🧸 <b>Kids</b> mode is slower and easier, with its own hands-on recipes. 🍳 <b>Grown-up</b> mode gets faster as you get better. Each has its own save.</p>
 <p>✨ <b>Extras:</b> try the secret ingredients, cook ⭐ Today’s special for a bonus point, and in Grown-up mode tap a cooked recipe again for a 🔥 Challenge.</p></div>
 <button class="big" data-k="close">Let’s cook!</button>`)}
 function showEdit(){show('edit');$('ttl').textContent='Make Anita';drawEdit()}
@@ -533,14 +553,14 @@ const hint=t=>{$('hint').textContent=t};
 const PRAISE=[[90,'Perfect!','wow'],[70,'Lovely!','happy'],[50,'Not bad!','smile'],[0,'Oops!','oops']];
 
 async function cook(i,ch=false){AC();const r=R[i];PARTY=!!r.birthday||isBday();show('play');$('ttl').textContent=(ch?'🔥 ':'')+r.name;
-  RUN={r,i,ch,scores:[],helped:0,done:false,tops:[],extras:[],stop:null,daily:dailyIdx(),lvl:ch?3:Math.min(3,P.medals[r.id]||0)};askMotion();
+  stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onpointercancel=null;onFlick=onShake=null;RUN={r,i,ch,scores:[],helped:0,done:false,tops:[],extras:[],stop:null,daily:dailyIdx(),lvl:ch?3:Math.min(3,P.medals[r.id]||0)};askMotion();
   const steps=r.steps;$('steps').innerHTML=steps.map(x=>x.g==='extra'?'':'<i></i>').join('');let dot=0;
   setCoach('happy',ch?`Challenge time! No tips, no help. Ready?`:`Let’s make ${r.name}!`);hint('');ctl('');stage.innerHTML=COUNTER+dishSVG(r.dish);await sleep(ch?900:1300);
   for(let s=0;s<steps.length;s++){if(!RUN||RUN.r!==r)return;const st=steps[s];
     if(st.g==='extra'){await extraStep(st);continue}
     const d=$('steps').children[dot++];d.className='on';
-    if(!ch)await howTo(st);if(!RUN||RUN.r!==r)return;
-    let sc=await GAMES[st.g](st,r);if(!RUN||RUN.r!==r)return;
+    const gid=gameFor(st);if(!ch)await howTo(st,gid);if(!RUN||RUN.r!==r)return;
+    let sc=await GAMES[gid](st,r);if(!RUN||RUN.r!==r)return;
     if(KID())sc=sc*1.2+12;sc=Math.round(clamp(sc,0,100));ctl('');hint('');
     if(sc<35){
       if(ch){d.className='';d.style.background='#e0453a';SFX.oops();RUN.done=true;setCoach('oops','Oh no! That step didn’t work out.');await sleep(900);
@@ -556,9 +576,15 @@ const HOW={chop:['🔪','Chop','Swipe down through each dotted line.','swipe'],s
  peel:['🥔','Peel','Trace round the dotted ring, all the way round.','circle'],pour:['🫗','Pour','Hold the button. Let go at the red line.','hold'],
  crack:['🥚','Crack','Tap when the needle is in the green.','needle'],oven:['🔥','Bake','Tap when the needle is in the green.','needle'],
  freeze:['❄️','Chill','Tap when the needle is in the green.','needle'],flip:['🍳','Flip','Tap Flip! when the needle reaches the gold. Do both sides.','needle'],
- knead:['👐','Knead','Tap Left, then Right, then Left… as fast as you can.','alt'],heat:['🔥','Simmer','Tap ➖ or ➕ to keep the needle in the green.','heat'],
+ knead:['👐','Knead','Tap Left, then Right, then Left… as fast as you can.','alt'],heat:['🔥','Simmer','Turn the knob round to keep the heat in the green.','knob'],
  shake:['🧂','Season','Tap the shaker until the dot is in the green, then Done.','taps'],decorate:['🍓','Decorate','Pick a topping, then tap the dish to add it.','taps'],
- candles:['🕯️','Candles','Tap each flame to blow it out.','taps']};
+ candles:['🕯️','Candles','Tap each flame to blow it out.','taps'],
+ kpeel:['🥕','Peel','Swipe along each stripe to pull the skin off.','strip'],knock:['🥚','Crack','Tap the egg to knock it on the bowl, then pull it apart.','knock'],
+ kpour:['🫗','Pour','Drag down to tip the jug. Let go at the red line.','tip'],roll:['🥖','Roll','Drag the rolling pin up and down over the dough.','roll'],
+ whisk:['🥣','Whisk','Swipe left and right, fast, in the bowl.','zig'],simmer:['🥄','Stir','Draw circles round the pot while it cooks.','circle'],
+ ksprinkle:['🧂','Season','Wiggle the shaker over the food. Stop when the dot is in the green.','zig'],kbake:['🧁','Bake','Drag the tray into the oven. When it dings, drag it out.','drag'],
+ kchill:['🍨','Chill','Drag it into the freezer. When it’s set, drag it out.','drag'],kflip:['🍳','Flip','When it turns golden, swipe up to flip it.','up'],
+ kcandles:['🕯️','Candles','Swipe across the flames to blow them out.','strip'],kdecor:['🍓','Decorate','Drag toppings onto the dish. Draw with icing and sprinkles too!','drag']};
 const HAND=`<text class="fing" font-size="64" x="-20" y="52">👆</text>`;
 const DEMO={
  swipe:`<path d="M200 150V320" stroke="#2a1d18" stroke-width="6" stroke-dasharray="12 10"/><g class="d-swipe">${HAND}</g>`,
@@ -567,13 +593,21 @@ const DEMO={
  needle:`<path d="M110 300A90 90 0 0 1 290 300" stroke="#2a1d18" stroke-width="24" fill="none"/><path d="M110 300A90 90 0 0 1 290 300" stroke="#fff" stroke-width="16" fill="none"/><path d="M186 211A90 90 0 0 1 214 211" stroke="#5ec4a8" stroke-width="16" fill="none"/><g transform="translate(200 300)"><g class="d-needle"><path d="M0 0L-80 0" stroke="#3a2a24" stroke-width="7" stroke-linecap="round"/></g><circle r="9" fill="#3a2a24"/></g><g transform="translate(200 330)"><g class="d-tap2">${HAND}</g></g>`,
  alt:`<ellipse cx="200" cy="200" rx="90" ry="50" fill="#f3dcae" stroke="#2a1d18" stroke-width="5"/><rect x="90" y="270" width="90" height="50" rx="14" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="220" y="270" width="90" height="50" rx="14" fill="#fff" stroke="#2a1d18" stroke-width="4"/><text x="135" y="303" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#2a1d18">Left</text><text x="265" y="303" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#2a1d18">Right</text><g transform="translate(135 300)"><g class="d-alt">${HAND}</g></g>`,
  heat:`<rect x="70" y="180" width="260" height="30" rx="15" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="170" y="183" width="70" height="24" fill="#5ec4a8"/><path class="d-heat" d="M205 170v50" stroke="#3a2a24" stroke-width="7" stroke-linecap="round"/><rect x="90" y="270" width="90" height="50" rx="14" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="220" y="270" width="90" height="50" rx="14" fill="#fff" stroke="#2a1d18" stroke-width="4"/><text x="135" y="306" text-anchor="middle" font-size="26">➖</text><text x="265" y="306" text-anchor="middle" font-size="26">➕</text><g transform="translate(135 300)"><g class="d-alt">${HAND}</g></g>`,
- taps:`<circle cx="200" cy="220" r="70" fill="#fff" stroke="#2a1d18" stroke-width="5"/><g transform="translate(200 220)"><g class="d-taps">${HAND}</g></g>`};
-function howTo(st){const h=HOW[st.g];if(!h)return Promise.resolve();P.seenG=P.seenG||{};const n=P.seenG[st.g]||0;
+ taps:`<circle cx="200" cy="220" r="70" fill="#fff" stroke="#2a1d18" stroke-width="5"/><g transform="translate(200 220)"><g class="d-taps">${HAND}</g></g>`,
+ strip:`<rect x="100" y="180" width="200" height="90" rx="40" fill="#f08a24" stroke="#2a1d18" stroke-width="5"/><path d="M120 225H270" stroke="#fff" stroke-width="5" stroke-dasharray="9 8"/><path d="M262 216l12 9-12 9" stroke="#fff" stroke-width="5" fill="none"/><g class="d-strip">${HAND}</g>`,
+ drag:`<ellipse cx="250" cy="300" rx="90" ry="30" fill="#7fd6bd" stroke="#2a1d18" stroke-width="5"/><g class="d-drag"><text x="0" y="0" font-size="56" text-anchor="middle">%E</text><g transform="translate(8 -12)">${HAND}</g></g>`,
+ roll:`<ellipse cx="200" cy="245" rx="110" ry="70" fill="#f3dcae" stroke="#2a1d18" stroke-width="5"/><g class="d-roll"><rect x="80" y="227" width="240" height="36" rx="18" fill="#e0a35e" stroke="#2a1d18" stroke-width="5"/><g transform="translate(200 245)">${HAND}</g></g>`,
+ zig:`<ellipse cx="200" cy="290" rx="120" ry="40" fill="#fff" stroke="#2a1d18" stroke-width="5"/><g transform="translate(200 230)"><g class="d-zig"><text x="0" y="0" font-size="56" text-anchor="middle">%E</text><g transform="translate(8 -10)">${HAND}</g></g></g>`,
+ up:`<circle cx="200" cy="240" r="90" fill="#3a434d" stroke="#2a1d18" stroke-width="5"/><circle cx="200" cy="240" r="60" fill="#e9b05a"/><path d="M330 310V180m-16 16l16-16 16 16" stroke="#f2b632" stroke-width="8" fill="none" stroke-linecap="round"/><g class="d-up">${HAND}</g>`,
+ tip:`<rect x="130" y="220" width="110" height="120" rx="12" fill="#e6f4fb" stroke="#2a1d18" stroke-width="5"/><path d="M120 260h130" stroke="#e0453a" stroke-width="5" stroke-dasharray="10 6"/><rect x="230" y="140" width="90" height="70" rx="12" fill="#fff" stroke="#2a1d18" stroke-width="5" transform="rotate(-35 275 175)"/><g transform="translate(330 170)"><g class="d-roll">${HAND}</g></g>`,
+ knob:`<rect x="70" y="150" width="260" height="30" rx="15" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="170" y="153" width="70" height="24" fill="#5ec4a8"/><g transform="translate(200 280)"><circle r="56" fill="#dfe5ea" stroke="#2a1d18" stroke-width="5"/><g class="d-circle"><rect x="-12" y="-50" width="24" height="70" rx="12" fill="#3a2a24"/><g transform="translate(40 -20)">${HAND}</g></g></g>`,
+ knock:`<path d="M90 280q10 70 110 70t110-70z" fill="#5ec4a8" stroke="#2a1d18" stroke-width="5"/><ellipse cx="200" cy="280" rx="110" ry="30" fill="#7fd6bd" stroke="#2a1d18" stroke-width="5"/><g class="d-tap2"><ellipse cx="200" cy="200" rx="30" ry="38" fill="#fff4e0" stroke="#2a1d18" stroke-width="5"/><g transform="translate(205 205)">${HAND}</g></g>`};
+function howTo(st,gid=st.g){const h=HOW[gid];if(!h)return Promise.resolve();P.seenG=P.seenG||{};const n=P.seenG[gid]||0;
   if(n>=3&&!KID())return Promise.resolve();
   return new Promise(res=>{setCoach('smile',`${h[0]} ${h[1]}! ${h[2]}`);hint('');$('tbar').style.width='100%';$('tbar').style.background='#5ec4a8';
-    stage.innerHTML=COUNTER+INK(`<rect x="40" y="70" width="320" height="300" rx="30" fill="#fffaf2"/>`)+`<text x="200" y="118" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="30" fill="#2a1d18">${h[0]} How to ${h[1].toLowerCase()}</text>${DEMO[h[3]]}`;
+    stage.innerHTML=COUNTER+INK(`<rect x="40" y="70" width="320" height="300" rx="30" fill="#fffaf2"/>`)+`<text x="200" y="118" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="30" fill="#2a1d18">${h[0]} How to ${h[1].toLowerCase()}</text>${DEMO[h[3]].replace(/%E/g,h[0])}`;
     ctl(`<button class="big" id="goStep">▶ Start</button>`);
-    const go=()=>{$('goStep').onclick=null;stage.onpointerdown=null;P.seenG[st.g]=n+1;save();SFX.click();ctl('');res()};$('goStep').onclick=go})}
+    const go=()=>{$('goStep').onclick=null;stage.onpointerdown=null;P.seenG[gid]=n+1;save();SFX.click();ctl('');res()};$('goStep').onclick=go})}
 /* after every step: a medal and a score out of 100 pop up over the cooking */
 async function stepGrade(sc){const m=sc>=97?4:sc>=85?3:sc>=65?2:sc>=45?1:0;const g=document.createElementNS('http://www.w3.org/2000/svg','g');
   g.innerHTML=`<rect x="90" y="120" width="220" height="150" rx="26" fill="#fff" stroke="#2a1d18" stroke-width="5"/><g transform="translate(112 142) scale(1.6)">${medalSVG(m).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g><text x="250" y="200" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="56" fill="#2a1d18">${sc}</text><text x="250" y="232" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="17" fill="#8a7466">${MEDN[m]}</text>`;
@@ -650,16 +684,16 @@ const GAMES={
      if(best!=null&&bd<34){done.push(best);err.push(1-bd/34*.7);SFX.chop();setTimeout(()=>{draw();if(done.length===n)setTimeout(end,250)},130)}
      else{misses++;SFX.miss();setTimeout(draw,180)}}})},
  /* circle your finger round the pot */
- stir(st){return new Promise(res=>{const turns=5;let ang=0,last=null,prog=0;
-   setCoach('smile',`Stir the ${st.what}! Draw circles round the ${st.wok?'wok':'bowl'}.`);hint('Circle your finger round and round');
-   const blobs=[...Array(14)].map((_,i)=>[200+Math.cos(i*2.4)*rnd(20,90),205+Math.sin(i*2.4)*rnd(15,70),['#fff','#f6d24a','#e0453a','#5bb873','#c97b2f'][i%5]]);
-   const draw=(sx,sy)=>{const mix=clamp(prog,0,1);const spin=performance.now()/9;stage.innerHTML=STOVE+burner(200,205,150)+INK(st.wok?`<rect x="330" y="190" width="80" height="30" rx="15" fill="#c98b57"/><circle cx="200" cy="205" r="158" fill="url(#gPan)"/>`:`<rect x="12" y="180" width="50" height="50" rx="20" fill="url(#gPot)"/><rect x="338" y="180" width="50" height="50" rx="20" fill="url(#gPot)"/><circle cx="200" cy="205" r="158" fill="url(#gPot)"/>`)+`<circle cx="200" cy="205" r="140" fill="url(#gSteel)"/><circle cx="200" cy="205" r="128" fill="${st.col}" stroke="#2a1d18" stroke-width="3"/>`+gloss(140,120,60,26)+`
+ stir(st){return new Promise(res=>{const run=RUN,turns=st.turns||5;let ang=0,last=null,prog=0;
+   setCoach('smile',st.hot?`Keep it moving! Stir the ${st.what} while it cooks.`:`Stir the ${st.what}! Draw circles round the ${st.wok?'wok':'bowl'}.`);hint('Circle your finger round and round');
+   const blobs=[...Array(14)].map((_,i)=>[200+Math.cos(i*2.4)*rnd(20,90),205+Math.sin(i*2.4)*rnd(15,70),(st.mix||['#fff','#f6d24a','#e0453a','#5bb873','#c97b2f'])[i%(st.mix||[0,0,0,0,0]).length]]);
+   const draw=(sx,sy)=>{const mix=clamp(prog,0,1);const spin=performance.now()/9;stage.innerHTML=STOVE+burner(200,205,150,st.hot?.5:0)+INK(st.wok?`<rect x="330" y="190" width="80" height="30" rx="15" fill="#c98b57"/><circle cx="200" cy="205" r="158" fill="url(#gPan)"/>`:`<rect x="12" y="180" width="50" height="50" rx="20" fill="url(#gPot)"/><rect x="338" y="180" width="50" height="50" rx="20" fill="url(#gPot)"/><circle cx="200" cy="205" r="158" fill="url(#gPot)"/>`)+`<circle cx="200" cy="205" r="140" fill="url(#gSteel)"/><circle cx="200" cy="205" r="128" fill="${st.col}" stroke="#2a1d18" stroke-width="3"/>`+gloss(140,120,60,26)+`
      <g transform="rotate(${ang*57.3} 200 205)" opacity="${1-mix*.9}">${blobs.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="14" fill="${c}"/>`).join('')}</g>
      <g transform="rotate(${ang*57.3} 200 205)"><path d="M200 120q60 30 40 90" stroke="#fff" stroke-width="6" fill="none" opacity="${.15+mix*.35}"/><path d="M200 290q-60-30-40-90" stroke="#fff" stroke-width="6" fill="none" opacity="${.15+mix*.35}"/></g>
      <g transform="rotate(${spin} 200 205)" opacity="${.9-mix*.6}"><path d="M200 120A85 85 0 1 1 115 205" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="M200 120A85 85 0 1 1 115 205" fill="none" stroke="#ff4d4d" stroke-width="18" stroke-linecap="round"/><path d="M92 196l23 34 24-34z" fill="#ff4d4d" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>
      ${sx!=null?INK(`<g transform="translate(${sx} ${sy}) rotate(25)"><rect x="-8" y="-160" width="16" height="150" rx="8" fill="url(#gWood)"/><ellipse cx="0" cy="0" rx="22" ry="30" fill="url(#gWood)"/></g>`):''}
      <rect x="100" y="372" width="200" height="14" rx="7" fill="#e9dcc7"/><rect x="100" y="372" width="${200*mix}" height="14" rx="7" fill="#5ec4a8"/>`};
-   draw();const T=timer(9,()=>end());let lastS=0,lx=null,ly=null,spinR;const spinLoop=()=>{draw(lx,ly);spinR=requestAnimationFrame(spinLoop)};spinLoop();
+   draw();const T=timer(9,()=>end());let lastS=0,lx=null,ly=null,spinR;const spinLoop=()=>{if(RUN!==run)return;draw(lx,ly);spinR=requestAnimationFrame(spinLoop)};spinLoop();
    const end=once(()=>{T.stop();cancelAnimationFrame(spinR);stage.onpointermove=stage.onpointerdown=stage.onpointerup=null;res(prog>=1?60+40*T.left()/.45:prog*70)});
    stage.onpointerdown=e=>{const p=pt(e);last=Math.atan2(p.y-205,p.x-200)};stage.onpointerup=()=>{last=null};
    stage.onpointermove=e=>{if(last==null)return;const p=pt(e),r=Math.hypot(p.x-200,p.y-205);const a=Math.atan2(p.y-205,p.x-200);let d=a-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;last=a;
@@ -727,9 +761,9 @@ const GAMES={
    const mv=e=>{if(!down)return;const p=pt(e),r=Math.hypot(p.x-200,p.y-205);tot++;if(Math.abs(r-R0)<30){inb++;let a=Math.atan2(p.y-205,p.x-200);if(a<0)a+=2*Math.PI;const k=Math.floor(a/(2*Math.PI)*30)%30;if(!bins[k]){bins[k]=1;if(performance.now()-lastS>90){SFX.swish();lastS=performance.now()}}}draw();if(bins.every(Boolean))setTimeout(end,200)};
    stage.onpointermove=mv})},
  /* keep the heat in the green zone with the − and + knobs */
- heat(st){return new Promise(res=>{let temp=.3,drift=0,inZone=0,t=performance.now(),raf,el=0;const dur=8,z=[.45,.7];
-   setCoach('smile',`Simmer the ${st.what}! Keep the heat in the green zone.`);hint('Use − and + to keep the needle in the green');
-   ctl(`<button class="big alt" id="hm">➖ Lower</button><button class="big" id="hp">➕ Higher</button>`);
+ heat(st){return new Promise(res=>{const run=RUN;let temp=.3,drift=0,inZone=0,t=performance.now(),raf,el=0;const dur=8,z=[.45,.7];
+   setCoach('smile',`Simmer the ${st.what}! Turn the knob to keep the heat in the green.`);hint('Turn the knob round: right for hotter, left for cooler');
+   const KX=342,KY=262;let kd=null;
    const draw=()=>{const hot=temp>z[1],cold=temp<z[0];stage.innerHTML=STOVE+`<g transform="translate(0 70) scale(1 .45)" style="transform-origin:200px 250px">${burner(200,250,120,temp)}</g>`+`
      ${INK(`<rect x="40" y="150" width="50" height="28" rx="14" fill="url(#gPot)"/><rect x="310" y="150" width="50" height="28" rx="14" fill="url(#gPot)"/><path d="M80 150v70q0 40 120 40t120-40v-70z" fill="url(#gPot)"/><ellipse cx="200" cy="150" rx="120" ry="30" fill="url(#gSteel)"/>`)}
      ${gloss(130,200,30,40)}<ellipse cx="200" cy="152" rx="104" ry="22" fill="${st.col||(st.what==='rice'?'#fbf8ef':st.what==='curry'?'#c9782a':st.what==='wok'?'#c97b2f':'#e0533a')}"/>
@@ -738,10 +772,14 @@ const GAMES={
      <rect x="40" y="318" width="320" height="30" rx="15" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="${40+320*z[0]}" y="320" width="${320*(z[1]-z[0])}" height="26" fill="#5ec4a8"/>
      <path d="M${40+320*temp} 310v46" stroke="#3a2a24" stroke-width="7" stroke-linecap="round"/>
      <text x="200" y="384" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="${hot?'#e0453a':cold?'#5c7cfa':'#3e9a4f'}">${hot?'Too hot!':cold?'Too cool':'Just right'}</text>
-     <text x="200" y="40" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">${Math.ceil(dur-el)}s</text>`};
-   const loop=()=>{const now=performance.now(),dt=Math.min(.05,(now-t)/1000);t=now;el+=dt;if(Math.random()<dt*1.2)drift=rnd(-.22,.22)*(1+RUN.lvl*.2)*(KID()?.45:.75);temp=clamp(temp+drift*dt+.03*dt,0,1);if(temp>=z[0]&&temp<=z[1])inZone+=dt;if(temp>z[1]&&Math.random()<dt*2)SFX.sizzle();draw();
-     $('tbar').style.width=clamp(1-el/dur,0,1)*100+'%';if(el>=dur){cancelAnimationFrame(raf);ctl('');res(clamp(inZone/dur*115,0,100));return}raf=requestAnimationFrame(loop)};loop();
-   const nudge=d=>{temp=clamp(temp+d,0,1);SFX.click()};$('hm').onpointerdown=e=>{e.preventDefault();nudge(-.08)};$('hp').onpointerdown=e=>{e.preventDefault();nudge(.08)}})},
+     <text x="200" y="40" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">${Math.ceil(dur-el)}s</text>
+     <g transform="translate(${KX} ${KY})">${INK(`<circle r="40" fill="url(#gSteel)"/>`)}<g transform="rotate(${-135+temp*270})"><rect x="-9" y="-36" width="18" height="50" rx="9" fill="#3a2a24"/><circle cy="-26" r="5" fill="#ff7a3a"/></g>${kd?'':`<path d="M-30 -52a60 60 0 0 1 60 0" stroke="#ffd166" stroke-width="5" fill="none" stroke-linecap="round" opacity="${.5+.5*Math.sin(el*5)}"/>`}</g>`};
+   const loop=()=>{if(RUN!==run)return;const now=performance.now(),dt=Math.min(.05,(now-t)/1000);t=now;el+=dt;if(Math.random()<dt*1.2)drift=rnd(-.22,.22)*(1+RUN.lvl*.2)*(KID()?.45:.75);temp=clamp(temp+drift*dt+.03*dt,0,1);if(temp>=z[0]&&temp<=z[1])inZone+=dt;if(temp>z[1]&&Math.random()<dt*2)SFX.sizzle();draw();
+     $('tbar').style.width=clamp(1-el/dur,0,1)*100+'%';if(el>=dur){cancelAnimationFrame(raf);ctl('');offStage();res(clamp(inZone/dur*115,0,100));return}raf=requestAnimationFrame(loop)};loop();
+   const ang=p=>Math.atan2(p.y-KY,p.x-KX);let lastC=0;
+   stage.onpointerdown=e=>{cap(e);kd=ang(pt(e))};
+   stage.onpointermove=e=>{if(kd==null)return;const a=ang(pt(e));let d=a-kd;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;kd=a;temp=clamp(temp+d/(1.5*Math.PI),0,1);if(performance.now()-lastC>120&&Math.abs(d)>.02){SFX.click();lastC=performance.now()}};
+   stage.onpointerup=stage.onpointercancel=()=>{kd=null}})},
  /* shake the shaker: tap it, or shake the phone */
  shake(st){return new Promise(res=>{const lo=8,hi=12;let n=0,tilt=0;
    setCoach('smile',`Season with ${st.what}! Aim for the green: not too little, not too much.`);hint(MOTION?'Shake your phone, or tap the shaker':'Tap the shaker to shake');
@@ -788,6 +826,205 @@ function timingGame(o){return new Promise(res=>{let i=0,a=0,dir=1,raf,scores=[],
     if(i>=o.n){TT.stop();cancelAnimationFrame(raf);ctl('');res(scores.reduce((x,y)=>x+y,0)/scores.length);return}a=0;dir=1;lock=false;setCoach('smile',o.line(o.n-i))};
   $('tg').onclick=hitIt;stage.onpointerdown=hitIt})}
 
+/* ---------- hands-on moves: peel, roll, whisk, knock-and-pull eggs, drag into the oven, tip, wiggle, swipe, drag-and-draw ---------- */
+/* the old press-the-button steps are played with these instead (Kids also stirs instead of the heat knobs) */
+const HANDS={crack:'knock',pour:'kpour',shake:'ksprinkle',oven:'kbake',freeze:'kchill',flip:'kflip',peel:'kpeel',decorate:'kdecor',candles:'kcandles'};
+const gameFor=st=>KID()&&st.g==='heat'?'simmer':HANDS[st.g]||st.g;
+const cap=e=>{try{stage.setPointerCapture(e.pointerId)}catch(_){}};
+const pbar=f=>`<rect x="100" y="372" width="200" height="14" rx="7" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="100" y="372" width="${200*clamp(f,0,1)}" height="14" rx="7" fill="#5ec4a8"/>`;
+const offStage=()=>{stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onpointercancel=null};
+/* an animation loop that stops by itself if the player leaves the recipe */
+const loopFor=(run,fn)=>{let raf;const L=()=>{if(RUN!==run)return;fn();raf=requestAnimationFrame(L)};L();return ()=>cancelAnimationFrame(raf)};
+Object.assign(GAMES,{
+ /* peel: swipe along each stripe and the skin comes off in a curl */
+ kpeel(st){return new Promise(res=>{const run=RUN,f=FOOD[st.food],kx=Math.min(1.2,300/f.w),ky=Math.max(kx,150/f.h),W=f.w*kx,H=f.h*ky,x0=200-W/2,y0=205-H/2,NB=KID()?3:4,NX=12,bh=H/NB,bw=W/NX;
+   const tf=`translate(${x0} 205) scale(${kx} ${ky})`,sh=foodShape(f),shape=sh.includes('transform="')?sh.replace('transform="',`transform="${tf} `):sh.replace(/^<(\w+)/,`<$1 transform="${tf}"`);
+   const cells=[...Array(NB)].map(()=>new Array(NX).fill(0)),off=[];let down=false,px=0,py=0,lastS=0,nDone=0;
+   setCoach('smile',`Peel the ${f.name}! Swipe along each stripe to pull the skin off.`);hint('Swipe along the arrows to peel');
+   const draw=()=>{const now=performance.now();let skin='',arrows='';
+     cells.forEach((row,i)=>{if(off.some(o=>o.i===i))return;row.forEach((v,j)=>{if(!v)skin+=`<rect x="${x0+j*bw-.5}" y="${y0+i*bh-.5}" width="${bw+1}" height="${bh+1}"/>`});
+       const yy=y0+(i+.5)*bh;arrows+=`<path d="M${x0+18} ${yy}H${x0+W-28}" stroke="#fff" stroke-width="5" stroke-dasharray="8 9" stroke-linecap="round" opacity=".9"/><path d="M${x0+W-36} ${yy-9}l12 9-12 9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`});
+     const curls=off.map(o=>{const k=clamp((now-o.t)/900,0,1);if(k>=1)return '';const yy=y0+(o.i+.5)*bh;return `<g transform="translate(${k*70} ${k*k*240})" opacity="${1-k}"><path d="M${x0+10} ${yy}q${W/4} ${-bh*.7} ${W/2} 0t${W/2-20} 0" stroke="${f.c}" stroke-width="${bh*.6}" fill="none" stroke-linecap="round" filter="url(#ink2)"/></g>`}).join('');
+     const extra=f.top?`<path d="M${x0+8} 196l-40-26M${x0+8} 200l-46-4M${x0+8} 204l-40 22" stroke="${f.top}" stroke-width="10" stroke-linecap="round"/>`:st.food==='apple'?`<path d="M200 ${y0+6}q4-24 16-30" stroke="#6b3a24" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M210 ${y0-14}q26-22 44-4q-22 18-44 4z" fill="#4fae4f"/>`:'';
+     const peeler=down?`<g transform="translate(${px} ${py}) rotate(-25)">${INK(`<rect x="-9" y="10" width="18" height="70" rx="9" fill="#5ec4a8"/><path d="M-18 -16h36v26h-36z" fill="url(#gSteel)"/>`)}<path d="M-13 -4h26" stroke="#59636e" stroke-width="3"/></g>`:'';
+     stage.innerHTML=board+`<clipPath id="kpc">${shape}</clipPath>`+INK(extra+`<g fill="${f.in||(st.food==='carrot'?'#ffa64d':'#ffd9a8')}">${shape}</g>`)+`<g clip-path="url(#kpc)" fill="${f.c}">${skin}</g>`+gloss(x0+W*.35,y0+H*.25,W*.2,H*.1)+arrows+curls+peeler+pbar(nDone/NB)};
+   const stop=loopFor(run,draw);const T=timer(KID()?12:9,()=>end());
+   const end=once(()=>{T.stop();stop();offStage();res(nDone>=NB?70+30*clamp(T.left()/.45,0,1):nDone/NB*60)});
+   const mark=(x,y)=>{const i=Math.floor((y-y0)/bh),j=Math.floor((x-x0)/bw);if(i<0||i>=NB||j<0||j>=NX||off.some(o=>o.i===i))return;
+     if(!cells[i][j]){cells[i][j]=1;if(performance.now()-lastS>110){SFX.swish();lastS=performance.now()}}
+     if(cells[i].filter(Boolean).length>=NX*.7){off.push({i,t:performance.now()});nDone++;SFX.good();if(nDone>=NB){setCoach('happy','All peeled! Lovely.');setTimeout(end,800)}}};
+   stage.onpointerdown=e=>{cap(e);const p=pt(e);down=true;px=p.x;py=p.y;mark(p.x,p.y)};
+   stage.onpointermove=e=>{if(!down)return;const p=pt(e),n=Math.ceil(Math.hypot(p.x-px,p.y-py)/6);for(let k=1;k<=n;k++)mark(px+(p.x-px)*k/n,py+(p.y-py)*k/n);px=p.x;py=p.y};
+   stage.onpointerup=stage.onpointercancel=()=>{down=false}})},
+ /* eggs: knock on the bowl rim, then pull the shell apart (Kids: tap twice, then swipe any way) */
+ knock(st){return new Promise(res=>{const run=RUN,n=st.n,kid=KID(),need=kid?2:3,touch='ontouchstart' in window;let i=0,knocks=0,hitT=-1e9,open=0,ptrs=new Map(),d0=0,start=null,yolks=[],fly=null,scores=[],busy=false;
+   const say=()=>{setCoach('smile',knocks<need?`Egg ${i+1} of ${n}: tap the egg to knock it on the bowl${kid?'':'. Three knocks!'}`:kid?'It’s cracked! Swipe the egg to open it.':touch?'Cracked! Now pull it apart with two fingers.':'Cracked! Now drag sideways to pull it apart.');
+     hint(knocks<need?`Knock ${knocks}/${need}`:kid?'Swipe any way to open':touch?'Two fingers on the egg, spread them apart':'Drag sideways to pull it apart')};say();
+   const draw=()=>{const now=performance.now(),k=clamp((now-hitT)/220,0,1),dip=Math.sin(k*Math.PI)*36,ey=112+dip,sep=open*60;
+     const cr=knocks?`<path d="M-26 ${2}l10 -8 8 10 8 -10 8 10 8 -10 10 8" stroke="#2a1d18" stroke-width="${2+Math.min(knocks,need)}" fill="none" stroke-linejoin="round" opacity="${Math.min(1,knocks/need+.3)}"/>`:'';
+     const half=(sd)=>`<g transform="translate(${200+sd*sep} ${ey+open*20}) rotate(${sd*open*35})"><clipPath id="eh${sd}"><rect x="${sd<0?-40:0}" y="-50" width="40" height="100"/></clipPath><g clip-path="url(#eh${sd})">${INK('<ellipse rx="30" ry="38" fill="#fff4e0"/>')}<ellipse cx="-10" cy="-14" rx="8" ry="12" fill="#fff"/></g></g>`;
+     const egg=i<n?(open>0?half(-1)+half(1)+(open>.4?`<ellipse cx="200" cy="${ey+20+open*60}" rx="${10+open*8}" ry="${12+open*4}" fill="#f6b632" stroke="#2a1d18" stroke-width="3"/>`:''):`<g transform="translate(200 ${ey})">${INK('<ellipse rx="30" ry="38" fill="#fff4e0"/>')}<ellipse cx="-10" cy="-14" rx="8" ry="12" fill="#fff"/>${cr}</g>`):'';
+     const bits=fly?[[-1,1],[1,1],[-.5,-1],[.6,-.8]].map(([a,b],j)=>{const t=clamp((now-fly.t)/500,0,1);return t>=1?'':`<path d="M${200+a*(20+t*60)} ${fly.y+b*10+t*t*120}l8-10 8 10z" fill="#fff4e0" stroke="#2a1d18" stroke-width="2" opacity="${1-t}"/>`}).join(''):'';
+     stage.innerHTML=COUNTER+INK(`<path d="M60 220q10 100 140 100t140-100z" fill="#5ec4a8"/><ellipse cx="200" cy="220" rx="140" ry="42" fill="#7fd6bd"/>`)+`<ellipse cx="200" cy="222" rx="124" ry="32" fill="#fff8ee"/>`+
+       yolks.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="24" ry="12" fill="#fff"/><circle cx="${x+2}" cy="${y-1}" r="9" fill="#f6b632"/>`).join('')+egg+bits+
+       (k<1&&knocks?`<g opacity="${1-k}">${[0,1,2].map(j=>`<path d="M${170+j*30} 168l${(j-1)*10} -16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`).join('')}</g>`:'')+
+       `<text x="200" y="392" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">Egg ${Math.min(i+1,n)} of ${n}</text>`};
+   const stop=loopFor(run,draw);const T=timer(4+n*(kid?4:3.4),()=>end());
+   const end=once(()=>{T.stop();stop();offStage();while(scores.length<n)scores.push(knocks>=need?40:knocks*10);const avg=scores.reduce((a,b)=>a+b,0)/n;res(i>=n?avg*.7+30*clamp(T.left()/.4,0,1):avg*.7)});
+   const opened=async()=>{busy=true;SFX.crack();fly={t:performance.now(),y:112};scores.push(100);
+     yolks.push([200+(i-(n-1)/2)*44,222]);setCoach('happy',['Perfect crack!','Lovely, no shell!','Egg-cellent!'][i%3]);open=1;await sleep(500);
+     i++;knocks=0;open=0;ptrs.clear();start=null;busy=false;if(i>=n){setTimeout(end,300);return}say()};
+   const knockIt=()=>{knocks++;hitT=performance.now();SFX.crack();say()};
+   stage.onpointerdown=e=>{if(busy||i>=n)return;const p=pt(e);cap(e);ptrs.set(e.pointerId,p);
+     if(knocks<need){if(kid||Math.hypot((p.x-200)/70,(p.y-120)/80)<1)knockIt();else SFX.miss();return}
+     if(ptrs.size===2){const [a,b]=[...ptrs.values()];d0=Math.hypot(a.x-b.x,a.y-b.y)}else start=p};
+   stage.onpointermove=e=>{if(busy||!ptrs.has(e.pointerId)||knocks<need)return;const p=pt(e);ptrs.set(e.pointerId,p);
+     if(ptrs.size>=2){const [a,b]=[...ptrs.values()];open=clamp((Math.hypot(a.x-b.x,a.y-b.y)-d0)/90,0,1)}
+     else if(start&&(kid||!touch)){const d=kid?Math.hypot(p.x-start.x,p.y-start.y):Math.abs(p.x-start.x);open=clamp(d/(kid?70:110),0,1)}
+     if(open>=1)opened()};
+   stage.onpointerup=stage.onpointercancel=e=>{ptrs.delete(e.pointerId);if(!busy&&open<1){open=0;start=null}}})},
+ /* pour: drag down to tip the jug, stop at the red line */
+ kpour(st){return new Promise(res=>{const run=RUN,target=rnd(.55,.8);let lvl=0,tilt=0,grab=null,t=performance.now();
+   setCoach('smile',`Pour the ${st.what} up to the red line! Drag down to tip the jug.`);hint('Drag down to pour. Let go at the red line');
+   ctl(`<button class="big alt" id="kpd">✓ That’s enough</button>`);
+   const draw=()=>{const top=330-lvl*230,on=tilt>.2;stage.innerHTML=COUNTER+INK(`<rect x="120" y="90" width="160" height="250" rx="16" fill="#e6f4fb"/>`)+`${[.25,.5,.75].map(k=>`<path d="M122 ${330-k*230}h22" stroke="#9cc7dc" stroke-width="4"/>`).join('')}
+     <clipPath id="cupc"><rect x="123" y="93" width="154" height="244" rx="13"/></clipPath><rect x="123" y="${top}" width="154" height="${340-top}" fill="${st.col}" clip-path="url(#cupc)"/><rect x="123" y="${top}" width="154" height="6" fill="#fff" opacity=".6" clip-path="url(#cupc)"/>
+     <path d="M110 ${330-target*230}h180" stroke="#e0453a" stroke-width="5" stroke-dasharray="12 6"/>
+     ${on?`<path d="M248 64Q232 120 222 ${top}" stroke="${st.col}" stroke-width="${6+tilt*10}" fill="none" stroke-linecap="round" filter="url(#ink2)"/>`:''}
+     <g transform="translate(250 64) rotate(${-8-tilt*72})"><g filter="url(#ink)"><path d="M0 -10l-14 -8 14 -4z" fill="#fff"/><rect x="0" y="-40" width="92" height="74" rx="12" fill="#fff"/><rect x="0" y="8" width="92" height="26" fill="#5c7cfa"/><path d="M92 -28q26 0 26 22t-26 22" fill="none" stroke="#fff" stroke-width="10"/></g><text x="46" y="-6" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#2a1d18">${st.what}</text></g>
+     ${!grab&&lvl<.05?`<g transform="translate(360 ${120+Math.sin(performance.now()/200)*8})"><path d="M0 0v60m-16-16l16 16 16-16" stroke="#2a1d18" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0v60m-16-16l16 16 16-16" stroke="#ffd166" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}`};
+   const stop=loopFor(run,()=>{const now=performance.now(),dt=Math.min(.05,(now-t)/1000);t=now;if(!grab)tilt=Math.max(0,tilt-dt*5);const rate=clamp((tilt-.2)/.8,0,1)*(KID()?.24:.32);lvl+=rate*dt;if(rate&&Math.random()<.15)SFX.pour();draw();if(lvl>=1.02)done()});
+   const PT=timer(9*(1-RUN.lvl*.08),()=>done());
+   const done=once(()=>{PT.stop();stop();offStage();ctl('');draw();const d=Math.abs(lvl-target);res(lvl>1||lvl<.05?0:clamp(100-d*480,0,100))});
+   $('kpd').onclick=()=>{if(lvl>.05)done()};
+   stage.onpointerdown=e=>{cap(e);grab={y:pt(e).y,t:tilt}};
+   stage.onpointermove=e=>{if(grab)tilt=clamp(grab.t+(pt(e).y-grab.y)/130,0,1)};
+   stage.onpointerup=stage.onpointercancel=()=>{grab=null;if(lvl>=target-.06)setTimeout(()=>{if(!grab)done()},650)}})},
+ /* roll: drag the rolling pin up and down over the dough */
+ roll(st){return new Promise(res=>{const run=RUN,col=/biscuit|cookie/.test(st.what)?'#e9c48a':'#f3dcae';let prog=0,pinY=320,grab=false,ly=0,lastS=0;
+   setCoach('smile',`Roll out the ${st.what}! Push the rolling pin up and down.`);hint('Drag the rolling pin up and down over the dough');
+   const draw=()=>{const rx=80+prog*80,ry=55+prog*45;stage.innerHTML=board+INK(`<ellipse cx="200" cy="208" rx="${rx}" ry="${ry}" fill="${col}"/>`)+`<ellipse cx="${200-rx*.25}" cy="${208-ry*.4}" rx="${rx*.4}" ry="${ry*.2}" fill="#fff" opacity="${.35-prog*.2}"/>${[...Array(8)].map((_,i)=>`<circle cx="${70+(i*67)%260}" cy="${100+(i*41)%220}" r="3" fill="#fff" opacity=".8"/>`).join('')}
+     <g transform="translate(0 ${pinY})">${INK(`<rect x="30" y="-9" width="52" height="18" rx="9" fill="#c98b57"/><rect x="318" y="-9" width="52" height="18" rx="9" fill="#c98b57"/><rect x="74" y="-22" width="252" height="44" rx="22" fill="url(#gWood)"/>`)}<path d="M90 -12h220" stroke="#fff" stroke-width="5" opacity=".4" stroke-linecap="round"/></g>`+pbar(prog)};
+   const stop=loopFor(run,draw);const T=timer(8,()=>end());
+   const end=once(()=>{T.stop();stop();offStage();res(prog>=1?65+35*clamp(T.left()/.4,0,1):prog*70)});
+   stage.onpointerdown=e=>{cap(e);grab=true;ly=pt(e).y};
+   stage.onpointermove=e=>{if(!grab)return;const y=pt(e).y,d=Math.abs(y-ly);ly=y;pinY=clamp(y,96,330);if(Math.abs(pinY-208)<55+prog*45+30){prog+=d/(KID()?1300:1700);if(performance.now()-lastS>230){SFX.squish();lastS=performance.now()}}if(prog>=1){prog=1;setTimeout(end,250)}};
+   stage.onpointerup=stage.onpointercancel=()=>{grab=false}})},
+ /* whisk: swipe side to side, fast, until it's frothy */
+ whisk(st){return new Promise(res=>{const run=RUN;let prog=0,down=false,lx=0,wx=200,tilt=0,lastS=0;
+   setCoach('smile',`Whisk the ${st.what}! Swipe left and right, fast!`);hint('Swipe side to side in the bowl');
+   const draw=()=>{tilt*=.85;const fr=Math.round(prog*24);stage.innerHTML=COUNTER+INK(`<path d="M60 220q10 100 140 100t140-100z" fill="#f2b632"/><ellipse cx="200" cy="220" rx="140" ry="42" fill="#ffd166"/>`)+`<ellipse cx="200" cy="222" rx="124" ry="32" fill="${st.col||'#f4c542'}"/>`+
+     [...Array(fr)].map((_,i)=>`<circle cx="${110+(i*61)%180}" cy="${208+(i*13)%26}" r="${6+(i%4)*3}" fill="#fff" opacity=".85"/>`).join('')+
+     `<g transform="translate(${wx} 232) rotate(${tilt})">${INK(`<rect x="-9" y="-190" width="18" height="80" rx="9" fill="#f27f9a"/>`)}${[26,15,5].map(rx=>`<ellipse cx="0" cy="-62" rx="${rx}" ry="52" fill="none" stroke="#2a1d18" stroke-width="7"/><ellipse cx="0" cy="-62" rx="${rx}" ry="52" fill="none" stroke="#dfe5ea" stroke-width="3"/>`).join('')}</g>`+pbar(prog)};
+   const stop=loopFor(run,draw);const T=timer(8,()=>end());
+   const end=once(()=>{T.stop();stop();offStage();res(prog>=1?65+35*clamp(T.left()/.4,0,1):prog*70)});
+   stage.onpointerdown=e=>{cap(e);down=true;lx=pt(e).x};
+   stage.onpointermove=e=>{if(!down)return;const x=pt(e).x,dx=x-lx;lx=x;wx=clamp(x,110,290);tilt=clamp(tilt+dx*.6,-28,28);prog+=Math.abs(dx)/(KID()?1400:1800);if(performance.now()-lastS>150&&Math.abs(dx)>4){SFX.swish();lastS=performance.now()}if(prog>=1){prog=1;setTimeout(end,250)}};
+   stage.onpointerup=stage.onpointercancel=()=>{down=false}})},
+ /* Kids: stir while it cooks, instead of the heat knobs */
+ simmer(st,r){return GAMES.stir(st.what==='wok'?{g:'stir',what:'veggies',col:'#c97b2f',wok:1,turns:3,hot:1,mix:['#f08a24','#e0453a','#3e9a4f','#f6d24a']}:{...st,col:st.col||(st.what==='rice'?'#fbf8ef':st.what==='curry'?'#c9782a':'#e0533a'),turns:3,hot:1},r)},
+ /* season: wiggle the shaker over the food until the dot is in the green */
+ ksprinkle(st){return new Promise(res=>{const run=RUN,lo=8,hi=12,w=st.what,col=/curry/.test(w)?'#d98a1f':/soy|choc/.test(w)?'#4a2a1a':/cheese/.test(w)?'#f6c531':'#555';let n=0,dist=0,sx=200,sy=120,tilt=0,down=false,lx=0,ly=0,falls=[],dots=[];
+   setCoach('smile',`Season with ${w}! Wiggle the shaker over the food.`);hint('Drag the shaker side to side. Stop in the green!');
+   ctl(`<button class="big alt" id="ksd">✓ That’s enough</button>`);
+   const draw=()=>{const now=performance.now();tilt*=.85;falls=falls.filter(f=>{if(now-f.t>350){dots.push([f.x,f.ty]);return false}return true});
+     stage.innerHTML=board+INK(`<ellipse cx="200" cy="270" rx="120" ry="40" fill="#fff"/>`)+`<ellipse cx="200" cy="270" rx="100" ry="30" fill="#f3dcae"/>`+dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${col}"/>`).join('')+
+       falls.map(f=>{const k=(now-f.t)/350;return `<circle cx="${f.x}" cy="${f.y+(f.ty-f.y)*k}" r="2.6" fill="${col}"/>`}).join('')+
+       `<g transform="translate(${sx} ${sy}) rotate(${180+tilt})"><g filter="url(#ink)"><rect x="-30" y="-50" width="60" height="90" rx="14" fill="#fff"/><rect x="-30" y="-58" width="60" height="26" rx="10" fill="url(#gSteel)"/></g>${[-12,0,12].map(x=>`<circle cx="${x}" cy="-40" r="3" fill="#8a7466"/>`).join('')}</g>
+       <rect x="60" y="352" width="280" height="16" rx="8" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="${60+280*lo/16}" y="352" width="${280*(hi-lo)/16}" height="16" fill="#5ec4a8"/><circle cx="${60+280*Math.min(n,16)/16}" cy="360" r="11" fill="#3a2a24"/>`};
+   const stop=loopFor(run,draw);const T=timer(9,()=>end());
+   const end=once(()=>{T.stop();stop();offStage();onShake=null;ctl('');res(n>=lo&&n<=hi?100-Math.abs(n-10)*6:clamp(85-(n<lo?lo-n:n-hi)*14,0,100))});
+   const spill=()=>{n++;SFX.pour();for(let k=0;k<4;k++)falls.push({x:clamp(sx+rnd(-16,16),110,290),y:sy+46,ty:258+rnd(0,26),t:performance.now()+k*20});if(n>16)end()};
+   onShake=spill;$('ksd').onclick=()=>end();
+   stage.onpointerdown=e=>{cap(e);down=true;const p=pt(e);lx=p.x;ly=p.y;sx=clamp(p.x,80,320);sy=clamp(p.y,70,190)};
+   stage.onpointermove=e=>{if(!down)return;const p=pt(e);dist+=Math.hypot(p.x-lx,p.y-ly);tilt=clamp(tilt+(p.x-lx)*1.2,-40,40);lx=p.x;ly=p.y;sx=clamp(p.x,80,320);sy=clamp(p.y,70,190);while(dist>70){dist-=70;spill()}};
+   stage.onpointerup=stage.onpointercancel=()=>{down=false;if(n>=lo)setTimeout(()=>{if(!down)end()},900)}})},
+ kbake(st){return bakeGame(st,false)},kchill(st){return bakeGame(st,true)},
+ /* flip: when it turns golden, swipe up */
+ kflip(st){return new Promise(res=>{const run=RUN,kid=KID();let side=0,cook=0,t0=performance.now(),scores=[],flipping=false,lift=0,sy=null;const speed=rnd(.22,.28)*(kid?.55:.8)*(1+RUN.lvl*.1);
+   setCoach('smile',`Watch the ${st.what} cook. When it’s golden, swipe up to flip it!`);hint('Wait for golden, then swipe up');SFX.sizzle();
+   const colAt=c=>{const stops=[[0,[245,226,170]],[.6,[236,196,110]],[.9,[214,150,60]],[1.15,[150,90,40]],[1.5,[60,40,30]]];let a=stops[0],b=stops[stops.length-1];for(let i=0;i<stops.length-1;i++)if(c>=stops[i][0]&&c<=stops[i+1][0]){a=stops[i];b=stops[i+1];break}const k=b[0]===a[0]?0:(c-a[0])/(b[0]-a[0]);return `rgb(${a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*clamp(k,0,1))).join(',')})`};
+   const shape=st.what==='burger'?`<circle cx="200" cy="190" r="70"/>`:st.what==='omelette'?`<ellipse cx="200" cy="190" rx="100" ry="70"/>`:`<circle cx="200" cy="190" r="86"/>`;
+   const ready=()=>cook>=.72&&cook<=1.12;
+   const draw=()=>{const now=performance.now(),pulse=.5+.5*Math.sin(now/140);stage.innerHTML=STOVE+burner(200,190,130,.6)+INK(`<rect x="300" y="170" width="110" height="30" rx="15" fill="url(#gPot)"/><circle cx="200" cy="190" r="140" fill="#e8372c"/><circle cx="200" cy="190" r="126" fill="url(#gPan)"/>`)+gloss(150,120,50,22)+
+     (ready()&&!flipping?`<circle cx="200" cy="190" r="118" fill="none" stroke="#ffd166" stroke-width="${8+pulse*6}" opacity=".9"/>`:'')+
+     `<g transform="translate(0 ${-lift})" filter="url(#ink)" fill="${colAt(cook)}">${shape}</g>${!flipping?[...Array(Math.round(clamp(cook,0,1)*7))].map((_,i)=>`<circle cx="${165+(i*29)%70}" cy="${165+(i*37)%55}" r="4" fill="#fff" opacity=".55"/>`).join(''):''}
+     ${cook>1.15?`<g opacity="${clamp((cook-1.15)*2,0,.8)}">${[0,1,2].map(i=>`<path d="M${170+i*30} 120q-10-20 0-40" stroke="#888" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}</g>`:''}
+     ${ready()&&!flipping?`<g transform="translate(350 ${300-pulse*14})"><path d="M0 40V-40m-22 22L0-40l22 22" stroke="#2a1d18" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 40V-40m-22 22L0-40l22 22" stroke="#ffd166" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}
+     <text x="200" y="360" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#fff" stroke="#2a1d18" stroke-width="4" paint-order="stroke">${ready()?'Golden! Swipe up!':cook>1.12?'Quick, flip it!':'Cooking…'}</text>
+     <text x="200" y="393" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="#2a1d18">Side ${side+1} of 2</text>`};
+   const stop=loopFor(run,()=>{if(!flipping){cook=(performance.now()-t0)/1000*speed;$('tbar').style.width=clamp(1-cook/1.5,0,1)*100+'%';$('tbar').style.background=cook>1.12?'#ef6f5e':cook>.72?'#f2b632':'#5ec4a8';if(cook>=1.5)doFlip()}draw()});
+   const doFlip=async()=>{if(flipping)return;flipping=true;const c=cook;scores.push(clamp(100-Math.abs(c-.9)*(kid?220:300),0,100));SFX.flip();
+     for(let i=0;i<=12;i++){lift=Math.sin(i/12*Math.PI)*110;await sleep(26)}lift=0;
+     side++;if(side>=2){stop();offStage();onFlick=null;res(scores.reduce((a,b)=>a+b,0)/2);return}
+     cook=0;t0=performance.now();flipping=false;SFX.sizzle();setCoach('smile',c<.7?'A bit pale! Now the other side.':c>1.12?'Ooh, a little crispy! Now the other side.':'Golden! Now the other side.')};
+   const tryFlip=()=>{if(kid&&cook<.55){setCoach('smile','Not yet! Wait till it’s golden.');return}doFlip()};
+   onFlick=()=>tryFlip();
+   stage.onpointerdown=e=>{cap(e);sy=pt(e).y};
+   stage.onpointermove=e=>{if(sy!=null&&sy-pt(e).y>45){sy=null;tryFlip()}};
+   stage.onpointerup=stage.onpointercancel=()=>{if(sy!=null&&!flipping)hint('Swipe UP on the pan to flip');sy=null}})},
+ /* birthday candles: swipe across the flames to blow them out */
+ kcandles(st,r){return new Promise(res=>{const run=RUN,xs=[150,175,200,225,250].slice(0,st.n),out=new Array(xs.length).fill(0);let down=false;
+   setCoach('wow','Make a wish! Then swipe across the flames to blow them out.');hint('Swipe across the flames');
+   const draw=()=>{const fl=performance.now()/120;stage.innerHTML=COUNTER+dishSVG(r.dish)+`<g filter="url(#ink2)">${RUN.tops.join('')}</g>`+xs.map((x,i)=>out[i]?`<path d="M${x} 86q-8-12 0-22t0-24" stroke="#9a9a9a" stroke-width="4" fill="none" opacity="${clamp(1-(performance.now()-out[i])/1200,0,1)}" stroke-linecap="round"/>`:`<g transform="translate(${x} 90) scale(${1+Math.sin(fl+i)*.08})"><circle r="20" fill="#ffd166" opacity=".25"/><path d="M0 -26q-10 14-8 22q8 8 16 0q2-8-8-22z" fill="#ffb84d" stroke="#2a1d18" stroke-width="3"/><path d="M0 -14q-4 6-3 10q3 4 6 0q1-4-3-10z" fill="#fff3b0"/></g>`).join('')};
+   const stop=loopFor(run,draw);const T=timer(8,()=>end());
+   const end=once(()=>{T.stop();setTimeout(stop,1200);offStage();const n=out.filter(Boolean).length;res(n<xs.length?n/xs.length*60:60+40*clamp(T.left()/.5,0,1))});
+   const blow=p=>{xs.forEach((x,i)=>{if(!out[i]&&Math.hypot(p.x-x,(p.y-74)*.6)<42){out[i]=performance.now();SFX.puff()}});if(out.every(Boolean)){SFX.good();setCoach('happy','Woohoo! I wished for more cooking with you!');setTimeout(end,500)}};
+   stage.onpointerdown=e=>{cap(e);down=true;blow(pt(e))};stage.onpointermove=e=>{if(down)blow(pt(e))};stage.onpointerup=stage.onpointercancel=()=>{down=false}})},
+ /* decorate: drag toppings onto the dish; on sweet things, draw with piped icing and scatter sprinkles */
+ kdecor(st,r){return new Promise(res=>{const run=RUN,need=KID()?5:8,sweet=st.pipe||st.tops.some(k=>['icing','sprinkle','choc','syrup'].includes(k)),PIPE=['#ffffff','#ff9fc0','#9fd3ff','#fff09a','#c9b4f5','#6b3a24'];
+   const tools=[...st.tops.filter(k=>!sweet||!['icing','sprinkle'].includes(k)),...(points()>=STICK?['heart','star'].filter(k=>!st.tops.includes(k)):[])].map(k=>({t:'top',k}));if(sweet)tools.push({t:'pipe'},{t:'spr'});
+   let sel=0,pc=0,drag=null,ghost=null,stroke=null;const placed=[];offStage();
+   const inDish=(x,y)=>Math.hypot((x-200)/170,(y-215)/125)<=1;
+   setCoach('happy',sweet?'Decorate time! Drag toppings on, or draw with icing and sprinkles.':'Decorate time! Drag the toppings onto the dish.');hint(`Add at least ${need} things`);
+   const icon=tl=>tl.t==='top'?`<g filter="url(#ink2)">${TOP[tl.k](0,0)}</g>`:tl.t==='pipe'?`<g filter="url(#ink2)"><path d="M-15 -20h30l-11 28h-8z" fill="${PIPE[pc]}"/><path d="M-4 8h8l-4 9z" fill="#c9d2da"/></g>`:`<g filter="url(#ink2)">${TOP.sprinkle(-2,-6)}${TOP.sprinkle(4,8)}</g>`;
+   const pipeSvg=s=>`<path d="M${s.pts.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}" stroke="${s.c}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="1 11"/>`;
+   const draw=()=>{stage.innerHTML=COUNTER+dishSVG(r.dish)+`<g filter="url(#ink2)">${placed.map(p=>p.svg).join('')}${stroke?pipeSvg(stroke):''}</g>`+(ghost?`<g opacity="${ghost.ok?1:.45}" filter="url(#ink2)">${TOP[tools[sel].k](ghost.x,ghost.y)}</g>`:'')+`<text x="200" y="392" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">${Math.min(placed.length,need)}/${need}</text>`};
+   const doneB=()=>{const b=$('kdd');if(!b)return;const ok=placed.length>=need;b.disabled=!ok;b.style.opacity=ok?1:.5};
+   ctl(tools.map((tl,i)=>`<button class="big ${i===sel?'':'alt'}" data-ti="${i}" style="padding:0;flex:1 0 46px;touch-action:none" aria-label="${tl.t==='top'?tl.k:tl.t==='pipe'?'icing':'sprinkles'}"><svg viewBox="-24 -24 48 48" width="40" height="40">${icon(tl)}</svg></button>`).join('')+`<button class="big" id="kdd" style="flex:1 0 70px">Done</button>`);$('ctl').style.flexWrap='wrap';doneB();
+   const selUI=()=>$('ctl').querySelectorAll('[data-ti]').forEach(b=>b.classList.toggle('alt',+b.dataset.ti!==sel));
+   const added=()=>{doneB();if(placed.length===need)setCoach('wow','Looks yummy! Add more, or tap Done.')};
+   const endStroke=()=>{if(stroke&&stroke.pts.length>=3){const n=stroke.pts.length;placed.push({svg:pipeSvg(stroke),x:stroke.pts[n>>1][0],y:stroke.pts[n>>1][1],k:'pipe'+stroke.c});SFX.squish();added()}stroke=null};
+   const onDown=e=>{const el=e.target.closest&&e.target.closest('[data-ti]');
+     if(el){e.preventDefault();const i=+el.dataset.ti;if(i===sel&&tools[i].t==='pipe'){pc=(pc+1)%PIPE.length;el.querySelector('svg').innerHTML=icon(tools[i])}sel=i;selUI();SFX.click();drag={id:e.pointerId};return}
+     if(e.target.closest&&e.target.closest('#stage')){cap(e);drag={id:e.pointerId};onMove(e)}};
+   const onMove=e=>{if(!drag||e.pointerId!==drag.id)return;const p=pt(e),tl=tools[sel],ins=inDish(p.x,p.y);
+     if(tl.t==='top')ghost={x:p.x,y:p.y,ok:ins};
+     else if(tl.t==='pipe'){if(ins){if(!stroke)stroke={c:PIPE[pc],pts:[[p.x,p.y]]};else{const l=stroke.pts[stroke.pts.length-1];if(Math.hypot(p.x-l[0],p.y-l[1])>5)stroke.pts.push([p.x,p.y])}}else endStroke()}
+     else if(ins&&(!drag.l||Math.hypot(p.x-drag.l[0],p.y-drag.l[1])>12)){drag.l=[p.x,p.y];if(!drag.s){drag.s={svg:'',x:p.x,y:p.y,k:'spr'};placed.push(drag.s);SFX.pour();added()}
+       for(let k=0;k<3;k++){const x=p.x+rnd(-14,14),y=p.y+rnd(-14,14);drag.s.svg+=`<rect x="${(x-5).toFixed(1)}" y="${(y-2).toFixed(1)}" width="10" height="4" rx="2" fill="${['#ff7a6b','#5c7cfa','#ffd166','#5ec4a8','#f27fb4'][Math.floor(Math.random()*5)]}" transform="rotate(${Math.round(rnd(0,180))} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}}
+     draw()};
+   const onUp=e=>{if(!drag||e.pointerId!==drag.id)return;const tl=tools[sel];if(tl.t==='top'&&ghost&&ghost.ok){placed.push({svg:TOP[tl.k](ghost.x,ghost.y),x:ghost.x,y:ghost.y,k:tl.k});SFX.plop();added()}ghost=null;endStroke();drag=null;draw()};
+   addEventListener('pointerdown',onDown);addEventListener('pointermove',onMove);addEventListener('pointerup',onUp);addEventListener('pointercancel',onUp);
+   draw();const DT=timer(KID()?25:30,()=>fin());
+   const fin=once(()=>{DT.stop();removeEventListener('pointerdown',onDown);removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onUp);$('ctl').style.flexWrap='';endStroke();
+     RUN.tops=placed.map(p=>p.svg);ctl('');if(!placed.length){res(0);return}if(placed.length<need){res(placed.length/need*60);return}
+     const xs=placed.map(p=>p.x),ys=placed.map(p=>p.y),spread=(Math.max(...xs)-Math.min(...xs))/240+(Math.max(...ys)-Math.min(...ys))/160,kinds=new Set(placed.map(p=>p.k)).size;res(clamp(60+spread*15+kinds*6,0,100))});
+   $('kdd').onclick=()=>{if(placed.length>=need)fin()};
+   const watch=setInterval(()=>{if(RUN!==run){clearInterval(watch);fin()}},500)})}
+});
+/* oven or freezer: drag the tray in, wait for the ding, drag it back out (grown-ups: don't leave it too long!) */
+function bakeGame(st,cold){return new Promise(res=>{const run=RUN,kid=KID(),HOME=[200,345],SLOT=[200,196];let tx=HOME[0],ty=HOME[1],phase=0,grab=null,t1=0,prog=0,extra=0;const bakeMs=kid?2600:3200;
+   setCoach('smile',cold?`Chill the ${st.what}! Drag it into the freezer.`:`Bake the ${st.what}! Drag the tray into the oven.`);hint(`Drag the tray up into the ${cold?'freezer':'oven'}`);
+   const food=()=>cold?(prog>=1?'#f2b3cc':'#f7c6d9'):prog>=1?(extra>1?'#8a5a2a':'#d9963a'):`rgb(${Math.round(243-prog*30)},${Math.round(220-prog*50)},${Math.round(174-prog*80)})`;
+   const tray=(x,y)=>`<g transform="translate(${x} ${y})">${INK(`<rect x="-74" y="-6" width="148" height="22" rx="8" fill="${cold?'#cfe3f0':'#9aa5b1'}"/><path d="M-52 -4q52-48 104 0z" fill="${food()}"/>`)}${cold&&prog>=1?`<path d="M-30 -18l6 6m0-6l-6 6M16 -24l6 6m0-6l-6 6" stroke="#fff" stroke-width="3"/>`:''}</g>`;
+   const draw=()=>{const now=performance.now(),inside=phase===1||(phase===2&&ty<260&&!grab&&tx===SLOT[0]);
+     stage.innerHTML=COUNTER+`<g filter="url(#ink)"><rect x="60" y="56" width="280" height="236" rx="22" fill="${cold?'#e8f4fb':'url(#gSteel)'}"/></g><rect x="84" y="112" width="232" height="160" rx="14" fill="${cold?'#9fcfe8':'#2f3a4a'}"/>`+
+       (cold?'':`<path d="M100 260h200" stroke="${phase===1?'#ff7a3a':'#59636e'}" stroke-width="6" stroke-linecap="round"/>`)+
+       `<rect x="96" y="70" width="208" height="28" rx="10" fill="${cold?'#cfe3f0':'#c9d2da'}"/><rect x="100" y="76" width="${200*clamp(prog,0,1)}" height="16" rx="8" fill="${cold?'#5c7cfa':prog>=1&&extra>1?'#e0453a':'#f2b632'}"/>`+
+       (phase===1?tray(SLOT[0],SLOT[1])+`<rect x="84" y="112" width="232" height="160" rx="14" fill="${cold?'#e6f6ff':'#ff9f43'}" opacity="${cold?.55:.3+.1*Math.sin(now/200)}"/><rect x="100" y="124" width="200" height="10" rx="5" fill="#fff" opacity=".35"/>`:'')+
+       (phase!==1?tray(tx,ty):'')+
+       (phase===0&&!grab||phase===2&&!grab&&ty<300?`<g transform="translate(200 ${phase===0?300-Math.sin(now/200)*8:240+Math.sin(now/200)*8}) rotate(${phase===0?0:180})"><path d="M0 0v-46m-16 16L0-46l16 16" stroke="#2a1d18" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0v-46m-16 16L0-46l16 16" stroke="#ffd166" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`:'')+
+       (phase===2&&!cold&&extra>1?[0,1,2].map(i=>`<path d="M${170+i*30} 104q-10-20 0-40" stroke="#888" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>`).join(''):'')};
+   const stop=loopFor(run,()=>{const now=performance.now();if(phase===1){prog=(now-t1)/bakeMs;if(prog>=1){prog=1;phase=2;tx=SLOT[0];ty=SLOT[1];t1=now;SFX.ding();setCoach('wow',cold?'All set! Drag it out.':'Ding! It’s ready. Drag it out!');hint('Drag the tray down onto the counter')}}
+     if(phase===2&&!cold&&!kid)extra=(now-t1)/1500;if(extra>1&&extra<1.05)setCoach('oops','Quick, it’s getting too dark!');draw()});
+   const T=timer(12,()=>end());
+   const end=once(()=>{T.stop();stop();offStage();res(phase<2?(phase?40:0):cold||kid?75+25*clamp(T.left()/.4,0,1):clamp(100-Math.max(0,extra-.35)*60,20,100))});
+   stage.onpointerdown=e=>{if(phase===1)return;const p=pt(e);if(Math.hypot(p.x-tx,p.y-ty)>100)return;cap(e);grab={dx:tx-p.x,dy:ty-p.y};SFX.click()};
+   stage.onpointermove=e=>{if(!grab)return;const p=pt(e);tx=clamp(p.x+grab.dx,80,320);ty=clamp(p.y+grab.dy,150,360);
+     if(phase===0&&ty<250&&Math.abs(tx-200)<120){grab=null;phase=1;t1=performance.now();setCoach('smile',cold?'In it goes! Now we wait…':'In it goes! Watch it bake…');hint('Wait for the ding')}
+     else if(phase===2&&ty>310){grab=null;tx=HOME[0];ty=HOME[1];SFX.good();setTimeout(end,400)}};
+   stage.onpointerup=stage.onpointercancel=()=>{grab=null}})}
 
 /* ---------- full screen and sideways play ---------- */
 const DE=document.documentElement,isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),canFS=!!(DE.requestFullscreen||DE.webkitRequestFullscreen);
@@ -800,7 +1037,7 @@ $('fsB').onclick=()=>{SFX.click();
   $('fsUp').onclick=()=>goFS(false);$('fsSide').onclick=()=>goFS(true);if($('fsOff'))$('fsOff').onclick=exitFS};
 addEventListener('themechange',()=>applyKitchen());
 showHome();
-window.__ca={howTo,GAMES,R,anita,P,setV:v=>{ANV=v},party:v=>{PARTY=v},get RUN(){return RUN},cook,demo:(g,st,ri)=>{RUN={r:R[ri],i:ri,lvl:0,tops:[],scores:[]};show("play");GAMES[g](st,R[ri])}};
+window.__ca={howTo,GAMES,R,anita,P,setV:v=>{ANV=v},party:v=>{PARTY=v},get RUN(){return RUN},cook,demo:(g,st,ri)=>{RUN={r:R[ri],i:ri,lvl:0,tops:[],scores:[]};show("play");return GAMES[g](st,R[ri])}};
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
