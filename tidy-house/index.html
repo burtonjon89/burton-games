@@ -357,7 +357,17 @@ const LV=[
  {name:'Library',wall:'#7a3b2e',floor:'#8c2f2f',rug:'#e9c46a',acc:'#5b3a2a',furn:'desk',kinds:['book','notebook','magazine','clock','pencil','cup','plant','pillow','cushion'],
   th:{wp:'panel',w2:'#5b2a20',fl:'carpet',f2:'#6e2424',win:'sunset',wx:340,ww:180,wh:130,cur:'#2f4a3a',deco:['bookcase','lampDesk'],wain:'#4a2f22',tint:'#3a2a10'}},
  {name:'Holiday Lodge',wall:'#b5643f',floor:'#c0392b',rug:'#fff3e0',acc:'#3f6b5a',furn:'sofa',kinds:['cookie','candy','lollipop','cup','teddy','hat','sock','cushion','pillow','donut'],
-  th:{wp:'planks',w2:'#8f4a2c',fl:'carpet',f2:'#962d22',win:'snow',wx:210,ww:180,wh:120,cur:'#3f6b5a',deco:['lights','frames'],tint:'#2a1f40'}}
+  th:{wp:'planks',w2:'#8f4a2c',fl:'carpet',f2:'#962d22',win:'snow',wx:210,ww:180,wh:120,cur:'#3f6b5a',deco:['lights','frames'],tint:'#2a1f40'}},
+ {name:'Classroom',wall:'#f6efd8',floor:'#d9b98a',rug:'#5c7cfa',acc:'#e84a5f',furn:'desk',kinds:['pencil','notebook','book','apple','ball','tote','clock','cup'],
+  th:{wp:'plain',fl:'boards',win:'day',wx:400,ww:170,wh:120,cur:'#5c7cfa',deco:['chalkboard','clock']}},
+ {name:'Pet Shop',wall:'#d8f0e6',floor:'#f2e6c9',rug:0,awn:'#3f9a7a',acc:'#ffd166',furn:'display',kinds:['ball','teddy','bottle','jar','tote','duck','cookie','brush'],
+  th:{wp:'dots',w2:'#fff',fl:'checker',f2:'#d9cfb4',win:'street',wx:280,wy:60,ww:280,wh:140,deco:['shelfJars','bunting'],rug:0}},
+ {name:'Camping Cabin',wall:'#a8794f',floor:'#6f8a4f',rug:'#c0564b',acc:'#3f6b5a',furn:'chest',kinds:['hat','tote','bottle','apple','cup','shoe','sock','towel','plant'],
+  th:{wp:'planks',w2:'#7d5636',fl:'boards',win:'night',wx:330,ww:170,wh:120,cur:'#c0564b',deco:['lights','hooks'],tint:'#1a2350',base:'#5e4026'}},
+ {name:'Ice-cream Van',wall:'#fff6d8',floor:'#ffb3c7',rug:0,awn:'#ff7aa8',acc:'#9fd3ec',furn:'display',kinds:['lollipop','candy','cup','cupcake','donut','jar','cookie','orange'],
+  th:{wp:'stripe',w2:'#ffd6e5',fl:'checker',f2:'#fff',win:'sea',wx:200,wy:60,ww:260,wh:130,deco:['shopSign','bunting'],rug:0}},
+ {name:'Train Carriage',wall:'#2f4a6b',floor:'#8c2f2f',rug:'#e9c46a',acc:'#e9c46a',furn:'sofa',kinds:['tote','book','magazine','cup','hat','pillow','shoe','notebook','cushion'],
+  th:{wp:'panel',w2:'#22384f',fl:'carpet',f2:'#6e2424',win:'sunset',wx:200,ww:300,wh:120,cur:'#8c2f2f',deco:['lampF','frames'],wain:'#22384f'}}
 ];
 const HAND=LV.length;
 const rng=s=>{s=Math.abs(Math.floor(s))%2147483646+1;return()=>(s=(s*16807)%2147483647)/2147483647};
@@ -371,7 +381,7 @@ function level(id){
   if(id==='bday')return{name:'Party Room',wall:'#ffd6e5',floor:'#c99a68',rug:'#ffd166',awn:'#c04bd6',acc:'#ff7a6b',furn:'sofa',kinds:['cupcake','candy','lollipop','donut','cookie','teddy','cup','plate'],
     th:{wp:'candy',w2:'#fff4f8',fl:'boards',win:'day',wx:200,ww:200,cur:'#c04bd6',deco:['bunting','lights','frames']},id,total:96,seed:20261210};
   if(id==='daily'){const d=today(),r=rng(d.seed);const b=LV[Math.floor(r()*HAND)];return{...b,...mixTheme(r),id,name:'Daily Room',kinds:pickN(ALLK,8,r),total:110,seed:d.seed}}
-  if(id<HAND)return{...LV[id],id,total:id<12?60+id*6:128+(id-12)*2,seed:id*7919+101};
+  if(id<HAND)return{...LV[id],id,total:id<12?60+id*6:Math.min(152,128+(id-12)*2),seed:id*7919+101};
   const r=rng(id*31337+7),b=LV[Math.floor(r()*HAND)];
   return{...b,...mixTheme(r),id,name:`${ADJ[Math.floor(r()*ADJ.length)]} ${NOUN[Math.floor(r()*NOUN.length)]}`,kinds:pickN(ALLK,6+Math.floor(r()*3),r),total:Math.min(152,146+(id-HAND)*2),seed:id*104729+3};
 }
