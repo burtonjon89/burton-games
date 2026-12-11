@@ -119,7 +119,7 @@ html[data-theme=dark] .dlg{background:#23202c;color:#efe9f5}
 /* Size to the screen that's actually visible. */
 (function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set)})();
 const $=id=>document.getElementById(id),{SP}=ART,TY=MAPS.TYPES;
-const KEY='little-lookout',ORDER=['park','beach','fair','party'],NEED={beach:'park',fair:'beach'};
+const KEY='little-lookout',ORDER=['park','beach','fair','zoo','market','snow','party'],NEED={beach:'park',fair:'beach',zoo:'fair',market:'zoo',snow:'market'};
 function blank(){return {v:1,m:{},hint:3,comp:3,cnt:0,snd:1}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!S||S.v!==1)S=blank();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};

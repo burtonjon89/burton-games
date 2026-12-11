@@ -111,7 +111,7 @@ html[data-theme=dark] .card h2{color:#b9a6ff}
 const $=s=>document.querySelector(s),stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d');
 const KEY='picture-pieces',PKEY='picture-pieces-photos';
 const SIZES=[36,64,100,144,256,400,625,900],REWARD={36:2,64:4,100:6,144:9,256:15,400:24,625:36,900:50};
-const COST={alpine:0,seaside:0,balloons:0,reef:0,party:0,garden:8,space:10,candy:12,autumn:15,city:18,outback:20,mosaic:25};
+const COST={alpine:0,seaside:0,balloons:0,reef:0,party:0,garden:8,space:10,candy:12,autumn:15,city:18,outback:20,mosaic:25,rainforest:22,farmyard:15,tramcity:20,snowcabin:22,koalas:25,lighthouse:18};
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1)return s}catch(e){}return {v:1,coins:5,own:{},done:{},best:{},prog:{},last:36,daily:{},solved:0}}
 let S=loadSave();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let PH=(()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){return []}})();
