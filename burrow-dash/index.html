@@ -11,6 +11,7 @@
 <title>Burrow Dash</title>
 <script src="../birthday.js"></script>
 <script src="../xmas.js" data-game="burrow-dash"></script>
+<script src="../music.js" data-style="burrow"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -369,7 +370,9 @@ addEventListener('keydown',e=>{if(document.querySelector('.grh-ov.on'))return;
  if((e.key===' '||e.key==='Enter')&&(mode==='menu'||mode==='over')&&!e.target.closest('button')){e.preventDefault();AC();newGame()}});
 $('pauseB').onclick=()=>{if(mode==='pause')$('resB').click();else pause()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-const sndU=()=>$('sndB').textContent=S.mute?'🔇':'🔊';sndU();$('sndB').onclick=()=>{S.mute=!S.mute;save();sndU();AC()};
+const sndU=()=>{$('sndB').textContent=S.mute?'🔇':'🔊';window.GRMusic&&GRMusic.mute(S.mute)};sndU();$('sndB').onclick=()=>{S.mute=!S.mute;save();sndU();AC()};
+/* music: calm on the menu, quicker while the foxes are scared */
+window.GRMusic&&GRMusic.watch(()=>mode==='menu'||mode==='over'||mode==='pause'?'calm':scaredT>0?'hype':'play');
 {const b=$('themeB'),u=()=>b.textContent=GRTheme.label();u();b.onclick=()=>{GRTheme.cycle();u()}}
 addEventListener('themechange',()=>{if(G)drawBg()});
 new ResizeObserver(fit).observe(stage);

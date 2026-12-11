@@ -11,6 +11,7 @@
 <title>Daily Word</title>
 <script src="../theme.js"></script>
 <script src="../xmas.js" data-game="daily-word"></script>
+<script src="../music.js" data-style="lofi"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -145,6 +146,7 @@ const SFX={key:()=>tone(700,.04,'sine',.04),bad:()=>tone(180,.2,'sine',.08),
 const KEY='daily-word';
 let S={days:{},played:0,won:0,streak:0,best:0,last:'',dist:[0,0,0,0,0,0],mute:false,cb:false,seenHelp:false,prac:null};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+window.GRMusic&&GRMusic.mute(S.mute);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 document.body.classList.toggle('cb',!!S.cb);
 
@@ -251,7 +253,7 @@ $('setB').onclick=()=>{card(`<h2>Settings</h2>
   <label class="sw">Colour-blind colours<br><small style="font-weight:700;color:#4a5280">Orange and blue instead of green and yellow</small><input type="checkbox" id="sCb" ${S.cb?'checked':''}></label>
   <label class="sw">Look<button class="btn alt" id="sTheme" style="min-height:40px;margin:0">${GRTheme.label()}</button></label>
   <label class="sw">Sound<input type="checkbox" id="sSnd" ${S.mute?'':'checked'}></label><button class="btn" data-c="close">Done</button>`);
-  $('sTheme').onclick=e=>{e.preventDefault();GRTheme.cycle();e.target.textContent=GRTheme.label()};$('sHard').onchange=e=>{S.hard=e.target.checked;save()};$('sCb').onchange=e=>{S.cb=e.target.checked;document.body.classList.toggle('cb',S.cb);save()};$('sSnd').onchange=e=>{S.mute=!e.target.checked;save()}};
+  $('sTheme').onclick=e=>{e.preventDefault();GRTheme.cycle();e.target.textContent=GRTheme.label()};$('sHard').onchange=e=>{S.hard=e.target.checked;save()};$('sCb').onchange=e=>{S.cb=e.target.checked;document.body.classList.toggle('cb',S.cb);save()};$('sSnd').onchange=e=>{S.mute=!e.target.checked;save();window.GRMusic&&GRMusic.mute(S.mute)}};
 /* mode bar: today's three words (each opens once the one before is finished) and practice */
 function drawModes(){$('modes').innerHTML=[0,1,2].map(n=>{const r=dayRec(n),open=n===0||dayRec(n-1)?.done;return `<button data-w="${n}" class="${mode==='daily'&&W===n?'on':''} ${open?'':'lock'} ${r?.done?'done':''}" aria-label="Today’s word ${n+1}">${r?.done?(r.won?'✅':'❌'):open?'📅':'🔒'} ${n+1}</button>`}).join('')+`<button data-w="p" class="${mode==='prac'?'on':''}">🔁 Practice</button>`}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||busy)return;const w=b.dataset.w;

@@ -11,6 +11,7 @@
 <title>Picture Pieces</title>
 <script src="../birthday.js"></script>
 <script src="../xmas.js" data-game="picture-pieces"></script>
+<script src="../music.js" data-style="gallery"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -96,7 +97,7 @@ html[data-theme=dark] .card h2{color:#b9a6ff}
 <body>
 <div class="app" id="app">
   <div class="top" id="top"><a class="ib" href="../" id="homeB" aria-label="All games">🏠</a><button class="ib" id="backB" aria-label="Back to pictures" hidden>◀</button>
-    <h1 id="ttl">Picture Pieces</h1><span class="pill" id="prog" hidden>0/0</span><span class="pill" id="coins">🪙 0</span></div>
+    <h1 id="ttl">Picture Pieces</h1><span class="pill" id="prog" hidden>0/0</span><span class="pill" id="coins">🪙 0</span><button class="ib" id="sndB" aria-label="Sound on or off">🔊</button></div>
   <div class="gal" id="gal"></div>
   <div class="play" id="play" hidden>
     <div class="stage" id="stage"><canvas id="cv" aria-label="Puzzle board"></canvas><div class="toast" id="toast" style="opacity:0"></div></div>
@@ -125,7 +126,8 @@ function setCoins(){$('#coins').textContent='🪙 '+S.coins}
 const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 let tt;function toast(m,ms=1800){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,ms)}
-let AC=null;function snd(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+{const b=$('#sndB'),u=()=>{b.textContent=S.mute?'🔇':'🔊';window.GRMusic&&GRMusic.mute(S.mute)};u();b.onclick=()=>{S.mute=!S.mute;save();u();snd('join')}}
+let AC=null;function snd(kind){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
   const tone=(f,d,type,v,at=0,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+at+d);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d+.02)};
   if(kind==='snap'){tone(520,.07,'triangle',.12);tone(780,.09,'triangle',.08,.04)}else if(kind==='join')tone(400,.06,'triangle',.08);
   else if(kind==='win')[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.1,i*.1));else if(kind==='coin')[988,1319].forEach((f,i)=>tone(f,.12,'square',.04,i*.08))}catch(e){}}

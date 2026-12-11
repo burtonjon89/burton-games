@@ -11,6 +11,7 @@
 <title>Wriggle</title>
 <script src="../birthday.js"></script>
 <script src="../xmas.js" data-game="wriggle"></script>
+<script src="../music.js" data-style="lcd"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -345,7 +346,8 @@ function frame(t){
 requestAnimationFrame(frame);
 
 /* ---------- top bar ---------- */
-{const b=$('sndB'),u=()=>b.textContent=S.mute?'🔇':'🔊';u();b.onclick=()=>{S.mute=!S.mute;save();u();AC();beep(1320,.05)}}
+window.GRMusic&&GRMusic.watch(()=>mode==='play'||mode==='party'?'play':'calm');
+{const b=$('sndB'),u=()=>{b.textContent=S.mute?'🔇':'🔊';window.GRMusic&&GRMusic.mute(S.mute)};u();b.onclick=()=>{S.mute=!S.mute;save();u();AC();beep(1320,.05)}}
 {const b=$('themeB'),u=()=>b.textContent=GRTheme.label();u();b.onclick=()=>{GRTheme.cycle();u()}}
 if(S.games>2)$('hint').textContent='';
 

@@ -11,6 +11,7 @@
 <title>Cosmic Jellies</title>
 <script src="../birthday.js"></script>
 <script src="../xmas.js" data-game="cosmic-jellies"></script>
+<script src="../music.js" data-style="space"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -340,7 +341,7 @@ function pause(){if(state!=='play')return;state='pause';ptr=null;kfire=false;key
   wire();$('go').onclick=resume;$('rs').onclick=()=>{$('pz').textContent='❚❚';newGame(bday)}}
 function resume(){if(state!=='pause')return;state='play';$('pz').textContent='❚❚';hideCard();last=performance.now()}
 function wire(){if($('go'))$('go').onclick=()=>{AC();newGame()};
-  $('snd').onclick=e=>{S.mute=!S.mute;save();e.target.textContent=sndLabel();if(!S.mute)tone(880,880,.1,'triangle',.06)};
+  $('snd').onclick=e=>{S.mute=!S.mute;save();window.GRMusic&&GRMusic.mute(S.mute);e.target.textContent=sndLabel();if(!S.mute)tone(880,880,.1,'triangle',.06)};
   $('thm').onclick=e=>{GRTheme.cycle();e.target.textContent=GRTheme.label()}}
 
 /* ---------- loop ---------- */
@@ -349,6 +350,8 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state!=='p
 palette();resize();menu();hud();requestAnimationFrame(loop);
 window.__cj={get state(){return state},get score(){return score},get alive(){return alive},get wave(){return wave},get lives(){return lives}};
 Object.assign(window.__cj,{newGame,step,setWave:w=>{wave=w;newWave();banner=0},shoot:()=>boss&&shots.push({x:boss.x,y:boss.y+5,vx:0}),boss:()=>boss});
+/* music: soft on the menu, busier when a Mega Jelly turns up */
+window.GRMusic&&GRMusic.mute(S.mute);window.GRMusic&&GRMusic.watch(()=>state!=='play'?'calm':boss?'hype':'play');
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

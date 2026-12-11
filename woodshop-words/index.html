@@ -11,6 +11,7 @@
 <title>Woodshop Words</title>
 <script src="../birthday.js"></script>
 <script src="../xmas.js" data-game="woodshop-words"></script>
+<script src="../music.js" data-style="woodshop"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -84,7 +85,7 @@ html[data-theme=dark] .lv button.cur{background:#c4652c;color:#fff}
 const $=s=>document.querySelector(s),stage=$('#stage'),cv=$('#cv'),ctx=cv.getContext('2d');
 const KEY='woodshop-words',CAP=7;
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1)return s}catch(e){}return {v:1,lvl:1,stars:{},party:0,snd:1,games:0}}
-let S=loadSave();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let S=loadSave();window.GRMusic&&GRMusic.mute(!S.snd);const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- words: everyday Australian English, grouped by theme ---------- */
 const THEMES=[
@@ -388,7 +389,7 @@ function home(){mode='home';G=null;updBtns();$('#ttl').textContent='Woodshop Wor
   <button class="btn wide alt" id="lvls">Choose a level</button>
   <div class="row"><button class="btn small alt" id="sndB">${S.snd?'🔊 Sound on':'🔇 Sound off'}</button><button class="btn small alt" id="thB">${GRTheme.label()}</button></div>`);
   $('#go').onclick=()=>startLevel(S.lvl);$('#party').onclick=()=>startLevel('party');$('#lvls').onclick=levels;
-  $('#sndB').onclick=e=>{S.snd=S.snd?0:1;save();e.target.textContent=S.snd?'🔊 Sound on':'🔇 Sound off'};
+  $('#sndB').onclick=e=>{S.snd=S.snd?0:1;save();window.GRMusic&&GRMusic.mute(!S.snd);e.target.textContent=S.snd?'🔊 Sound on':'🔇 Sound off'};
   $('#thB').onclick=e=>{GRTheme.cycle();e.target.textContent=GRTheme.label()}}
 function levels(){const top=S.lvl,max=Math.max(top+4,20);let h='';
   for(let i=1;i<=max;i++){const st=S.stars[i]||0;h+=`<button data-l="${i}" class="${i===top?'cur':''}" ${i>top?'disabled':''}>${i>top?'🔒':i}<small>${st?'★'.repeat(st):''}</small></button>`}

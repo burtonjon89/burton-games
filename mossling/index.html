@@ -11,6 +11,7 @@
 <title>Mossling</title>
 <script src="../birthday.js"></script>
 <script src="../xmas.js" data-game="mossling"></script>
+<script src="../music.js" data-style="pet"></script>
 <script src="../theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -325,6 +326,8 @@ const fresh=()=>({v:3,name:'',shell:0,form:'',born:0,t:0,sm:0,hun:2,hap:2,disc:0
   sick:0,naughty:0,sleep:false,light:true,poops:[],calls:{},snacks:[],pause:0,gone:null,news:[],gen:1,tree:[],rules:'pause',mute:false,seenHelp:false});
 let S=fresh();
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+/* music: a hushed lullaby while your Mossling sleeps */
+window.GRMusic&&GRMusic.mute(S.mute);window.GRMusic&&GRMusic.watch(()=>S.sleep?'calm':'play');
 /* v3: weight now burns off each awake hour; trim weight built up under the old rules */
 if(S.v<3){S.v=3;S.w=Math.min(S.w,4)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -559,7 +562,7 @@ $('setB').onclick=()=>{card(`<h2>Settings</h2>
   <label class="sw"><span>Day care<small>Lets you pause time for up to 10 hours</small></span><input type="checkbox" id="sCare" ${S.rules!=='classic'?'checked':''}></label>
   ${S.tree.length?`<p style="text-align:left;font-weight:800;margin:12px 0 0">Family tree</p><div class="tree">${S.tree.map(p=>`<div><img src="${pic(p.form,p.why!=='old')}" alt="">${p.name}<br>${FORMS[p.form].n} · ${p.days}d</div>`).join('')}</div>`:''}
   ${S.form&&!S.gone?`<button class="btn alt" id="sNew">🌱 Start again with a new seed</button>`:''}<br><button class="btn" data-c="close">Done</button>`);
-  $('sTheme').onclick=e=>{e.preventDefault();GRTheme.cycle();e.target.textContent=GRTheme.label()};$('sSnd').onchange=e=>{S.mute=!e.target.checked;save()};
+  $('sTheme').onclick=e=>{e.preventDefault();GRTheme.cycle();e.target.textContent=GRTheme.label()};$('sSnd').onchange=e=>{S.mute=!e.target.checked;save();window.GRMusic&&GRMusic.mute(S.mute)};
   const rules=()=>{const run=$('sRun').checked,care=$('sCare').checked;S.rules=!run?'gentle':care?'pause':'classic';$('sCare').checked=S.rules!=='classic';if(S.rules==='classic'&&S.pause){S.pause=0;S.t=Date.now()}save();hud()};$('sRun').onchange=rules;$('sCare').onchange=rules;
   if($('sNew'))$('sNew').onclick=()=>{card(`<h2>Start again?</h2><p>${S.name} will wave goodbye 👋 and you’ll get a new seed. This can’t be undone.</p><button class="btn red" id="sYes">Yes, new seed</button><button class="btn alt" data-c="close">Keep ${S.name}</button>`);
     $('sYes').onclick=()=>{S.gen++;S.form='';save();plantCard()}}};
