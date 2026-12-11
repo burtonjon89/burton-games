@@ -126,10 +126,13 @@ const KINDS=[ // top row first
   {name:'Zip',col:'#4dd6c9',dark:'#2a9e93',pts:20},
   {name:'Puff',col:'#ff6fae',dark:'#d44785',pts:10},
   {name:'Puff',col:'#ff6fae',dark:'#d44785',pts:10}];
+/* from wave 6: Crown jellies take two hits, Ghost jellies fade in and out */
+const CROWN={name:'Bloop',col:'#ffd23f',dark:'#c99a1a',pts:50,crown:1,hp:2},GHOST={name:'Zip',col:'#b9c6ff',dark:'#7f8fd6',pts:30,ghost:1};
+const kindOf=j=>j.k||KINDS[j.r];
 
 function eye(x,y,r,lx){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#22203a';ctx.beginPath();ctx.arc(x+lx,y+r*.2,r*.55,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+lx-r*.2,y-r*.15,r*.2,0,7);ctx.fill()}
-function drawJelly(row,x,y,f,t){const k=KINDS[row],look=Math.max(-1.2,Math.min(1.2,(ship.x-x)/80));
+function drawJelly(row,x,y,f,t){const k=typeof row==='object'?row:KINDS[row],look=Math.max(-1.2,Math.min(1.2,(ship.x-x)/80));
   ctx.save();ctx.translate(x,y);
   if(k.name==='Puff'){ // round jelly with wiggly tentacles
     ctx.strokeStyle=k.dark;ctx.lineWidth=2.4;ctx.lineCap='round';
@@ -209,7 +212,10 @@ let state='menu',score=0,lives=3,wave=1,nextLife=1000,t=0;
 let J=[],fx=0,fy=0,dir=1,stepT=0,frame=0,alive=0;
 let shots=[],goo=[],parts=[],pops=[],comet=null,cometT=18,fireT=1.5,cool=0,triple=0,banner=0,invT=0,deadT=0;
 const ship={x:W/2,tx:W/2};
-function newWave(){J=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)J.push({r,c,on:true});alive=J.length;if(bday){J.forEach(j=>j.on=HEART[j.r][j.c]==='X');alive=J.filter(j=>j.on).length}
+let boss=null;
+function newWave(){J=[];boss=null;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const j={r,c,on:true};if(!bday&&wave>=6){if(r===0){j.k=CROWN;j.hp=2}else if(r===1&&c%2)j.k=GHOST}J.push(j)}alive=J.length;
+  /* every 5th wave: a Mega Jelly boss with a few Puffs to guard it */
+  if(!bday&&wave%5===0){J.forEach(j=>j.on=j.r===4&&j.c%2===0);alive=J.filter(j=>j.on).length;boss={x:W/2,y:74,hp:14+wave*2,max:14+wave*2,vx:55+wave*3,hitT:0,fireT:1.4}}if(bday){J.forEach(j=>j.on=HEART[j.r][j.c]==='X');alive=J.filter(j=>j.on).length}
   fx=(W-(COLS-1)*SX)/2;fy=64+Math.min(wave-1,5)*10;dir=1;stepT=0;shots=[];goo=[];comet=null;cometT=14+Math.random()*10;fireT=1.6;makeRocks();banner=1.6}
 function newGame(b){bday=!!b;score=0;lives=3;wave=1;nextLife=1000;triple=0;invT=0;deadT=0;ship.x=ship.tx=W/2;parts=[];pops=[];newWave();hud();state='play';hideCard()}
 const jx=j=>fx+j.c*SX,jy=j=>fy+j.r*SY;
@@ -256,13 +262,17 @@ function step(dt){t+=dt;
     for(let k=0;k<n&&!gone;k++){s.y-=520*dt/n;s.x+=s.vx*dt/n;
       if(s.y<-10||s.x<-10||s.x>W+10){gone=true;break}
       const h=rockAt(s.x,s.y);if(h){chip(h,2.2);SFX.rock();gone=true;break}
-      for(const j of J)if(j.on&&Math.abs(jx(j)-s.x)<14&&Math.abs(jy(j)-s.y)<12){j.on=false;alive--;gone=true;const k2=KINDS[j.r];burst(jx(j),jy(j),k2.col,16);SFX.pop(4-j.r);addScore(k2.pts);pops.push({x:jx(j),y:jy(j),txt:'+'+k2.pts,a:.8});break}
+      if(boss&&Math.abs(boss.x-s.x)<30&&Math.abs(boss.y-s.y)<24){gone=true;boss.hp--;boss.hitT=.12;burst(s.x,s.y,'#ff9ad5',6,60);SFX.rock();
+        if(boss.hp<=0){const pts=500+wave*20;burst(boss.x,boss.y,'#ff6fae',60,200);burst(boss.x,boss.y,'#ffd166',40,160);addScore(pts);pops.push({x:boss.x,y:boss.y,txt:'+'+pts+' Mega Jelly popped!',a:2});SFX.wave();boss=null}break}
+      for(const j of J)if(j.on&&Math.abs(jx(j)-s.x)<14&&Math.abs(jy(j)-s.y)<12){if(j.hp>1){j.hp--;gone=true;burst(jx(j),jy(j),'#ffd23f',6,50);SFX.rock();break}j.on=false;alive--;gone=true;const k2=kindOf(j);burst(jx(j),jy(j),k2.col,16);SFX.pop(4-j.r);addScore(k2.pts);pops.push({x:jx(j),y:jy(j),txt:'+'+k2.pts,a:.8});break}
       if(gone)break;
       if(comet&&Math.abs(comet.x-s.x)<18&&Math.abs(comet.y-s.y)<11){const pts=[50,100,150][Math.random()*3|0];burst(comet.x,comet.y,'#ffd166',26,120);pops.push({x:comet.x,y:comet.y+14,txt:'+'+pts+' ✨ triple shot!',a:1.6});addScore(pts);triple=9;SFX.bonus();comet=null;gone=true;break}
       for(let g=goo.length-1;g>=0;g--){const b=goo[g];if(Math.abs(b.x-s.x)<6&&Math.abs(b.y-s.y)<9){goo.splice(g,1);burst(b.x,b.y,b.col,6,50);gone=true;break}}}
     if(gone)shots.splice(i,1)}
   if(alive===0&&bday)return bdayWin();
-  if(alive===0){wave++;addScore(50);SFX.wave();newWave();pops.push({x:W/2,y:H*.45+26,txt:'+50 wave bonus',a:1.5});return}
+  if(boss){boss.x+=boss.vx*dt;if(boss.x>W-36||boss.x<36){boss.vx=-boss.vx;boss.x=Math.max(36,Math.min(W-36,boss.x))}boss.hitT-=dt;
+    if((boss.fireT-=dt)<=0){boss.fireT=Math.max(.55,1.3-wave*.03);const n=wave>=15?3:2;for(let i=0;i<n;i++)goo.push({x:boss.x+(i-(n-1)/2)*16,y:boss.y+24,v:Math.min(240,120+wave*8),col:'#ff6fae',w:Math.random()*6});SFX.goo()}}
+  if(alive===0&&!boss){wave++;addScore(50);SFX.wave();newWave();pops.push({x:W/2,y:H*.45+26,txt:'+50 wave bonus',a:1.5});return}
   // formation march: faster as fewer jellies are left
   stepT-=dt;const iv=(.05+.55*alive/J.length)/(1+.1*(wave-1));
   if(stepT<=0){stepT+=iv;frame^=1;let mn=1e9,mx=-1e9;for(const j of J)if(j.on){mn=Math.min(mn,jx(j));mx=Math.max(mx,jx(j))}
@@ -276,7 +286,7 @@ function step(dt){t+=dt;
   if(fireT<=0&&goo.length<maxGoo){fireT=Math.max(.35,1.25-wave*.1)*(.6+Math.random()*.8);
     const low={};for(const j of J)if(j.on&&(!low[j.c]||j.r>low[j.c].r))low[j.c]=j;const cs=Object.values(low);
     let j=cs[Math.random()*cs.length|0];if(Math.random()<.45){j=cs.reduce((b,c)=>Math.abs(jx(c)-ship.x)<Math.abs(jx(b)-ship.x)?c:b,j)}
-    if(j){goo.push({x:jx(j),y:jy(j)+10,v:Math.min(260,130+wave*12),col:KINDS[j.r].col,w:Math.random()*6});SFX.goo()}}
+    if(j){goo.push({x:jx(j),y:jy(j)+10,v:Math.min(260,130+wave*12),col:kindOf(j).col,w:Math.random()*6});SFX.goo()}}
   for(let i=goo.length-1;i>=0;i--){const b=goo[i];b.y+=b.v*dt;let gone=b.y>groundY;
     const h=!gone&&rockAt(b.x,b.y+5);if(h){chip(h,2.6);gone=true}
     if(!gone&&invT<=0&&Math.abs(b.x-ship.x)<11&&b.y+5>playerY-12&&b.y<playerY+10){gone=true;hit()}
@@ -296,7 +306,10 @@ function gameOver(){state='over';window.GRStats&&GRStats.round({score,label:'Wav
 /* ---------- draw ---------- */
 function draw(){if(!P)return;ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*offX,0);drawBg(t);
   drawRocks();
-  for(const j of J)if(j.on)drawJelly(j.r,jx(j),jy(j)+Math.sin(t*3+j.c)*.8,frame,t);
+  for(const j of J)if(j.on){const k=kindOf(j);if(k.ghost)ctx.globalAlpha=.25+.75*Math.abs(Math.sin(t*1.6+j.c));drawJelly(k,jx(j),jy(j)+Math.sin(t*3+j.c)*.8,frame,t);ctx.globalAlpha=1;
+    if(k.crown){ctx.fillStyle=j.hp>1?'#ffd23f':'#c9a54a';ctx.beginPath();const x=jx(j),y=jy(j)-14;ctx.moveTo(x-7,y+4);ctx.lineTo(x-7,y-3);ctx.lineTo(x-3.5,y+1);ctx.lineTo(x,y-5);ctx.lineTo(x+3.5,y+1);ctx.lineTo(x+7,y-3);ctx.lineTo(x+7,y+4);ctx.fill()}}
+  if(boss){ctx.save();ctx.translate(boss.x,boss.y+Math.sin(t*2)*3);ctx.scale(2.6,2.6);if(boss.hitT>0)ctx.globalAlpha=.6;drawJelly({name:'Puff',col:'#c77dff',dark:'#8a4fd0'},0,0,frame,t);ctx.restore();
+    ctx.fillStyle='#22203a88';ctx.fillRect(boss.x-30,boss.y-40,60,6);ctx.fillStyle='#ff6fae';ctx.fillRect(boss.x-30,boss.y-40,60*boss.hp/boss.max,6)}
   if(comet){ctx.save();ctx.translate(comet.x,comet.y);const tail=comet.v>0?-1:1,g=ctx.createLinearGradient(0,0,tail*44,0);g.addColorStop(0,'#ffd166');g.addColorStop(1,'#ffd16600');
     ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(tail*44,0);ctx.lineTo(0,8);ctx.fill();
     ctx.rotate(t*4);ctx.fillStyle='#fff3b0';ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?4.5:11,a=i*Math.PI/5;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.fill();ctx.restore()}
@@ -308,7 +321,7 @@ function draw(){if(!P)return;ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*offX,0
   ctx.textAlign='center';ctx.fillStyle=P.text;
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.a*2);ctx.font="800 14px 'Baloo 2',Nunito,sans-serif";ctx.fillText(p.txt,Math.max(70,Math.min(W-70,p.x)),p.y)}ctx.globalAlpha=1;
   if(state!=='menu'){ctx.textAlign='left';ctx.font="800 13px Nunito,sans-serif";ctx.globalAlpha=.8;ctx.fillText(bday?'🎂 Party wave':'Wave '+wave,8,16);ctx.textAlign='right';ctx.fillText('Best '+Math.max(S.best,score),W-8,16);ctx.globalAlpha=1}
-  if(banner>0&&state==='play'){ctx.textAlign='center';ctx.globalAlpha=Math.min(1,banner*2);ctx.font=`800 ${bday?24:34}px 'Baloo 2',sans-serif`;ctx.fillStyle='#fff';ctx.shadowColor='#0006';ctx.shadowBlur=6;ctx.fillText(bday?'Happy Birthday Anita!':'Wave '+wave,W/2,H*.45);ctx.shadowBlur=0;ctx.globalAlpha=1}}
+  if(banner>0&&state==='play'){ctx.textAlign='center';ctx.globalAlpha=Math.min(1,banner*2);ctx.font=`800 ${bday?24:34}px 'Baloo 2',sans-serif`;ctx.fillStyle='#fff';ctx.shadowColor='#0006';ctx.shadowBlur=6;ctx.fillText(bday?'Happy Birthday Anita!':boss?'Mega Jelly!':'Wave '+wave,W/2,H*.45);ctx.shadowBlur=0;ctx.globalAlpha=1}}
 
 /* ---------- cards ---------- */
 function showCard(h){$('card').innerHTML=h;$('ov').hidden=false}
@@ -335,6 +348,7 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state!=='pause')step(dt);draw();requestAnimationFrame(loop)}
 palette();resize();menu();hud();requestAnimationFrame(loop);
 window.__cj={get state(){return state},get score(){return score},get alive(){return alive},get wave(){return wave},get lives(){return lives}};
+Object.assign(window.__cj,{newGame,step,setWave:w=>{wave=w;newWave();banner=0},shoot:()=>boss&&shots.push({x:boss.x,y:boss.y+5,vx:0}),boss:()=>boss});
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
