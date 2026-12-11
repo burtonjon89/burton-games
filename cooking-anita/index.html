@@ -576,7 +576,7 @@ const HOW={chop:['🔪','Chop','Swipe down through each dotted line.','swipe'],s
  peel:['🥔','Peel','Trace round the dotted ring, all the way round.','circle'],pour:['🫗','Pour','Hold the button. Let go at the red line.','hold'],
  crack:['🥚','Crack','Tap when the needle is in the green.','needle'],oven:['🔥','Bake','Tap when the needle is in the green.','needle'],
  freeze:['❄️','Chill','Tap when the needle is in the green.','needle'],flip:['🍳','Flip','Tap Flip! when the needle reaches the gold. Do both sides.','needle'],
- knead:['👐','Knead','Tap Left, then Right, then Left… as fast as you can.','alt'],heat:['🔥','Simmer','Tap ➖ or ➕ to keep the needle in the green.','heat'],
+ knead:['👐','Knead','Tap Left, then Right, then Left… as fast as you can.','alt'],heat:['🔥','Simmer','Turn the knob round to keep the heat in the green.','knob'],
  shake:['🧂','Season','Tap the shaker until the dot is in the green, then Done.','taps'],decorate:['🍓','Decorate','Pick a topping, then tap the dish to add it.','taps'],
  candles:['🕯️','Candles','Tap each flame to blow it out.','taps'],
  kpeel:['🥕','Peel','Swipe along each stripe to pull the skin off.','strip'],knock:['🥚','Crack','Tap the egg to knock it on the bowl, then pull it apart.','knock'],
@@ -600,6 +600,7 @@ const DEMO={
  zig:`<ellipse cx="200" cy="290" rx="120" ry="40" fill="#fff" stroke="#2a1d18" stroke-width="5"/><g transform="translate(200 230)"><g class="d-zig"><text x="0" y="0" font-size="56" text-anchor="middle">%E</text><g transform="translate(8 -10)">${HAND}</g></g></g>`,
  up:`<circle cx="200" cy="240" r="90" fill="#3a434d" stroke="#2a1d18" stroke-width="5"/><circle cx="200" cy="240" r="60" fill="#e9b05a"/><path d="M330 310V180m-16 16l16-16 16 16" stroke="#f2b632" stroke-width="8" fill="none" stroke-linecap="round"/><g class="d-up">${HAND}</g>`,
  tip:`<rect x="130" y="220" width="110" height="120" rx="12" fill="#e6f4fb" stroke="#2a1d18" stroke-width="5"/><path d="M120 260h130" stroke="#e0453a" stroke-width="5" stroke-dasharray="10 6"/><rect x="230" y="140" width="90" height="70" rx="12" fill="#fff" stroke="#2a1d18" stroke-width="5" transform="rotate(-35 275 175)"/><g transform="translate(330 170)"><g class="d-roll">${HAND}</g></g>`,
+ knob:`<rect x="70" y="150" width="260" height="30" rx="15" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="170" y="153" width="70" height="24" fill="#5ec4a8"/><g transform="translate(200 280)"><circle r="56" fill="#dfe5ea" stroke="#2a1d18" stroke-width="5"/><g class="d-circle"><rect x="-12" y="-50" width="24" height="70" rx="12" fill="#3a2a24"/><g transform="translate(40 -20)">${HAND}</g></g></g>`,
  knock:`<path d="M90 280q10 70 110 70t110-70z" fill="#5ec4a8" stroke="#2a1d18" stroke-width="5"/><ellipse cx="200" cy="280" rx="110" ry="30" fill="#7fd6bd" stroke="#2a1d18" stroke-width="5"/><g class="d-tap2"><ellipse cx="200" cy="200" rx="30" ry="38" fill="#fff4e0" stroke="#2a1d18" stroke-width="5"/><g transform="translate(205 205)">${HAND}</g></g>`};
 function howTo(st,gid=st.g){const h=HOW[gid];if(!h)return Promise.resolve();P.seenG=P.seenG||{};const n=P.seenG[gid]||0;
   if(n>=3&&!KID())return Promise.resolve();
@@ -760,9 +761,9 @@ const GAMES={
    const mv=e=>{if(!down)return;const p=pt(e),r=Math.hypot(p.x-200,p.y-205);tot++;if(Math.abs(r-R0)<30){inb++;let a=Math.atan2(p.y-205,p.x-200);if(a<0)a+=2*Math.PI;const k=Math.floor(a/(2*Math.PI)*30)%30;if(!bins[k]){bins[k]=1;if(performance.now()-lastS>90){SFX.swish();lastS=performance.now()}}}draw();if(bins.every(Boolean))setTimeout(end,200)};
    stage.onpointermove=mv})},
  /* keep the heat in the green zone with the − and + knobs */
- heat(st){return new Promise(res=>{let temp=.3,drift=0,inZone=0,t=performance.now(),raf,el=0;const dur=8,z=[.45,.7];
-   setCoach('smile',`Simmer the ${st.what}! Keep the heat in the green zone.`);hint('Use − and + to keep the needle in the green');
-   ctl(`<button class="big alt" id="hm">➖ Lower</button><button class="big" id="hp">➕ Higher</button>`);
+ heat(st){return new Promise(res=>{const run=RUN;let temp=.3,drift=0,inZone=0,t=performance.now(),raf,el=0;const dur=8,z=[.45,.7];
+   setCoach('smile',`Simmer the ${st.what}! Turn the knob to keep the heat in the green.`);hint('Turn the knob round: right for hotter, left for cooler');
+   const KX=342,KY=262;let kd=null;
    const draw=()=>{const hot=temp>z[1],cold=temp<z[0];stage.innerHTML=STOVE+`<g transform="translate(0 70) scale(1 .45)" style="transform-origin:200px 250px">${burner(200,250,120,temp)}</g>`+`
      ${INK(`<rect x="40" y="150" width="50" height="28" rx="14" fill="url(#gPot)"/><rect x="310" y="150" width="50" height="28" rx="14" fill="url(#gPot)"/><path d="M80 150v70q0 40 120 40t120-40v-70z" fill="url(#gPot)"/><ellipse cx="200" cy="150" rx="120" ry="30" fill="url(#gSteel)"/>`)}
      ${gloss(130,200,30,40)}<ellipse cx="200" cy="152" rx="104" ry="22" fill="${st.col||(st.what==='rice'?'#fbf8ef':st.what==='curry'?'#c9782a':st.what==='wok'?'#c97b2f':'#e0533a')}"/>
@@ -771,10 +772,14 @@ const GAMES={
      <rect x="40" y="318" width="320" height="30" rx="15" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="${40+320*z[0]}" y="320" width="${320*(z[1]-z[0])}" height="26" fill="#5ec4a8"/>
      <path d="M${40+320*temp} 310v46" stroke="#3a2a24" stroke-width="7" stroke-linecap="round"/>
      <text x="200" y="384" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="${hot?'#e0453a':cold?'#5c7cfa':'#3e9a4f'}">${hot?'Too hot!':cold?'Too cool':'Just right'}</text>
-     <text x="200" y="40" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">${Math.ceil(dur-el)}s</text>`};
-   const loop=()=>{const now=performance.now(),dt=Math.min(.05,(now-t)/1000);t=now;el+=dt;if(Math.random()<dt*1.2)drift=rnd(-.22,.22)*(1+RUN.lvl*.2)*(KID()?.45:.75);temp=clamp(temp+drift*dt+.03*dt,0,1);if(temp>=z[0]&&temp<=z[1])inZone+=dt;if(temp>z[1]&&Math.random()<dt*2)SFX.sizzle();draw();
-     $('tbar').style.width=clamp(1-el/dur,0,1)*100+'%';if(el>=dur){cancelAnimationFrame(raf);ctl('');res(clamp(inZone/dur*115,0,100));return}raf=requestAnimationFrame(loop)};loop();
-   const nudge=d=>{temp=clamp(temp+d,0,1);SFX.click()};$('hm').onpointerdown=e=>{e.preventDefault();nudge(-.08)};$('hp').onpointerdown=e=>{e.preventDefault();nudge(.08)}})},
+     <text x="200" y="40" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">${Math.ceil(dur-el)}s</text>
+     <g transform="translate(${KX} ${KY})">${INK(`<circle r="40" fill="url(#gSteel)"/>`)}<g transform="rotate(${-135+temp*270})"><rect x="-9" y="-36" width="18" height="50" rx="9" fill="#3a2a24"/><circle cy="-26" r="5" fill="#ff7a3a"/></g>${kd?'':`<path d="M-30 -52a60 60 0 0 1 60 0" stroke="#ffd166" stroke-width="5" fill="none" stroke-linecap="round" opacity="${.5+.5*Math.sin(el*5)}"/>`}</g>`};
+   const loop=()=>{if(RUN!==run)return;const now=performance.now(),dt=Math.min(.05,(now-t)/1000);t=now;el+=dt;if(Math.random()<dt*1.2)drift=rnd(-.22,.22)*(1+RUN.lvl*.2)*(KID()?.45:.75);temp=clamp(temp+drift*dt+.03*dt,0,1);if(temp>=z[0]&&temp<=z[1])inZone+=dt;if(temp>z[1]&&Math.random()<dt*2)SFX.sizzle();draw();
+     $('tbar').style.width=clamp(1-el/dur,0,1)*100+'%';if(el>=dur){cancelAnimationFrame(raf);ctl('');offStage();res(clamp(inZone/dur*115,0,100));return}raf=requestAnimationFrame(loop)};loop();
+   const ang=p=>Math.atan2(p.y-KY,p.x-KX);let lastC=0;
+   stage.onpointerdown=e=>{cap(e);kd=ang(pt(e))};
+   stage.onpointermove=e=>{if(kd==null)return;const a=ang(pt(e));let d=a-kd;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;kd=a;temp=clamp(temp+d/(1.5*Math.PI),0,1);if(performance.now()-lastC>120&&Math.abs(d)>.02){SFX.click();lastC=performance.now()}};
+   stage.onpointerup=stage.onpointercancel=()=>{kd=null}})},
  /* shake the shaker: tap it, or shake the phone */
  shake(st){return new Promise(res=>{const lo=8,hi=12;let n=0,tilt=0;
    setCoach('smile',`Season with ${st.what}! Aim for the green: not too little, not too much.`);hint(MOTION?'Shake your phone, or tap the shaker':'Tap the shaker to shake');
