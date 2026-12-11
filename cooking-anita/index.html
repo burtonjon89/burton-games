@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#f27f9a">
 <title>Cooking Anita</title>
 <script src="../theme.js"></script>
+<script src="../xmas.js" data-game="cooking-anita"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -351,7 +352,14 @@ const FOOD={
  springonion:{c:'#f2f6e8',top:'#4fae4f',in:'#f6f9ec',w:310,h:34,shape:'taper',name:'spring onion'},
  slab:{c:'#5a3520',in:'#c8862e',w:300,h:90,shape:'log',name:'caramel slice',layers:['#e8c27a','#c8862e','#5a3520']},
  potato:{c:'#c89a5c',in:'#f6e7b8',w:230,h:130,shape:'round',name:'potato'},
- strawberry:{c:'#e83b4f',in:'#ffc4c8',w:180,h:110,shape:'round',name:'strawberries'}
+ strawberry:{c:'#e83b4f',in:'#ffc4c8',w:180,h:110,shape:'round',name:'strawberries'},
+ garlic:{c:'#f1e9dc',in:'#fffaf0',w:190,h:150,shape:'round',name:'garlic'},
+ lemongrass:{c:'#dde9b0',top:'#7cb342',in:'#f3f7dc',w:310,h:36,shape:'taper',name:'lemongrass'},
+ avocado:{c:'#3f6b2a',in:'#c9e07a',w:270,h:76,shape:'log',name:'avocado'},
+ mango:{c:'#f6a623',in:'#ffd24a',w:230,h:140,shape:'round',name:'mango'},
+ eggroll:{c:'#f6d24a',in:'#ffe98a',w:300,h:52,shape:'log',name:'egg omelette'},
+ sushiroll:{c:'#1f3a2a',in:'#fbf8ef',w:300,h:84,shape:'log',name:'sushi roll'},
+ corn:{c:'#8bc34a',in:'#f6d24a',w:280,h:150,shape:'round',name:'corn cob'}
 };
 function foodShape(f){const w=f.w,h=f.h;
   if(f.shape==='taper')return `<path d="M0 ${-h/2}Q${w*.6} ${-h*.45} ${w} -4Q${w*.6} ${h*.45} 0 ${h/2}Q-10 0 0 ${-h/2}z"/>`;
@@ -366,7 +374,7 @@ const plate=(c='#fff')=>`<ellipse cx="200" cy="230" rx="170" ry="120" fill="#000
 const bowl=(c='#fff',fill='#e98a3a')=>`<ellipse cx="200" cy="300" rx="120" ry="30" fill="#0002"/><path d="M50 190q10 130 150 130t150-130z" fill="${c}"/><ellipse cx="200" cy="190" rx="150" ry="52" fill="${c}"/><ellipse cx="200" cy="192" rx="132" ry="42" fill="${fill}"/>`;
 /* every dish gets a little kawaii face */
 const FACEAT={pancakes:[200,250],chocpancakes:[200,250],stirfry:[200,262],fruitsalad:[200,262],soup:[200,262],rice:[200,262],curry:[200,262],cococurry:[200,262],dumplings:[200,262],congee:[200,262],cupcakes:[200,205,.7],bananasplit:[200,196,.8],hotchoc:[200,236],carrotcake:[200,238,.9],partybiscuits:[200,254,.7],applecrumble:[200,236,.9],
- pizza:[200,250],hawaiian:[200,250],omelette:[200,205],mushomelette:[200,214],cookies:[200,262],burger:[200,254],lasagna:[200,321,.7],gelatocake:[200,212],curryrice:[118,236,.8],cake:[200,200],bdaycake:[200,222]};
+ pizza:[200,250],hawaiian:[200,250],omelette:[200,205],mushomelette:[200,214],cookies:[200,262],burger:[200,254],lasagna:[200,321,.7],gelatocake:[200,212],curryrice:[118,236,.8],cake:[200,200],bdaycake:[200,222],pho:[200,262],pudding:[200,222],pavlova:[200,232],adobo:[200,262],laksa:[200,262],friedrice:[200,262],padthai:[200,262],lambroast:[180,198,.8],bao:[200,268,.7],mangorice:[160,212,.7]};
 const kawaii=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="-20" cy="10" rx="9" ry="5" fill="#ff8fa3" opacity=".6"/><ellipse cx="20" cy="10" rx="9" ry="5" fill="#ff8fa3" opacity=".6"/><ellipse cx="-14" cy="0" rx="4.5" ry="6" fill="#2a1d18"/><ellipse cx="14" cy="0" rx="4.5" ry="6" fill="#2a1d18"/><circle cx="-12.5" cy="-2.5" r="1.8" fill="#fff"/><circle cx="15.5" cy="-2.5" r="1.8" fill="#fff"/><path d="M-6 7q3 4 6 0q3 4 6 0" stroke="#2a1d18" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
 const dishSVG=id=>INK(DISH[id]())+(FACEAT[id]?kawaii(...FACEAT[id]):'');
 const DISH={
@@ -398,6 +406,23 @@ const DISH={
  carrotcake:()=>plate()+`<path d="M80 170v86q120 40 240 0v-86z" fill="#d9944a"/><path d="M80 212q120 40 240 0" stroke="#fff3d6" stroke-width="12" fill="none"/>`+[...Array(12)].map((_,i)=>`<circle cx="${95+(i*53)%210}" cy="${236+(i*7)%20}" r="3.5" fill="#f08a24"/>`).join('')+`<ellipse cx="200" cy="170" rx="120" ry="40" fill="#fff8ee"/>`,
  partybiscuits:()=>plate()+[[130,180,'s'],[270,180,'h'],[200,250,'s'],[112,262,'c'],[290,262,'h']].map(([x,y,t])=>`<path d="${t==='s'?'M'+[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?22:46;return (x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}).join('L')+'z':t==='h'?`M${x} ${y+40}q-60-38-46-70q18-30 46-4q28-26 46 4q14 32-46 70z`:`M${x-40} ${y}a40 40 0 1 0 80 0a40 40 0 1 0-80 0z`}" fill="#e3a557"/>`).join(''),
  applecrumble:()=>`<rect x="56" y="128" width="288" height="196" rx="30" fill="#5c7cfa"/><rect x="74" y="146" width="252" height="154" rx="18" fill="#f6e3a8"/>`+[...Array(26)].map((_,i)=>`<circle cx="${92+(i*47)%216}" cy="${160+(i*31)%126}" r="${12+i%3*4}" fill="${i%4?'#d9a05a':'#c98a3c'}"/>`).join(''),
+ /* Asian kitchen and Sunday roast */
+ pho:()=>bowl('#fff','#d9a35a')+[0,1,2,3].map(i=>`<path d="M${95+i*10} ${178+i*7}q35-18 70 0t70 0t70 0" stroke="#fdf8ec" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')+[[150,168],[205,160],[255,170]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="26" ry="12" fill="#b0695a"/><ellipse cx="${x-4}" cy="${y-3}" rx="14" ry="5" fill="#cf8f80"/>`).join('')+`<path d="M110 196l18-12M290 196l-16-14" stroke="#3e9a4f" stroke-width="7" stroke-linecap="round"/>`,
+ padthai:()=>plate()+[...Array(9)].map((_,i)=>`<path d="M${100+(i%3)*14} ${170+i*11}q50-26 100 0t100 0" stroke="${i%2?'#e3b46a':'#efc985'}" stroke-width="10" fill="none" stroke-linecap="round"/>`).join('')+[[140,190],[250,200],[200,250],[160,240]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="22" height="16" rx="5" fill="${['#f2875a','#fff4c4','#f2875a','#fff4c4'][i]}"/>`).join('')+`<path d="M276 240q30-30 46 0z" fill="#9cc94a"/><path d="M280 238q20-16 38 0" fill="#d9ef9a"/>`,
+ adobo:()=>bowl('#fff','#6b3a1f')+[[140,175],[200,168],[262,178],[175,200],[232,202]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="30" ry="18" fill="#8a4a24"/><ellipse cx="${x-6}" cy="${y-6}" rx="14" ry="6" fill="#b06a3a"/>`).join('')+`<path d="M120 196q12-16 28-8q-12 14-28 8z" fill="#5f7d3a"/>`,
+ ricerolls:()=>plate()+[[120,200],[200,190],[280,200]].map(([x,y])=>`<rect x="${x-34}" y="${y-62}" width="68" height="124" rx="32" fill="#f6f2ea"/><rect x="${x-26}" y="${y-48}" width="12" height="96" rx="6" fill="#3e9a4f" opacity=".75"/><rect x="${x-10}" y="${y-48}" width="12" height="96" rx="6" fill="#f08a24" opacity=".75"/><rect x="${x+6}" y="${y-48}" width="14" height="96" rx="6" fill="#f29a9a" opacity=".75"/><rect x="${x-34}" y="${y-62}" width="68" height="124" rx="32" fill="#fff" opacity=".35"/>`).join('')+`<ellipse cx="200" cy="296" rx="44" ry="18" fill="#fff" stroke="#e8ddcc" stroke-width="4"/><ellipse cx="200" cy="296" rx="32" ry="11" fill="#c9782a"/>`,
+ sushi:()=>`<rect x="40" y="140" width="320" height="170" rx="20" fill="#d9a86a"/><rect x="40" y="290" width="320" height="20" rx="8" fill="#b9854a"/>`+[[110,195],[200,195],[290,195],[110,262],[200,262],[290,262]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="36" fill="#1f3a2a"/><circle cx="${x}" cy="${y}" r="29" fill="#fbf8ef"/><circle cx="${x-5}" cy="${y}" r="10" fill="#3e9a4f"/><circle cx="${x+7}" cy="${y+3}" r="9" fill="#f6d24a"/>`).join(''),
+ salmonsushi:()=>DISH.sushi().replace(/#f6d24a/g,'#9cc94a').replace(/#3e9a4f/g,'#f2875a'),
+ bao:()=>`<ellipse cx="200" cy="240" rx="170" ry="110" fill="#c9a06a"/><ellipse cx="200" cy="228" rx="156" ry="96" fill="#e8cfa0"/>`+[[135,210],[265,210],[200,262]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="52" ry="40" fill="#fdfaf3"/><path d="M${x} ${y-30}l-20 22M${x} ${y-30}l-6 26M${x} ${y-30}l8 26M${x} ${y-30}l22 20" stroke="#e8ddc8" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="${y-30}" r="6" fill="#efe6d4"/>`).join(''),
+ laksa:()=>bowl('#fff','#f0a54a')+[0,1,2].map(i=>`<path d="M${100+i*12} ${180+i*8}q35-16 70 0t70 0t70 0" stroke="#fff3c4" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')+[[150,172],[250,176]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="22" ry="16" fill="#fff"/><circle cx="${x}" cy="${y}" r="9" fill="#f6b632"/>`).join('')+[...Array(9)].map((_,i)=>`<circle cx="${110+(i*43)%190}" cy="${168+(i*17)%36}" r="4" fill="#d6331f" opacity=".7"/>`).join(''),
+ friedrice:()=>bowl('#fff','#f3dca0')+[...Array(30)].map((_,i)=>`<ellipse cx="${84+(i*67)%232}" cy="${164+(i*37)%52}" rx="7" ry="3.5" fill="#fffaf0" transform="rotate(${i*41} ${84+(i*67)%232} ${164+(i*37)%52})"/>`).join('')+[...Array(12)].map((_,i)=>`<rect x="${96+(i*59)%200}" y="${166+(i*29)%40}" width="11" height="11" rx="${i%3?5:2}" fill="${['#5bb873','#f08a24','#f6d24a'][i%3]}"/>`).join(''),
+ mangorice:()=>plate()+`<path d="M90 240q0-80 70-80t70 80z" fill="#fbf8ef"/>`+[...Array(14)].map((_,i)=>`<ellipse cx="${110+(i*37)%110}" cy="${190+(i*23)%44}" rx="6" ry="3" fill="#ece4d0"/>`).join('')+[0,1,2,3,4].map(i=>`<path d="M${240+i*4} ${150+i*24}q70 4 80 10q-10 10-80 10z" fill="#ffc23a" stroke="#f6a623" stroke-width="3"/>`).join('')+`<path d="M110 236q50 14 110 0" stroke="#fffdf2" stroke-width="10" fill="none" stroke-linecap="round"/>`,
+ lambroast:()=>plate()+`<ellipse cx="190" cy="200" rx="100" ry="62" fill="#8a4a24"/><ellipse cx="185" cy="190" rx="86" ry="48" fill="#a8602e"/>`+[0,1,2,3].map(i=>`<path d="M${120+i*36} 160l30 60M${130+i*36} 220l30-60" stroke="#7a3e1c" stroke-width="4"/>`).join('')+[[110,272],[160,286],[290,250]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="26" ry="20" fill="#e8a94a"/><ellipse cx="${x-6}" cy="${y-6}" rx="10" ry="6" fill="#f6d28a"/>`).join('')+`<path d="M230 290l70-14M236 300l66-4" stroke="#f08a24" stroke-width="12" stroke-linecap="round"/>`+[[300,200],[312,214],[296,222]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#5bb873"/>`).join(''),
+ corncob:()=>plate()+[[0,170],[0,250]].map(([_,y])=>`<rect x="80" y="${y-34}" width="240" height="68" rx="34" fill="#f2c230"/>`+[...Array(22)].map((_,i)=>`<circle cx="${100+(i%11)*20}" cy="${y-14+(i/11|0)*24}" r="8" fill="#ffe066"/>`).join('')+`<path d="M318 ${y}q30-30 40-4q-20 10-40 4z" fill="#8bc34a"/><rect x="${170}" y="${y-30}" width="40" height="24" rx="5" fill="#fff4b0"/>`).join(''),
+ strawcupcakes:()=>DISH.cupcakes().replace(/#9c6bd6|#f27fb4|#5ec4a8/g,'#f7a8c4'),
+ gingerbread:()=>plate()+[[130,200],[270,200],[200,262]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle cy="-38" r="22" fill="#b5713a"/><path d="M-22 -18h44l26 14-6 12-20-8v26l14 30-12 6-24-26-24 26-12-6 14-30v-26l-20 8-6-12z" fill="#b5713a"/><path d="M-10 -40h0M10 -40h0" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-8 -30q8 6 16 0" stroke="#fff" stroke-width="3" fill="none"/><circle cy="-4" r="4" fill="#e63946"/><circle cy="10" r="4" fill="#2f9e5b"/></g>`).join(''),
+ pudding:()=>plate()+`<path d="M90 250q0-130 110-130t110 130z" fill="#5a2e1a"/>`+[...Array(16)].map((_,i)=>`<circle cx="${110+(i*47)%180}" cy="${170+(i*31)%70}" r="5" fill="#2a1408"/>`).join('')+`<path d="M110 160q30-50 90-50t90 50q-20 22-30 4q-20 24-34 0q-20 26-36 0q-22 22-34 0q-16 18-46-4z" fill="#fff8e0"/><path d="M200 104q-24-16-36 4q20 12 36-4zM200 104q24-16 36 4q-20 12-36-4z" fill="#2f9e5b"/><circle cx="194" cy="102" r="7" fill="#e63946"/><circle cx="206" cy="102" r="7" fill="#e63946"/>`,
+ pavlova:()=>plate()+`<path d="M80 250q-10-60 30-70q10-30 50-24q40-24 80 0q40-6 50 24q40 10 30 70z" fill="#fffaf0"/><path d="M96 190q104-40 208 0q-8 24-104 24t-104-24z" fill="#fff"/>`+[[130,180,'s'],[170,170,'k'],[215,168,'s'],[255,174,'k'],[150,200,'p'],[235,196,'s'],[195,190,'p'],[275,192,'s']].map(([x,y,t])=>TOP[t==='s'?'strawberry':t==='k'?'kiwi':'passion'](x,y)).join(''),
  cake:()=>plate()+`<rect x="90" y="120" width="220" height="130" rx="20" fill="#fff"/>${['#ff7a6b','#ffb84d','#ffd166','#5bb873','#5c7cfa','#9c6b8f'].map((c,i)=>`<rect x="90" y="${130+i*20}" width="220" height="18" fill="${c}"/>`).join('')}<ellipse cx="200" cy="122" rx="110" ry="20" fill="#fff"/>`
 };
 const TOP={
@@ -433,19 +458,39 @@ const TOP={
  marshmallow:(x,y)=>`<rect x="${x-11}" y="${y-9}" width="22" height="18" rx="7" fill="#fff"/><rect x="${x-8}" y="${y-8}" width="16" height="6" rx="3" fill="#ffd1e0"/>`,
  minicarrot:(x,y)=>`<path d="M${x-7} ${y-10}h14l-7 26z" fill="#f08a24"/><path d="M${x} ${y-10}l-6-8M${x} ${y-10}l6-8M${x} ${y-10}v-9" stroke="#4fae4f" stroke-width="3" stroke-linecap="round"/>`,
  heart:(x,y)=>`<path d="M${x} ${y+12}q-18-12-14-22q6-9 14-1q8-8 14 1q4 10-14 22z" fill="#f25c8a" stroke="#fff" stroke-width="2"/>`,
- star:(x,y)=>`<path d="M${x} ${y-12}l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffd166"/>`
+ star:(x,y)=>`<path d="M${x} ${y-12}l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffd166"/>`,
+ sprouts:(x,y)=>[0,1,2].map(i=>`<path d="M${x-12+i*10} ${y+8}q4-14 ${2+i*2}-20" stroke="#fffbe8" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="${x-10+i*12}" cy="${y-12}" r="3.5" fill="#e9e4b0"/>`).join(''),
+ lime:(x,y)=>`<path d="M${x-16} ${y+4}a16 16 0 0 1 32 0z" fill="#7cb342"/><path d="M${x-12} ${y+2}a12 12 0 0 1 24 0z" fill="#d9ef9a"/><path d="M${x} ${y+2}v-10M${x} ${y+2}l-8-6M${x} ${y+2}l8-6" stroke="#b9db6a" stroke-width="2"/>`,
+ peanut:(x,y)=>[[0,0],[10,4],[-8,6]].map(([a,b])=>`<ellipse cx="${x+a}" cy="${y+b}" rx="5" ry="3.5" fill="#c98a3c"/>`).join(''),
+ beef:(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="20" ry="10" fill="#b0695a"/><ellipse cx="${x-4}" cy="${y-2}" rx="10" ry="4" fill="#cf8f80"/>`,
+ bayleaf:(x,y)=>`<path d="M${x-18} ${y+4}q18-22 36-4q-18 14-36 4z" fill="#5f7d3a"/><path d="M${x-16} ${y+4}l32-6" stroke="#3f5a24" stroke-width="2"/>`,
+ peas:(x,y)=>[[0,0],[9,3],[-8,4]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="5" fill="#5bb873"/>`).join(''),
+ rosemary:(x,y)=>`<path d="M${x-16} ${y+8}l32-16" stroke="#3f5a24" stroke-width="3"/>${[-10,-2,6].map(d=>`<path d="M${x+d} ${y+4-d*.5}l-4-8M${x+d} ${y+4-d*.5}l5 7" stroke="#5f7d3a" stroke-width="3" stroke-linecap="round"/>`).join('')}`,
+
+ butter:(x,y)=>`<rect x="${x-12}" y="${y-8}" width="24" height="16" rx="4" fill="#fff4b0"/><rect x="${x-9}" y="${y-6}" width="9" height="4" rx="2" fill="#fff"/>`,
+ holly:(x,y)=>`<path d="M${x} ${y}q-14-10-22 2q12 6 22-2zM${x} ${y}q14-10 22 2q-12 6-22-2z" fill="#2f9e5b"/><circle cx="${x-3}" cy="${y-2}" r="4.5" fill="#e63946"/><circle cx="${x+4}" cy="${y-3}" r="4.5" fill="#e63946"/>`,
+ kiwi:(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#8bc34a"/><circle cx="${x}" cy="${y}" r="9" fill="#c5e17a"/><circle cx="${x}" cy="${y}" r="3" fill="#fffde0"/>`,
+ passion:(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="14" ry="9" fill="#f6b632" opacity=".9"/>${[0,1,2].map(i=>`<circle cx="${x-6+i*6}" cy="${y-1+i%2*3}" r="2" fill="#2a1408"/>`).join('')}`,
+ mangocube:(x,y)=>`<rect x="${x-9}" y="${y-9}" width="18" height="18" rx="4" fill="#ffc23a"/><rect x="${x-6}" y="${y-6}" width="7" height="5" rx="2" fill="#ffe08a"/>`
 };
 
 /* ---------- recipes ---------- */
 const R=[
  {id:'bdaycake',name:'Anita’s Birthday Cake',dish:'bdaycake',bonus:1,birthday:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:2},{g:'stir',what:'strawberry batter',col:'#ffc2d6'},{g:'oven',what:'birthday cake'},{g:'decorate',tops:['icing','strawberry','sprinkle','heart','star']},{g:'candles',n:5}]},
  /* Kids-only recipes: lots of hands-on stirring, peeling, rolling and decorating */
+ /* Christmas: only shown in December and early January */
+ {id:'gingerbread',name:'Gingerbread Friends',dish:'gingerbread',bonus:1,xmas:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'shake',what:'ginger & cinnamon'},{g:'knead',what:'gingerbread dough'},{g:'roll',what:'gingerbread dough'},{g:'oven',what:'gingerbread'},{g:'decorate',tops:['icing','holly','sprinkle','star'],pipe:1}]},
+ {id:'pavlova',name:'Christmas Pavlova',dish:'pavlova',bonus:1,xmas:1,steps:[{g:'crack',n:3},{g:'whisk',what:'egg whites',col:'#fffdf5'},{g:'oven',what:'pavlova'},{g:'whisk',what:'cream',col:'#fffdf5'},{g:'chop',food:'strawberry',n:3},{g:'decorate',tops:['strawberry','kiwi','passion','berry','mint'],pipe:1}]},
+ {id:'pudding',name:'Christmas Pudding',dish:'pudding',bonus:1,xmas:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'stir',what:'fruit mix',col:'#7a3e1c',mix:['#2a1408','#c98a3c','#e63946']},{g:'heat',what:'pudding steamer',col:'#e8f2f7'},{g:'pour',what:'custard',col:'#fff4b0'},{g:'decorate',tops:['holly','cream','star']}]},
  {id:'cupcakes',name:'Rainbow Cupcakes',dish:'cupcakes',bonus:1,kidsOnly:1,steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'whisk',what:'eggs',col:'#f4c542'},{g:'stir',what:'rainbow batter',col:'#ffd6e5',mix:['#ff7a6b','#ffd166','#5ec4a8','#5c7cfa','#c9b4f5']},{g:'oven',what:'cupcakes'},{g:'decorate',tops:['strawberry','heart','star','choc'],pipe:1}]},
  {id:'bananasplit',name:'Banana Split',dish:'bananasplit',bonus:1,kidsOnly:1,steps:[{g:'peel',food:'banana'},{g:'chop',food:'banana',n:3},{g:'whisk',what:'cream',col:'#fffdf5'},{g:'stir',what:'chocolate sauce',col:'#6b3a24',mix:['#4a2a1a','#ffffff','#8a5634']},{g:'decorate',tops:['strawberry','berry','choc','banana'],pipe:1}]},
  {id:'carrotcake',name:'Carrot Cake',dish:'carrotcake',bonus:1,kidsOnly:1,steps:[{g:'peel',food:'carrot'},{g:'chop',food:'carrot',n:4},{g:'stir',what:'cake batter',col:'#e9b871',mix:['#f08a24','#ffffff','#c98a3c']},{g:'oven',what:'carrot cake'},{g:'decorate',tops:['minicarrot','herb','star'],pipe:1}]},
  {id:'applecrumble',name:'Apple Crumble',dish:'applecrumble',bonus:1,kidsOnly:1,steps:[{g:'peel',food:'apple'},{g:'chop',food:'apple',n:4},{g:'stir',what:'apples',col:'#f6e3a8',mix:['#d83b3b','#fbf1d6','#c98a3c']},{g:'knead',what:'crumble'},{g:'oven',what:'crumble'},{g:'decorate',tops:['cream','berry','mint'],pipe:1}]},
  {id:'hotchoc',name:'Hot Chocolate',dish:'hotchoc',bonus:1,kidsOnly:1,steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'heat',what:'milk',col:'#fbf6ee'},{g:'stir',what:'cocoa',col:'#8a5634',mix:['#4a2a1a','#ffffff','#5a3520']},{g:'whisk',what:'froth',col:'#c89a6a'},{g:'decorate',tops:['marshmallow','cream','choc'],pipe:1}]},
  {id:'partybiscuits',name:'Party Biscuits',dish:'partybiscuits',bonus:1,kidsOnly:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'knead',what:'biscuit dough'},{g:'roll',what:'biscuit dough'},{g:'oven',what:'biscuits'},{g:'decorate',tops:['choc','heart','star','berry'],pipe:1}]},
+ {id:'corncob',name:'Corn on the Cob',dish:'corncob',bonus:1,kidsOnly:1,steps:[{g:'peel',food:'corn'},{g:'pour',what:'water',col:'#cfe8f5'},{g:'heat',what:'corn',col:'#cfe8f5'},{g:'shake',what:'salt'},{g:'decorate',tops:['butter','chive','cheese']}]},
+ {id:'strawcupcakes',name:'Strawberry Cupcakes',dish:'strawcupcakes',bonus:1,kidsOnly:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:1},{g:'chop',food:'strawberry',n:3},{g:'stir',what:'pink batter',col:'#ffc2d6',mix:['#e83b4f','#ffffff','#ffc2d6']},{g:'oven',what:'cupcakes'},{g:'decorate',tops:['strawberry','icing','heart','sprinkle'],pipe:1}]},
+ {id:'mangorice',name:'Mango Sticky Rice',dish:'mangorice',bonus:1,kidsOnly:1,steps:[{g:'pour',what:'coconut milk',col:'#fffdf2'},{g:'stir',what:'sticky rice',col:'#fbf8ef'},{g:'peel',food:'mango'},{g:'chop',food:'mango',n:4},{g:'decorate',tops:['mangocube','sesame','mint'],pipe:1}]},
  {id:'pancakes',name:'Fluffy Pancakes',dish:'pancakes',steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'crack',n:2},{g:'whisk',what:'batter',col:'#f4dca0'},{g:'extra',emoji:'🍫',label:'Chocolate chips',unlock:'chocpancakes'},{g:'flip',what:'pancake'},{g:'decorate',tops:['berry','strawberry','banana','syrup']}]},
  {id:'dumplings',name:'Dumplings & Poached Eggs',dish:'dumplings',steps:[{g:'knead',what:'dumpling dough'},{g:'chop',food:'springonion',n:5},{g:'stir',what:'filling',col:'#d9b08c'},{g:'heat',what:'dumplings',col:'#f3ecdc'},{g:'pour',what:'water',col:'#cfe8f5'},{g:'crack',n:2},{g:'heat',what:'poaching water',col:'#dcefff'},{g:'decorate',tops:['chilli','chive','sesame','egg']}]},
  {id:'fruitsalad',name:'Fruit Salad',dish:'fruitsalad',steps:[{g:'peel',food:'apple'},{g:'chop',food:'apple',n:4},{g:'chop',food:'banana',n:5},{g:'stir',what:'fruit',col:'#fff3c8'},{g:'decorate',tops:['mint','berry','strawberry']}]},
@@ -453,25 +498,37 @@ const R=[
  {id:'rice',name:'Fluffy Rice',dish:'rice',steps:[{g:'pour',what:'water',col:'#bfe3f5'},{g:'heat',what:'rice'},{g:'stir',what:'rice',col:'#fbf8ef'},{g:'decorate',tops:['sesame','chive','herb']}]},
  {id:'congee',name:'Comforting Congee',dish:'congee',steps:[{g:'pour',what:'water',col:'#cfe8f5'},{g:'heat',what:'rice',col:'#f6efe0'},{g:'stir',what:'congee',col:'#f6efe0'},{g:'chop',food:'gingerroot',n:4},{g:'chop',food:'springonion',n:5},{g:'shake',what:'white pepper'},{g:'decorate',tops:['chive','ginger','egg','sesame','fritter']}]},
  {id:'stirfry',name:'Veggie Stir-fry',dish:'stirfry',steps:[{g:'chop',food:'carrot',n:5},{g:'chop',food:'pepper',n:4},{g:'heat',what:'wok'},{g:'stir',what:'stir-fry',col:'#c97b2f',wok:1},{g:'shake',what:'soy sauce'},{g:'decorate',tops:['sesame','herb','chive']}]},
+ /* Asian kitchen */
+ {id:'friedrice',name:'Egg Fried Rice',dish:'friedrice',steps:[{g:'crack',n:2},{g:'chop',food:'springonion',n:5},{g:'chop',food:'carrot',n:4},{g:'heat',what:'wok'},{g:'stir',what:'fried rice',col:'#f3dca0',wok:1,mix:['#5bb873','#f08a24','#f6d24a','#fffaf0']},{g:'shake',what:'soy sauce'},{g:'decorate',tops:['chive','sesame','peas']}]},
+ {id:'pho',name:'Pho Noodle Soup',dish:'pho',steps:[{g:'chop',food:'gingerroot',n:4},{g:'chop',food:'onion',n:3},{g:'shake',what:'star anise'},{g:'heat',what:'broth',col:'#d9a35a'},{g:'chop',food:'springonion',n:5},{g:'pour',what:'broth',col:'#d9a35a'},{g:'squeeze',what:'lime',col:'#d9a35a'},{g:'decorate',tops:['herb','sprouts','beef','lime','chilli']}]},
+ {id:'padthai',name:'Pad Thai',dish:'padthai',steps:[{g:'crack',n:2},{g:'chop',food:'springonion',n:5},{g:'heat',what:'wok'},{g:'stir',what:'noodles',col:'#e3b46a',wok:1,mix:['#f6d24a','#f2875a','#3e9a4f','#fff4c4']},{g:'shake',what:'tamarind sauce'},{g:'squeeze',what:'lime',col:'#e3b46a'},{g:'decorate',tops:['peanut','sprouts','lime','chive','chilli']}]},
+ {id:'adobo',name:'Chicken Adobo',dish:'adobo',steps:[{g:'peel',food:'garlic'},{g:'pour',what:'soy & vinegar',col:'#3a1f12'},{g:'heat',what:'adobo',col:'#6b3a1f'},{g:'stir',what:'adobo',col:'#6b3a1f',mix:['#c98a5a','#3a1f12','#8a5634']},{g:'shake',what:'pepper'},{g:'decorate',tops:['bayleaf','chive','sesame']}]},
+ {id:'ricerolls',name:'Rice Paper Rolls',dish:'ricerolls',steps:[{g:'pour',what:'warm water',col:'#cfe8f5'},{g:'chop',food:'cucumber',n:5},{g:'chop',food:'carrot',n:5},{g:'wrap',what:'rice paper',fill:['#3e9a4f','#f08a24','#f6f0e0','#f29a9a']},{g:'decorate',tops:['mint','herb','sesame','chilli']}]},
+ {id:'sushi',name:'Sushi Rolls',dish:'sushi',steps:[{g:'stir',what:'sushi rice',col:'#fbf8ef'},{g:'chop',food:'cucumber',n:5},{g:'chop',food:'eggroll',n:4},{g:'extra',emoji:'🍣',label:'Salmon',unlock:'salmonsushi'},{g:'wrap',what:'nori',mat:1,fill:['#3e9a4f','#f6d24a']},{g:'chop',food:'sushiroll',n:5},{g:'decorate',tops:['ginger','wasabi','sesame']}]},
+ {id:'bao',name:'Fluffy Bao Buns',dish:'bao',steps:[{g:'knead',what:'bao dough'},{g:'roll',what:'bao dough'},{g:'stir',what:'filling',col:'#b5653a',mix:['#8a4a24','#5bb873','#f3dcae']},{g:'fold',what:'bao bun',col:'#b5653a'},{g:'heat',what:'steamer',col:'#e8f2f7'},{g:'decorate',tops:['chive','sesame','herb']}]},
  {id:'soup',name:'Tomato Soup',dish:'soup',steps:[{g:'chop',food:'leek',n:5},{g:'chop',food:'celery',n:5},{g:'heat',what:'soup'},{g:'stir',what:'soup',col:'#e0533a'},{g:'pour',what:'cream',col:'#fffdf5'},{g:'decorate',tops:['cream','herb','basil']}]},
  {id:'curry',name:'Chicken Curry',dish:'curry',steps:[{g:'peel',food:'potato'},{g:'chop',food:'potato',n:4},{g:'chop',food:'carrot',n:5},{g:'shake',what:'curry spice'},{g:'heat',what:'curry'},{g:'extra',emoji:'🥥',label:'Coconut milk',unlock:'cococurry'},{g:'stir',what:'curry',col:'#c9782a'},{g:'decorate',tops:['herb','cream','chive']}]},
  {id:'pizza',name:'Homemade Pizza',dish:'pizza',steps:[{g:'knead',what:'dough'},{g:'roll',what:'pizza base'},{g:'stir',what:'tomato sauce',col:'#e0453a'},{g:'extra',emoji:'🍍',label:'Pineapple',unlock:'hawaiian'},{g:'decorate',tops:['pepperoni','mushroom','olive','basil']},{g:'oven',what:'pizza'}]},
  {id:'cookies',name:'Choc Chip Cookies',dish:'cookies',steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:1},{g:'knead',what:'cookie dough'},{g:'roll',what:'cookie dough'},{g:'oven',what:'cookies'},{g:'decorate',tops:['choc','sprinkle','icing']}]},
  {id:'burger',name:'Big Burger',dish:'burger',steps:[{g:'knead',what:'burger patty'},{g:'shake',what:'salt'},{g:'flip',what:'burger'},{g:'chop',food:'pickle',n:5},{g:'decorate',tops:['cheese','lettuce','tomato','bun']}]},
  {id:'lasagna',name:'Lasagne',dish:'lasagna',steps:[{g:'chop',food:'onion',n:4},{g:'heat',what:'meat sauce',col:'#a83a28'},{g:'stir',what:'meat sauce',col:'#a83a28'},{g:'pour',what:'white sauce',col:'#fbf6e9'},{g:'shake',what:'cheese'},{g:'oven',what:'lasagne'},{g:'decorate',tops:['basil','cheese','tomato']}]},
+ {id:'lambroast',name:'Sunday Lamb Roast',dish:'lambroast',steps:[{g:'peel',food:'potato'},{g:'chop',food:'potato',n:4},{g:'chop',food:'carrot',n:5},{g:'shake',what:'rosemary & salt'},{g:'oven',what:'lamb roast'},{g:'stir',what:'gravy',col:'#7a4524'},{g:'decorate',tops:['rosemary','peas','mint']}]},
  {id:'gelatocake',name:'Gelato Cake',dish:'gelatocake',steps:[{g:'knead',what:'biscuit base'},{g:'pour',what:'cream',col:'#fffdf5'},{g:'whisk',what:'cream',col:'#fffdf5'},{g:'stir',what:'gelato',col:'#f7c6d9'},{g:'chop',food:'strawberry',n:3},{g:'freeze',what:'gelato cake'},{g:'decorate',tops:['strawberry','berry','choc','mint']}]},
  {id:'caramelslice',name:'Caramel Slice',dish:'caramelslice',steps:[{g:'knead',what:'biscuit base'},{g:'oven',what:'base'},{g:'heat',what:'caramel',col:'#c8862e'},{g:'stir',what:'caramel',col:'#c8862e'},{g:'pour',what:'melted chocolate',col:'#5a3520'},{g:'freeze',what:'slice'},{g:'chop',food:'slab',n:4}]},
- {id:'sashimi',name:'Sashimi Platter',dish:'sashimi',steps:[{g:'chop',food:'salmon',n:5},{g:'chop',food:'tuna',n:5},{g:'peel',food:'daikon'},{g:'chop',food:'cucumber',n:5},{g:'pour',what:'soy sauce',col:'#3a1f12'},{g:'decorate',tops:['wasabi','ginger','shiso','sesame']}]},
+ {id:'sashimi',name:'Sashimi Platter',dish:'sashimi',bonus:1,grownOnly:1,steps:[{g:'chop',food:'salmon',n:5},{g:'chop',food:'tuna',n:5},{g:'peel',food:'daikon'},{g:'chop',food:'cucumber',n:5},{g:'pour',what:'soy sauce',col:'#3a1f12'},{g:'decorate',tops:['wasabi','ginger','shiso','sesame']}]},
+ {id:'laksa',name:'Spicy Laksa',dish:'laksa',bonus:1,grownOnly:1,steps:[{g:'chop',food:'lemongrass',n:5},{g:'heat',what:'laksa paste',col:'#d0602a'},{g:'pour',what:'coconut milk',col:'#fffdf2'},{g:'stir',what:'laksa',col:'#f0a54a',mix:['#d6331f','#fff3c4','#f6b632']},{g:'decorate',tops:['egg','sprouts','herb','chilli','lime']}]},
  {id:'curryrice',name:'Curry & Rice Combo',dish:'curryrice',bonus:1,needs:['rice','curry'],why:'Cook Fluffy Rice and Chicken Curry',steps:[{g:'pour',what:'water',col:'#bfe3f5'},{g:'heat',what:'rice'},{g:'chop',food:'potato',n:5},{g:'heat',what:'curry'},{g:'stir',what:'curry',col:'#c9782a'},{g:'decorate',tops:['herb','chive','cream','star']}]},
  {id:'cake',name:'Anita’s Rainbow Cake',dish:'cake',bonus:1,gold:1,why:'Gold on every recipe',steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:3},{g:'stir',what:'cake batter',col:'#ffd6e5'},{g:'oven',what:'cake'},{g:'whisk',what:'cream',col:'#fffdf5'},{g:'decorate',tops:['icing','sprinkle','candle','star']}]},
  {id:'chocpancakes',name:'Choc Chip Pancakes',dish:'chocpancakes',bonus:1,variantOf:'pancakes',steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'crack',n:2},{g:'shake',what:'choc chips'},{g:'stir',what:'batter',col:'#e8c99a'},{g:'flip',what:'pancake'},{g:'decorate',tops:['choc','strawberry','syrup','cream']}]},
  {id:'mushomelette',name:'Mushroom Omelette',dish:'mushomelette',bonus:1,variantOf:'omelette',steps:[{g:'chop',food:'mushroom',n:4},{g:'crack',n:3},{g:'stir',what:'eggs',col:'#f4c542'},{g:'heat',what:'omelette'},{g:'flip',what:'omelette'},{g:'decorate',tops:['mushroom','cheese','chive']}]},
  {id:'hawaiian',name:'Pineapple Pizza',dish:'hawaiian',bonus:1,variantOf:'pizza',steps:[{g:'knead',what:'dough'},{g:'chop',food:'pineapple',n:5},{g:'stir',what:'tomato sauce',col:'#e0453a'},{g:'decorate',tops:['pineapple','ham','cheese','basil']},{g:'oven',what:'pizza'}]},
- {id:'cococurry',name:'Coconut Curry',dish:'cococurry',bonus:1,variantOf:'curry',steps:[{g:'peel',food:'potato'},{g:'chop',food:'potato',n:4},{g:'pour',what:'coconut milk',col:'#fffdf2'},{g:'shake',what:'curry spice'},{g:'heat',what:'curry'},{g:'stir',what:'curry',col:'#e3a14f'},{g:'decorate',tops:['herb','cream','chive']}]}
+ {id:'cococurry',name:'Coconut Curry',dish:'cococurry',bonus:1,variantOf:'curry',steps:[{g:'peel',food:'potato'},{g:'chop',food:'potato',n:4},{g:'pour',what:'coconut milk',col:'#fffdf2'},{g:'shake',what:'curry spice'},{g:'heat',what:'curry'},{g:'stir',what:'curry',col:'#e3a14f'},{g:'decorate',tops:['herb','cream','chive']}]},
+ {id:'salmonsushi',name:'Salmon Sushi Rolls',dish:'salmonsushi',bonus:1,variantOf:'sushi',grownOnly:1,steps:[{g:'stir',what:'sushi rice',col:'#fbf8ef'},{g:'chop',food:'salmon',n:5},{g:'chop',food:'avocado',n:4},{g:'wrap',what:'nori',mat:1,fill:['#f2875a','#9cc94a']},{g:'chop',food:'sushiroll',n:5},{g:'decorate',tops:['ginger','wasabi','sesame','shiso']}]}
 ];
 const MAIN=R.filter(r=>!r.bonus);/* variations sit at the end of the book */
 const cooked=id=>P.medals[id]!=null;
-const unlocked=i=>{const r=R[i];if(r.kidsOnly)return KID();if(r.birthday||cooked(r.id))return true;if(r.variantOf)return !!(P.variants||{})[r.id];if(r.gold)return MAIN.every(m=>P.medals[m.id]>=3);if(r.needs)return r.needs.every(cooked);let k=i-1;while(k>=0&&R[k].bonus)k--;return k<0||cooked(R[k].id)||R.some((x,j)=>j>i&&!x.bonus&&cooked(x.id))};/* a later recipe already cooked (older saves, before the book was reordered) keeps this one open */
+const XMAS=()=>!!(window.GRXmas&&GRXmas.isOn());
+const unlocked=i=>{const r=R[i];if(r.xmas&&!XMAS())return false;if(r.xmas)return true;if(r.kidsOnly)return KID();if(r.grownOnly&&KID())return false;if(r.birthday||cooked(r.id))return true;if(r.variantOf)return !!(P.variants||{})[r.id];if(r.gold)return MAIN.every(m=>P.medals[m.id]>=3);if(r.needs)return r.needs.every(cooked);let k=i-1;while(k>=0&&R[k].bonus)k--;return k<0||cooked(R[k].id)||R.some((x,j)=>j>i&&!x.bonus&&cooked(x.id))};/* a later recipe already cooked (older saves, before the book was reordered) keeps this one open */
 const isBday=()=>{const d=new Date(),n=d.getDate();return d.getMonth()===11&&n>=10&&n<=(d.getFullYear()===2026?13:10)};/* Anita’s birthday: 10 December (2026: party runs through the weekend to the 13th) */
 const today=()=>new Date().toISOString().slice(0,10);
 const dailyIdx=()=>{const open=R.map((r,i)=>i).filter(i=>unlocked(i));let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))|0;return open[Math.abs(h)%open.length]};
@@ -490,7 +547,7 @@ function showHome(){RUN&&RUN.stop&&RUN.stop();RUN=null;PARTY=isBday();show('home
    <div class="who"><button data-who="kids" class="${KID()?'on':''}">🧸 Kids</button><button data-who="grown" class="${KID()?'':'on'}">🍳 Grown-up</button></div>
    <div class="btnrow"><button class="big alt" id="toEdit">✏️ Dress up Anita</button><button class="big alt" id="toHelp">❓ How to play</button></div>
    <p style="margin:2px 14px 6px;font-weight:800;text-align:center">⭐ ${points()} medal points${P.daily===today()?' · today’s special done ✓':''}</p>
-   <div class="book">${R.map((r,i)=>{if((r.variantOf||r.kidsOnly)&&!unlocked(i))return '';const lock=!unlocked(i),m=P.medals[r.id],has=m!=null,tr=(P.trophies||{})[r.id];const dly=!lock&&i===DI;return `<button class="rc${lock?' lock':''}${r.bonus?' bonus':''}" data-r="${i}" ${dly?'style="box-shadow:0 0 0 4px #f2b632,0 4px 0 #e2d3bd"':''}>${dly?'<span style="position:absolute;left:6px;top:6px;background:#f2b632;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">⭐ Today’s special</span>':''}<svg viewBox="0 0 400 400">${dishSVG(r.dish)}</svg>${has?medalSVG(m).replace('class="medal"','class="md"'):''}${tr?'<span style="position:absolute;right:38px;top:8px;font-size:22px">🏆</span>':''}${r.birthday?`<span style="position:absolute;left:6px;bottom:52px;background:#f27fb4;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🎂 ${isBday()?'Birthday today!':'Birthday special'}</span>`:''}${r.kidsOnly?'<span style="position:absolute;left:6px;bottom:52px;background:#9a7cf2;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🧸 Kids</span>':''}${r.variantOf?'<span style="position:absolute;left:6px;bottom:52px;background:#9c6bd6;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">✨ Variation</span>':''}${lock?'🔒 ':''}${r.name}<span class="st">${lock?(r.gold?`${r.why} (${golds}/${MAIN.length})`:r.bonus?r.why:'Finish the one before'):has?MEDN[m]+(m?' medal':'')+(tr?' · 🏆':''):r.steps.filter(x=>x.g!=='extra').length+' steps'}</span></button>`}).join('')}</div></div>`;
+   <div class="book">${R.map((r,i)=>{if((r.variantOf||r.kidsOnly||r.xmas||r.grownOnly&&KID())&&!unlocked(i))return '';const lock=!unlocked(i),m=P.medals[r.id],has=m!=null,tr=(P.trophies||{})[r.id];const dly=!lock&&i===DI;return `<button class="rc${lock?' lock':''}${r.bonus?' bonus':''}" data-r="${i}" ${dly?'style="box-shadow:0 0 0 4px #f2b632,0 4px 0 #e2d3bd"':''}>${dly?'<span style="position:absolute;left:6px;top:6px;background:#f2b632;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">⭐ Today’s special</span>':''}<svg viewBox="0 0 400 400">${dishSVG(r.dish)}</svg>${has?medalSVG(m).replace('class="medal"','class="md"'):''}${tr?'<span style="position:absolute;right:38px;top:8px;font-size:22px">🏆</span>':''}${r.birthday?`<span style="position:absolute;left:6px;bottom:52px;background:#f27fb4;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🎂 ${isBday()?'Birthday today!':'Birthday special'}</span>`:''}${r.xmas?'<span style="position:absolute;left:6px;bottom:52px;background:#2f9e5b;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🎄 Christmas</span>':''}${r.kidsOnly?'<span style="position:absolute;left:6px;bottom:52px;background:#9a7cf2;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🧸 Kids</span>':''}${r.variantOf?'<span style="position:absolute;left:6px;bottom:52px;background:#9c6bd6;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">✨ Variation</span>':''}${lock?'🔒 ':''}${r.name}<span class="st">${lock?(r.gold?`${r.why} (${golds}/${MAIN.length})`:r.bonus?r.why:'Finish the one before'):has?MEDN[m]+(m?' medal':'')+(tr?' · 🏆':''):r.steps.filter(x=>x.g!=='extra').length+' steps'}</span></button>`}).join('')}</div></div>`;
   P.seen=1;save();
   $('app').dataset.who=who;$('home').querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>setWho(b.dataset.who));
   $('toEdit').onclick=()=>{SFX.click();showEdit()};$('toHelp').onclick=()=>{SFX.click();showHelp()};if(!P.helped){P.helped=1;save();showHelp()}}
@@ -557,10 +614,10 @@ async function cook(i,ch=false){AC();const r=R[i];PARTY=!!r.birthday||isBday();s
   const steps=r.steps;$('steps').innerHTML=steps.map(x=>x.g==='extra'?'':'<i></i>').join('');let dot=0;
   setCoach('happy',ch?`Challenge time! No tips, no help. Ready?`:`Let’s make ${r.name}!`);hint('');ctl('');stage.innerHTML=COUNTER+dishSVG(r.dish);await sleep(ch?900:1300);
   for(let s=0;s<steps.length;s++){if(!RUN||RUN.r!==r)return;const st=steps[s];
-    if(st.g==='extra'){await extraStep(st);continue}
+    if(st.g==='extra'){if(!(KID()&&R.find(x=>x.id===st.unlock).grownOnly))await extraStep(st);continue}
     const d=$('steps').children[dot++];d.className='on';
     const gid=gameFor(st);if(!ch)await howTo(st,gid);if(!RUN||RUN.r!==r)return;
-    let sc=await GAMES[gid](st,r);if(!RUN||RUN.r!==r)return;
+    let sc=await GAMES[gid](KID()&&st.tops?{...st,tops:st.tops.filter(t=>t!=='chilli')}:st,r);if(!RUN||RUN.r!==r)return;
     if(KID())sc=sc*1.2+12;sc=Math.round(clamp(sc,0,100));ctl('');hint('');
     if(sc<35){
       if(ch){d.className='';d.style.background='#e0453a';SFX.oops();RUN.done=true;setCoach('oops','Oh no! That step didn’t work out.');await sleep(900);
@@ -584,7 +641,9 @@ const HOW={chop:['🔪','Chop','Swipe down through each dotted line.','swipe'],s
  whisk:['🥣','Whisk','Swipe left and right, fast, in the bowl.','zig'],simmer:['🥄','Stir','Draw circles round the pot while it cooks.','circle'],
  ksprinkle:['🧂','Season','Wiggle the shaker over the food. Stop when the dot is in the green.','zig'],kbake:['🧁','Bake','Drag the tray into the oven. When it dings, drag it out.','drag'],
  kchill:['🍨','Chill','Drag it into the freezer. When it’s set, drag it out.','drag'],kflip:['🍳','Flip','When it turns golden, swipe up to flip it.','up'],
- kcandles:['🕯️','Candles','Swipe across the flames to blow them out.','strip'],kdecor:['🍓','Decorate','Drag toppings onto the dish. Draw with icing and sprinkles too!','drag']};
+ kcandles:['🕯️','Candles','Swipe across the flames to blow them out.','strip'],kdecor:['🍓','Decorate','Drag toppings onto the dish. Draw with icing and sprinkles too!','drag'],
+ wrap:['🌯','Wrap','Fold in the sides, then swipe up to roll it.','wrap'],fold:['🥟','Fold','Swipe from each dot into the middle to pinch a pleat.','fold'],
+ squeeze:['🍋','Squeeze','Press the lime and pull down to squeeze out a drop.','squeeze']};
 const HAND=`<text class="fing" font-size="64" x="-20" y="52">👆</text>`;
 const DEMO={
  swipe:`<path d="M200 150V320" stroke="#2a1d18" stroke-width="6" stroke-dasharray="12 10"/><g class="d-swipe">${HAND}</g>`,
@@ -602,6 +661,10 @@ const DEMO={
  tip:`<rect x="130" y="220" width="110" height="120" rx="12" fill="#e6f4fb" stroke="#2a1d18" stroke-width="5"/><path d="M120 260h130" stroke="#e0453a" stroke-width="5" stroke-dasharray="10 6"/><rect x="230" y="140" width="90" height="70" rx="12" fill="#fff" stroke="#2a1d18" stroke-width="5" transform="rotate(-35 275 175)"/><g transform="translate(330 170)"><g class="d-roll">${HAND}</g></g>`,
  knob:`<rect x="70" y="150" width="260" height="30" rx="15" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="170" y="153" width="70" height="24" fill="#5ec4a8"/><g transform="translate(200 280)"><circle r="56" fill="#dfe5ea" stroke="#2a1d18" stroke-width="5"/><g class="d-circle"><rect x="-12" y="-50" width="24" height="70" rx="12" fill="#3a2a24"/><g transform="translate(40 -20)">${HAND}</g></g></g>`,
  knock:`<path d="M90 280q10 70 110 70t110-70z" fill="#5ec4a8" stroke="#2a1d18" stroke-width="5"/><ellipse cx="200" cy="280" rx="110" ry="30" fill="#7fd6bd" stroke="#2a1d18" stroke-width="5"/><g class="d-tap2"><ellipse cx="200" cy="200" rx="30" ry="38" fill="#fff4e0" stroke="#2a1d18" stroke-width="5"/><g transform="translate(205 205)">${HAND}</g></g>`};
+Object.assign(DEMO,{
+ wrap:`<rect x="100" y="140" width="200" height="200" rx="80" fill="#f6f2ea" stroke="#2a1d18" stroke-width="5"/><rect x="130" y="290" width="140" height="22" rx="11" fill="#f08a24" stroke="#2a1d18" stroke-width="4"/><path d="M200 280V170m-16 16l16-16 16 16" stroke="#f2b632" stroke-width="8" fill="none" stroke-linecap="round"/><g class="d-up">${HAND}</g>`,
+ fold:`<circle cx="200" cy="250" r="100" fill="#fdfaf3" stroke="#2a1d18" stroke-width="5"/><circle cx="200" cy="250" r="44" fill="#b5653a"/>${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3-Math.PI/2;return `<circle cx="${200+Math.cos(a)*100}" cy="${250+Math.sin(a)*100}" r="9" fill="#f2b632" stroke="#2a1d18" stroke-width="3"/>`}).join('')}<g transform="translate(0 20)"><g class="d-swipe">${HAND}</g></g>`,
+ squeeze:`<ellipse cx="200" cy="310" rx="120" ry="34" fill="#fff" stroke="#2a1d18" stroke-width="5"/><ellipse cx="200" cy="310" rx="100" ry="24" fill="#d9a35a"/><g class="d-tap2"><ellipse cx="200" cy="190" rx="70" ry="50" fill="#7cb342" stroke="#2a1d18" stroke-width="5"/><ellipse cx="200" cy="200" rx="58" ry="34" fill="#d9ef9a"/><g transform="translate(205 160)">${HAND}</g></g>`});
 function howTo(st,gid=st.g){const h=HOW[gid];if(!h)return Promise.resolve();P.seenG=P.seenG||{};const n=P.seenG[gid]||0;
   if(n>=3&&!KID())return Promise.resolve();
   return new Promise(res=>{setCoach('smile',`${h[0]} ${h[1]}! ${h[2]}`);hint('');$('tbar').style.width='100%';$('tbar').style.background='#5ec4a8';
@@ -924,7 +987,7 @@ Object.assign(GAMES,{
  /* Kids: stir while it cooks, instead of the heat knobs */
  simmer(st,r){return GAMES.stir(st.what==='wok'?{g:'stir',what:'veggies',col:'#c97b2f',wok:1,turns:3,hot:1,mix:['#f08a24','#e0453a','#3e9a4f','#f6d24a']}:{...st,col:st.col||(st.what==='rice'?'#fbf8ef':st.what==='curry'?'#c9782a':'#e0533a'),turns:3,hot:1},r)},
  /* season: wiggle the shaker over the food until the dot is in the green */
- ksprinkle(st){return new Promise(res=>{const run=RUN,lo=8,hi=12,w=st.what,col=/curry/.test(w)?'#d98a1f':/soy|choc/.test(w)?'#4a2a1a':/cheese/.test(w)?'#f6c531':'#555';let n=0,dist=0,sx=200,sy=120,tilt=0,down=false,lx=0,ly=0,falls=[],dots=[];
+ ksprinkle(st){return new Promise(res=>{const run=RUN,lo=8,hi=12,w=st.what,col=/curry/.test(w)?'#d98a1f':/soy|choc|tamarind|anise/.test(w)?'#4a2a1a':/rosemary/.test(w)?'#3f5a24':/cheese/.test(w)?'#f6c531':'#555';let n=0,dist=0,sx=200,sy=120,tilt=0,down=false,lx=0,ly=0,falls=[],dots=[];
    setCoach('smile',`Season with ${w}! Wiggle the shaker over the food.`);hint('Drag the shaker side to side. Stop in the green!');
    ctl(`<button class="big alt" id="ksd">✓ That’s enough</button>`);
    const draw=()=>{const now=performance.now();tilt*=.85;falls=falls.filter(f=>{if(now-f.t>350){dots.push([f.x,f.ty]);return false}return true});
@@ -1004,6 +1067,68 @@ Object.assign(GAMES,{
    const watch=setInterval(()=>{if(RUN!==run){clearInterval(watch);fin()}},500)})}
 });
 /* oven or freezer: drag the tray in, wait for the ding, drag it back out (grown-ups: don't leave it too long!) */
+/* ---------- new hands-on moves: wrap, fold, squeeze ---------- */
+Object.assign(GAMES,{
+ /* wrap: fold the two sides in (rice paper), then swipe up again and again to roll it */
+ wrap(st){return new Promise(res=>{const run=RUN,kid=KID(),mat=!!st.mat,X0=90,X1=310,Y0=90,Y1=330,FY=286;let phase=mat?1:0,L=false,Rt=false,prog=0,down=null,ly=0,lastS=0,miss=0;
+   const fill=st.fill||['#3e9a4f','#f08a24'];
+   setCoach('smile',mat?`Roll the sushi! Swipe up to roll the ${st.what} over the filling.`:`Wrap it up! Fold in the sides, then roll the ${st.what}.`);
+   hint(mat?'Swipe up, again and again, to roll':'Drag each side flap into the middle');
+   const draw=()=>{const yr=Y1-prog*(Y1-Y0-30),now=performance.now(),paper=mat?'#1f3a2a':'#f4f0e6';
+     let h=board;
+     if(mat)h+=INK(`<rect x="70" y="80" width="260" height="270" rx="10" fill="#d9c08a"/>`)+[...Array(14)].map((_,i)=>`<path d="M72 ${92+i*18}h256" stroke="#b9a06a" stroke-width="3"/>`).join('');
+     h+=`<clipPath id="wcp"><rect x="0" y="0" width="400" height="${yr}"/></clipPath><g clip-path="url(#wcp)">`+INK(`<rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" rx="${mat?8:70}" fill="${paper}" opacity="${mat?1:.92}"/>`)+
+       (mat?`<rect x="${X0+10}" y="${Y0+90}" width="${X1-X0-20}" height="${Y1-Y0-100}" rx="6" fill="#fbf8ef"/>`:[...Array(10)].map((_,i)=>`<circle cx="${110+(i*53)%190}" cy="${110+(i*71)%200}" r="7" fill="#fff" opacity=".5"/>`).join(''))+
+       fill.map((c,i)=>`<rect x="${X0+38}" y="${FY-10+i*8-fill.length*4}" width="${X1-X0-76}" height="12" rx="6" fill="${c}"/>`).join('')+
+       (!mat&&L?`<path d="M${X0} ${Y0+60}q70 0 60 90q10 90-60 90z" fill="#efe9dc" stroke="#2a1d18" stroke-width="4"/>`:'')+
+       (!mat&&Rt?`<path d="M${X1} ${Y0+60}q-70 0-60 90q-10 90 60 90z" fill="#efe9dc" stroke="#2a1d18" stroke-width="4"/>`:'')+`</g>`;
+     if(prog>0)h+=INK(`<rect x="${mat?X0:X0+(L?50:0)}" y="${yr-26}" width="${mat?X1-X0:X1-X0-(L?50:0)-(Rt?50:0)}" height="52" rx="26" fill="${paper}"/>`)+`<path d="M${X0+30} ${yr-14}h${X1-X0-60}" stroke="#fff" stroke-width="5" opacity=".35" stroke-linecap="round"/>`;
+     if(phase===0){const pulse=.5+.5*Math.sin(now/180);
+       if(!L)h+=`<path d="M${X0+14} 210h60m-16-16l16 16-16 16" stroke="#f2b632" stroke-width="9" fill="none" stroke-linecap="round" opacity="${.5+pulse*.5}"/>`;
+       if(!Rt)h+=`<path d="M${X1-14} 210h-60m16-16l-16 16 16 16" stroke="#f2b632" stroke-width="9" fill="none" stroke-linecap="round" opacity="${.5+pulse*.5}"/>`}
+     else if(prog<1&&!down)h+=`<path d="M200 ${Math.min(yr-40,300)}v-70m-18 18l18-18 18 18" stroke="#f2b632" stroke-width="9" fill="none" stroke-linecap="round" opacity="${.5+.5*Math.sin(now/180)}"/>`;
+     stage.innerHTML=h+pbar(phase===0?(L+Rt)/6:.33*(mat?0:1)+prog*(mat?1:.67))};
+   const stop=loopFor(run,draw);const T=timer(kid?14:12,()=>end());
+   const end=once(()=>{T.stop();stop();offStage();const base=mat?prog:(L+Rt)/2*.3+prog*.7;res(base>=1?70+30*clamp(T.left()/.4,0,1)-miss*4:base*70)});
+   stage.onpointerdown=e=>{cap(e);const p=pt(e);down={x:p.x,y:p.y};ly=p.y};
+   stage.onpointermove=e=>{if(!down)return;const p=pt(e);
+     if(phase===1){const dy=ly-p.y;ly=p.y;if(dy>0){prog=Math.min(1,prog+dy/(kid?520:700));if(performance.now()-lastS>200){SFX.squish();lastS=performance.now()}}if(prog>=1){down=null;SFX.good();setTimeout(end,350)}}};
+   stage.onpointerup=stage.onpointercancel=e=>{if(!down)return;const p=pt(e),dx=p.x-down.x,sx=down.x;down=null;if(phase!==0)return;
+     if(!L&&sx<200&&dx>(kid?30:50)){L=true;SFX.plop()}else if(!Rt&&sx>200&&dx<-(kid?30:50)){Rt=true;SFX.plop()}else{miss++;SFX.miss()}
+     if(L&&Rt){phase=1;setCoach('happy','Lovely and neat! Now swipe up to roll it.');hint('Swipe up, again and again, to roll')}}})},
+ /* fold: swipe from each dot on the edge into the middle to pinch a pleat */
+ fold(st){return new Promise(res=>{const run=RUN,kid=KID(),n=kid?5:8,R0=118,CX=200,CY=205,ang=[...Array(n)].map((_,i)=>-Math.PI/2+i*2*Math.PI/n),done=new Array(n).fill(0);let down=null,miss=0;
+   setCoach('smile',`Fold the ${st.what}! Swipe from each dot into the middle to pinch a pleat.`);hint('Swipe from a dot towards the middle');
+   const draw=()=>{const k=done.filter(Boolean).length/n,now=performance.now();let h=board+INK(`<circle cx="${CX}" cy="${CY}" r="${R0-k*34}" fill="#fdfaf3"/>`)+
+     `<circle cx="${CX}" cy="${CY}" r="${(R0-60)*(1-k*.8)}" fill="${st.col||'#b5653a'}"/>`+gloss(170,160,40,20);
+     ang.forEach((a,i)=>{const r=R0-k*34;if(done[i])h+=`<path d="M${CX+Math.cos(a)*r} ${CY+Math.sin(a)*r}Q${CX+Math.cos(a+.2)*r*.6} ${CY+Math.sin(a+.2)*r*.6} ${CX+Math.cos(a)*14} ${CY+Math.sin(a)*14}" stroke="#e2d6bf" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+       else h+=`<circle cx="${CX+Math.cos(a)*r}" cy="${CY+Math.sin(a)*r}" r="${12+2*Math.sin(now/150+i)}" fill="#f2b632" stroke="#2a1d18" stroke-width="4"/>`});
+     if(k>=1)h+=`<circle cx="${CX}" cy="${CY}" r="12" fill="#efe6d4" stroke="#e2d6bf" stroke-width="4"/>`;
+     stage.innerHTML=h+pbar(k)};
+   const stop=loopFor(run,draw);const T=timer(kid?16:13,()=>end());
+   const end=once(()=>{T.stop();stop();offStage();const k=done.filter(Boolean).length/n;res(k>=1?68+32*clamp(T.left()/.4,0,1)-miss*4:k*70)});
+   stage.onpointerdown=e=>{cap(e);down=pt(e)};
+   stage.onpointerup=stage.onpointercancel=e=>{if(!down)return;const p=pt(e),s=down;down=null;const r=R0-done.filter(Boolean).length/n*34;
+     let best=-1,bd=kid?60:46;ang.forEach((a,i)=>{if(done[i])return;const d=Math.hypot(s.x-(CX+Math.cos(a)*r),s.y-(CY+Math.sin(a)*r));if(d<bd){bd=d;best=i}});
+     const inward=Math.hypot(s.x-CX,s.y-CY)-Math.hypot(p.x-CX,p.y-CY);
+     if(best>=0&&inward>(kid?25:40)){done[best]=1;SFX.squish();if(done.every(Boolean)){SFX.good();setTimeout(end,350)}}else{miss++;SFX.miss()}}})},
+ /* squeeze: press the lime and pull down (or pinch with two fingers) to drip juice in */
+ squeeze(st){return new Promise(res=>{const run=RUN,kid=KID(),need=kid?3:4,ptrs=new Map();let drops=0,squash=0,armed=true,y0=null,d0=0,falls=[],ripple=0;
+   setCoach('smile',`Squeeze the ${st.what}! Press it and pull down. ${need} drops, please.`);hint('Press the lime and pull down, or pinch it with two fingers');
+   const draw=()=>{const now=performance.now();falls=falls.filter(t=>now-t<450);const sq=squash;
+     stage.innerHTML=COUNTER+INK(`<path d="M60 270q10 90 140 90t140-90z" fill="#fff"/><ellipse cx="200" cy="270" rx="140" ry="38" fill="#fff"/>`)+`<ellipse cx="200" cy="272" rx="124" ry="28" fill="${st.col||'#d9a35a'}"/>${ripple&&now-ripple<500?`<ellipse cx="200" cy="272" rx="${20+(now-ripple)/10}" ry="${6+(now-ripple)/40}" fill="none" stroke="#fff" stroke-width="3" opacity="${1-(now-ripple)/500}"/>`:''}`+
+       `<g transform="translate(200 ${140+sq*20}) scale(${1+sq*.25} ${1-sq*.35})">${INK(`<ellipse rx="78" ry="54" fill="#7cb342"/>`)}<ellipse cy="10" rx="66" ry="38" fill="#d9ef9a"/>${[0,1,2,3,4,5].map(i=>`<path d="M0 10L${Math.cos(i*Math.PI/3)*60} ${10+Math.sin(i*Math.PI/3)*34}" stroke="#b9db6a" stroke-width="4"/>`).join('')}<circle cy="10" r="6" fill="#f4fbd8"/></g>`+
+       falls.map(t=>{const k=(now-t)/450;return `<path d="M200 ${200+k*70}q-8 12 0 16q8-4 0-16z" fill="#e8f7b0" stroke="#9cc94a" stroke-width="2"/>`}).join('')+
+       `<text x="200" y="392" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#2a1d18">💧 ${drops} / ${need}</text>`};
+   const stop=loopFor(run,draw);const T=timer(kid?12:10,()=>end());
+   const end=once(()=>{T.stop();stop();offStage();res(drops>=need?70+30*clamp(T.left()/.4,0,1):drops/need*70)});
+   const drip=()=>{drops++;armed=false;falls.push(performance.now());SFX.pour();setTimeout(()=>{ripple=performance.now();SFX.plop()},400);if(drops>=need)setTimeout(end,700)};
+   const upd=()=>{if(squash>=1&&armed&&drops<need)drip();if(squash<.3)armed=true};
+   stage.onpointerdown=e=>{const p=pt(e);ptrs.set(e.pointerId,p);if(ptrs.size===2){const [a,b]=[...ptrs.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);y0=null}else if(Math.hypot((p.x-200)/100,(p.y-150)/80)<=1){cap(e);y0=p.y}};
+   stage.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;const p=pt(e);ptrs.set(e.pointerId,p);
+     if(ptrs.size===2){const [a,b]=[...ptrs.values()];squash=clamp((d0-Math.hypot(a.x-b.x,a.y-b.y))/(kid?40:60),0,1)}else if(y0!=null)squash=clamp((p.y-y0)/(kid?45:65),0,1);upd()};
+   stage.onpointerup=stage.onpointercancel=e=>{ptrs.delete(e.pointerId);if(!ptrs.size){y0=null;squash=0;armed=true}}})}
+});
 function bakeGame(st,cold){return new Promise(res=>{const run=RUN,kid=KID(),HOME=[200,345],SLOT=[200,196];let tx=HOME[0],ty=HOME[1],phase=0,grab=null,t1=0,prog=0,extra=0;const bakeMs=kid?2600:3200;
    setCoach('smile',cold?`Chill the ${st.what}! Drag it into the freezer.`:`Bake the ${st.what}! Drag the tray into the oven.`);hint(`Drag the tray up into the ${cold?'freezer':'oven'}`);
    const food=()=>cold?(prog>=1?'#f2b3cc':'#f7c6d9'):prog>=1?(extra>1?'#8a5a2a':'#d9963a'):`rgb(${Math.round(243-prog*30)},${Math.round(220-prog*50)},${Math.round(174-prog*80)})`;

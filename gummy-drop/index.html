@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#e45d86" data-dark="#24141f">
 <title>Gummy Drop</title>
 <script src="../birthday.js"></script>
+<script src="../xmas.js" data-game="gummy-drop"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -50,6 +51,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2p
 .card .big{font:800 40px/1 'Baloo 2',sans-serif;color:var(--ink);margin:6px 0}
 .btn{min-height:48px;border-radius:14px;border:0;background:#ff7a6b;color:#fff;font:800 17px Nunito,sans-serif;padding:0 18px;cursor:pointer;margin:4px;box-shadow:0 3px 0 #c9503f;text-decoration:none;display:inline-grid;place-items:center}
 .btn.chill{background:#5bbfa8;box-shadow:0 3px 0 #3a8f7c}
+.btn.puz{background:#9a7bf0;box-shadow:0 3px 0 #6a4fc0}
+.pzg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.pzg .btn{margin:0;padding:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;line-height:1.1}
+.pzc small{font-size:10px;letter-spacing:-1px;opacity:.9}
+.pzc[disabled]{opacity:.5;cursor:default}
 .btn.bday{background:linear-gradient(120deg,#ff8fb8,#c04bd6);box-shadow:0 3px 0 #8a2f9e}
 .btn.alt{background:#fde7ee;color:var(--ink);box-shadow:0 3px 0 #ecc2d0}
 .btn.small{min-height:40px;font-size:14px;padding:0 10px;margin:3px}
@@ -95,7 +101,7 @@ html[data-theme=dark] .btn.alt{background:#3a2636;color:#fbe6ee;box-shadow:0 3px
 const $=id=>document.getElementById(id);
 const KEY='gummy-drop';
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
-let S={best:0,bestChill:0,mute:false,music:true,party:0};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let S={best:0,bestChill:0,mute:false,music:true,party:0,pz:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- sound (made on the fly, no files) ---------- */
@@ -136,7 +142,7 @@ const SH={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]
 const TYPES='IJLOSTZ';
 const ID={I:1,J:2,L:3,O:4,S:5,T:6,Z:7};
 /* gummy colours: 1-7 the pieces, 8 sponge, 9 icing, 10 candle */
-const COL=[null,'#ff6f9c','#ffa45b','#9be05a','#ffd84d','#5cc8ff','#b98cff','#3fd6b0','#ffe2b0','#ff9ec4','#8ad1ff'];
+const COL=[null,'#ff6f9c','#ffa45b','#9be05a','#ffd84d','#5cc8ff','#b98cff','#3fd6b0','#ffe2b0','#ff9ec4','#8ad1ff','#c7a2ff','#8fdcf5','#ffb3cf','#49b86a','#e8524f'];
 const KICK={'01':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],'10':[[0,0],[1,0],[1,-1],[0,2],[1,2]],'12':[[0,0],[1,0],[1,-1],[0,2],[1,2]],'21':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
   '23':[[0,0],[1,0],[1,1],[0,-2],[1,-2]],'32':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],'30':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],'03':[[0,0],[1,0],[1,1],[0,-2],[1,-2]]};
 const KICKI={'01':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'10':[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],'12':[[0,0],[-1,0],[2,0],[-1,2],[2,-1]],'21':[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],
@@ -152,19 +158,29 @@ const CAKE=["..k..k..k.",
             "iiiiiii.ii",
             "sss.ssssss"];
 
+/* Puzzle mode: set boards of jelly beans (column heights, bottom up). Clear every jelly bean before the pieces run out.
+   Each board has its own fixed piece order (seed) and a piece limit with room to spare. */
+const PUZ=[["First bite","1111001111",101,6],["Valley","3210000123",136,9],["Castle","5533553355",178,9],["Two gaps","2202222022",108,10],["Step down","3322110011",115,10],["Grand jar","6564314656",234,10],["Little hill","0123333210",129,11],["Big bowl","5421001245",171,10],["Ridge","1234554321",199,10],["Stairs","0112233445",150,11],["Mountains","2563126521",227,11],["The well","4444404444",122,12],["Zig zag","3131313131",164,12],["Lopsided","6544322100",185,12],["Rocket","0126666210",220,11],["Bumpy road","4231423142",213,12],["Teeth","2020202020",143,14],["Twin towers","1551001551",157,15],["Deep wells","5505555055",206,17],["Comb","4141414141",192,20]];
+const XPUZ=["Christmas tree","0124664210",1225,14];
+const XON=()=>!!(window.GRXmas&&GRXmas.isOn());
+const puzOf=i=>i==='x'?XPUZ:PUZ[i];
+function seeded(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rnd=Math.random,puz=0,used=0,limit=0;
 let board,cur,bag,queue,hold,canHold,score=0,lines=0,level=1,mode,state='menu',grav,lockT,lockN,lowY,clearing,parts=[],pops=[],t=0,banner=0,bannerTxt='',cakeLeft=0,overT=0;
 const fresh=()=>Array.from({length:ROWS},()=>Array(COLS).fill(0));
-function nextType(){if(!bag.length){bag=[...TYPES];for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()}
+function nextType(){if(!bag.length){bag=[...TYPES];for(let i=bag.length-1;i>0;i--){const j=rnd()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()}
 function fits(m,x,y){for(const[dx,dy]of cellsOf(m)){const bx=x+dx,by=y+dy;if(bx<0||bx>=COLS||by>=ROWS)return false;if(by>=0&&board[by][bx])return false}return true}
 function spawn(tp){const k=tp||queue.shift();while(queue.length<3)queue.push(nextType());
   const m=SH[k].map(r=>[...r]);cur={k,m,r:0,x:k==='O'?4:3,y:k==='I'?0:1};
   if(!fits(cur.m,cur.x,cur.y)){cur.y--;if(!fits(cur.m,cur.x,cur.y)){gameOver();return}}
   grav=0;lockT=0;lockN=0;lowY=cur.y}
-function speed(){return mode==='chill'?1:mode==='party'?.85:Math.max(.03,Math.pow(.8-(level-1)*.007,level-1))}
-function newGame(m){AC();mode=m||'classic';board=fresh();bag=[];queue=[];hold=null;canHold=true;score=0;lines=0;level=1;clearing=null;parts=[];pops=[];cakeLeft=0;
+function speed(){return mode==='chill'||mode==='puzzle'?1:mode==='party'?.85:Math.max(.03,Math.pow(.8-(level-1)*.007,level-1))}
+function newGame(m,pi){AC();mode=m||'classic';board=fresh();rnd=Math.random;used=0;bag=[];queue=[];hold=null;canHold=true;score=0;lines=0;level=1;clearing=null;parts=[];pops=[];cakeLeft=0;
   if(mode==='party'){CAKE.forEach((row,i)=>{const y=ROWS-CAKE.length+i;[...row].forEach((c,x)=>{const v={s:8,i:9,k:10}[c];if(v){board[y][x]=v;cakeLeft++}})})}
+  if(mode==='puzzle'){if(pi!==undefined)puz=pi;const P=puzOf(puz);rnd=seeded(P[2]);limit=P[3];
+    [...P[1]].forEach((h,x)=>{for(let i=0;i<+h;i++){board[ROWS-1-i][x]=puz==='x'?((x+i)%4?14:15):11+(x+i)%3;cakeLeft++}})}
   while(queue.length<3)queue.push(nextType());spawn();state='play';hideCard();$('pz').textContent='❚❚';hud();
-  banner=1.6;bannerTxt=mode==='party'?'Clear the cake!':mode==='chill'?'Nice and slow':'Level 1';last=performance.now();mStep=0;mNext=0}
+  banner=1.6;bannerTxt=mode==='puzzle'?'Pop every jelly bean!':mode==='party'?'Clear the cake!':mode==='chill'?'Nice and slow':'Level 1';last=performance.now();mStep=0;mNext=0}
 function hud(){$('sc').textContent=score}
 
 /* ---------- moves ---------- */
@@ -181,17 +197,18 @@ function hardDrop(){if(!live())return;const y=ghostY(),n=y-cur.y;cur.y=y;score+=
 function doHold(){if(!live()||!canHold)return;const k=cur.k;if(hold){const h=hold;hold=k;spawn(h)}else{hold=k;spawn()}canHold=false;SFX.hold()}
 const live=()=>state==='play'&&cur&&!clearing;
 function lock(){const id=ID[cur.k];let above=true;for(const[dx,dy]of cellsOf(cur.m)){const y=cur.y+dy;if(y>=0)board[y][cur.x+dx]=id;if(y>=HIDE)above=false}
-  cur=null;canHold=true;if(above){gameOver();return}
+  cur=null;canHold=true;if(mode==='puzzle')used++;if(above){gameOver();return}
   const full=[];for(let y=0;y<ROWS;y++)if(board[y].every(v=>v))full.push(y);
   if(full.length){clearing={rows:full,t:0};const n=full.length;
     for(const y of full)for(let x=0;x<COLS;x++)burst(x+.5,y-HIDE+.5,COL[board[y][x]],3,6);
     score+=[0,100,300,500,800][Math.min(n,4)]*level;lines+=n;hud();
     const words=['','Sweet!','Double!','Triple!','Gummy Mega!'];pops.push({txt:words[Math.min(n,4)],y:full[0]-HIDE,a:1.2});
     n===4?SFX.mega():SFX.clear(n)}
-  else{SFX.land();spawn()}}
+  else{SFX.land();if(mode==='puzzle'&&used>=limit){puzFail();return}spawn()}}
 function finishClear(){const rows=clearing.rows;for(const y of rows)for(const v of board[y])if(v>=8)cakeLeft--;
   board=board.filter((_,y)=>!rows.includes(y));while(board.length<ROWS)board.unshift(Array(COLS).fill(0));clearing=null;
   if(mode==='party'&&cakeLeft<=0){partyWin();return}
+  if(mode==='puzzle'){if(cakeLeft<=0){puzWin();return}if(used>=limit){puzFail();return}}
   const nl=Math.floor(lines/10)+1;if(nl>level){level=nl;if(mode==='classic'){banner=1.4;bannerTxt='Level '+level;SFX.level()}}
   spawn()}
 
@@ -247,6 +264,7 @@ function gummy(x,y,s,id,face=1,alpha=1){const c=COL[id];ctx.globalAlpha=alpha;co
   ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x+p,y+p,w,w-s*.06,rr);ctx.fill();
   ctx.fillStyle='#ffffff70';ctx.beginPath();ctx.ellipse(x+s*.34,y+s*.26,s*.17,s*.09,-.5,0,7);ctx.fill();
   if(id===8){ctx.fillStyle='#ff7aa8';for(const[a,b]of[[.3,.62],[.7,.4],[.62,.75]]){ctx.beginPath();ctx.roundRect(x+s*a-s*.07,y+s*b-s*.03,s*.14,s*.06,2);ctx.fill()}}
+  if(id>=11){ctx.fillStyle='#ffffffb0';const cx=x+s*.62,cy=y+s*.6,r=s*.13;ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.4:r;ctx.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}ctx.fill()}
   if(id===10){ctx.fillStyle='#ffd166';ctx.beginPath();const fx=x+s/2,fy=y+s*.05+Math.sin(t*12+x)*s*.03;ctx.moveTo(fx,fy-s*.22);ctx.quadraticCurveTo(fx+s*.16,fy,fx,fy+s*.12);ctx.quadraticCurveTo(fx-s*.16,fy,fx,fy-s*.22);ctx.fill();
     ctx.fillStyle='#fff';ctx.globalAlpha=alpha*.8;ctx.fillRect(x+s*.44,y+s*.2,s*.12,s*.6);ctx.globalAlpha=alpha}
   if(face&&s>=12&&id<8){const ey=y+s*.48,ex=s*.17,er=Math.max(1.2,s*.065);ctx.fillStyle=P.face;ctx.strokeStyle=P.face;ctx.lineWidth=Math.max(1,s*.06);ctx.lineCap='round';
@@ -283,7 +301,8 @@ function draw(){if(!P||!L.w)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRe
   const nh=c*6.6;box('NEXT',nh);if(queue&&state!=='menu'){mini(queue[0],sx+sw/2,y+lab*1.8+c*.9,c*.8);mini(queue[1],sx+sw/2,y+lab*1.8+c*2.9,c*.55);mini(queue[2],sx+sw/2,y+lab*1.8+c*4.3,c*.55)}
   y+=nh+c*.4;const hh=c*3;box('KEEP',hh);if(hold&&state!=='menu')mini(hold,sx+sw/2,y+lab*1.4+c*.9,c*.72,!canHold);
   y+=hh+c*.4;const stat=(k,v)=>{ctx.fillStyle=P.soft;ctx.font=`800 ${lab}px Nunito,sans-serif`;ctx.fillText(k,sx+sw/2,y+lab*.7);ctx.fillStyle=P.text;ctx.font=`800 ${Math.round(c*.95)}px 'Baloo 2',sans-serif`;ctx.fillText(v,sx+sw/2,y+lab+c*.55);y+=lab+c*1.3};
-  if(state!=='menu'){if(mode==='party')stat('CAKE LEFT',Math.max(0,cakeLeft));else stat('LEVEL',mode==='chill'?'🌿':level);stat('ROWS',lines);
+  if(state!=='menu'&&mode==='puzzle'){stat('JELLIES',Math.max(0,cakeLeft));stat('PIECES',Math.max(0,limit-used-(cur?1:0)));stat('BOARD',puz==='x'?'🎄':puz+1)}
+  else if(state!=='menu'){if(mode==='party')stat('CAKE LEFT',Math.max(0,cakeLeft));else stat('LEVEL',mode==='chill'?'🌿':level);stat('ROWS',lines);
     if(mode!=='party')stat('BEST',Math.max(mode==='chill'?S.bestChill:S.best,score))}
   ctx.textBaseline='alphabetic'}
 function burst(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*7,v=sp*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,r:2+Math.random()*3,a:1,col})}}
@@ -308,20 +327,20 @@ function setts(){return `<div class="row"><button class="btn alt small" id="snd"
 function wire(){$('snd').onclick=e=>{S.mute=!S.mute;save();e.target.textContent=sndLabel();if(!S.mute)tone(880,880,.1,'triangle',.06)};
   $('mus').onclick=e=>{S.music=!S.music;save();e.target.textContent=musLabel()};
   $('thm').onclick=e=>{GRTheme.cycle();e.target.textContent=GRTheme.label()};
-  if($('go'))$('go').onclick=()=>newGame('classic');if($('ch'))$('ch').onclick=()=>newGame('chill');if($('bd'))$('bd').onclick=()=>newGame('party')}
+  if($('go'))$('go').onclick=()=>newGame('classic');if($('ch'))$('ch').onclick=()=>newGame('chill');if($('bd'))$('bd').onclick=()=>newGame('party');if($('pzb'))$('pzb').onclick=puzMenu}
 function menu(){state='menu';cur=null;board=fresh();
   showCard(`<h2>Gummy Drop</h2><p>Gummy sweets are falling into the jar in groups of four. Fit them together to make full rows, and the rows pop!</p>
   <div class="how"><div>⟳ <b>Tap the jar</b> or press <b>Turn</b> to spin a piece.</div><div>👆 <b>Drag</b> left and right to slide. <b>Flick down</b> to drop it.</div><div>⇅ <b>Keep</b> saves a piece for later.</div><div>⌨️ ← → move · ↑ turn · ↓ down · Space drop · C keep</div></div>
   ${S.best?`<p>Best score: <b>${S.best}</b></p>`:''}<div class="row"><button class="btn" id="go">Play</button><button class="btn chill" id="ch">🌿 Chill</button></div>
-  <div class="row"><button class="btn bday" id="bd">🎂 Anita's Party${S.party?' ✓':''}</button></div>${setts()}`);wire();$('go').focus()}
+  <div class="row"><button class="btn puz" id="pzb">🧩 Puzzles${Object.keys(S.pz).length?` · ${Object.keys(S.pz).filter(k=>k!=='x').length}/${PUZ.length}`:''}</button><button class="btn bday" id="bd">🎂 Anita's Party${S.party?' ✓':''}</button></div>${setts()}`);wire();$('go').focus()}
 function pause(){if(state!=='play')return;state='pause';ptr=null;for(const a in held)delete held[a];$('pz').textContent='▶';
-  showCard(`<h2>Paused</h2><p>${mode==='party'?'🎂 Party cake':mode==='chill'?'🌿 Chill':'Level '+level} · ⭐ ${score}</p><div class="row"><button class="btn" id="rz">Keep playing</button></div>
+  showCard(`<h2>Paused</h2><p>${mode==='puzzle'?'🧩 '+puzOf(puz)[0]:mode==='party'?'🎂 Party cake':mode==='chill'?'🌿 Chill':'Level '+level} · ⭐ ${score}</p><div class="row"><button class="btn" id="rz">Keep playing</button></div>
   <div class="row"><button class="btn alt small" id="rs">↻ Start over</button><a class="btn alt small" href="../">🏠 All games</a></div>${setts()}`);
   wire();$('rz').onclick=resume;$('rs').onclick=()=>newGame(mode);$('rz').focus()}
 function resume(){if(state!=='pause')return;state='play';$('pz').textContent='❚❚';hideCard();last=performance.now()}
 $('pz').onclick=()=>state==='play'?pause():state==='pause'?resume():0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-function gameOver(){state='over';cur=null;window.GRStats&&GRStats.round({score,label:mode==='chill'?'Chill':mode==='party'?'Party':'Play'});SFX.over();const k=mode==='chill'?'bestChill':'best';const nb=mode!=='party'&&score>S[k];if(nb){S[k]=score;save()}
+function gameOver(){if(mode==='puzzle'){puzFail(true);return}state='over';cur=null;window.GRStats&&GRStats.round({score,label:mode==='chill'?'Chill':mode==='party'?'Party':'Play'});SFX.over();const k=mode==='chill'?'bestChill':'best';const nb=mode!=='party'&&score>S[k];if(nb){S[k]=score;save()}
   setTimeout(()=>{if(state!=='over')return;
   showCard(`<h2>${mode==='party'?'The cake got squished!':'The jar is full!'}</h2><p>You cleared ${lines} row${lines===1?'':'s'}${mode==='classic'?` and reached level ${level}`:''}.</p><div class="big">⭐ ${score}</div>${nb&&score?'<span class="nb">New best!</span>':mode!=='party'?`<p>Best: ${S[k]}</p>`:''}
   <div class="row"><button class="btn${mode==='chill'?' chill':mode==='party'?' bday':''}" id="ag">Play again</button><button class="btn alt" id="mn">Menu</button></div>`);
@@ -331,12 +350,31 @@ function partyWin(){state='over';cur=null;window.GRStats&&GRStats.round({score,w
   <div class="row"><button class="btn bday" id="ag">Party again</button><button class="btn" id="go">Normal game</button></div><div class="row"><a class="btn alt small" href="../">🏠 All games</a></div>`);
   $('ag').onclick=()=>newGame('party');$('go').onclick=()=>newGame('classic')}
 
+/* ---------- puzzles ---------- */
+const starsFor=left=>left>=3?3:left>=1?2:1;
+function puzMenu(){state='menu';cur=null;board=fresh();
+  const btn=(i,label)=>{const st=S.pz[i],open=i==='x'||i===0||S.pz[i-1]||st;
+    return `<button class="btn ${st?'puz':'alt'} pzc" ${open?`data-p="${i}"`:'disabled'}>${open?label:'🔒'}<small>${st?'★'.repeat(st)+'☆'.repeat(3-st):open?'·':''}</small></button>`};
+  showCard(`<h2>🧩 Puzzles</h2><p>Pop every jelly bean before you run out of pieces. Fewer pieces means more stars!</p>
+  <div class="pzg">${PUZ.map((_,i)=>btn(i,i+1)).join('')}</div>${XON()?`<div class="row">${btn('x','🎄 Christmas tree')}</div>`:''}
+  <div class="row"><button class="btn alt" id="mn">Back</button></div>`);
+  document.querySelectorAll('.pzc[data-p]').forEach(b=>b.onclick=()=>{const v=b.dataset.p;newGame('puzzle',v==='x'?'x':+v)});$('mn').onclick=menu}
+function puzWin(){state='over';cur=null;const left=limit-used,st=starsFor(left),best=Math.max(S.pz[puz]||0,st);S.pz[puz]=best;save();
+  window.GRStats&&GRStats.round({score,won:true,label:'Puzzle'});SFX.win();for(let i=0;i<4;i++)burst(Math.random()*COLS,10+Math.random()*6,COL[11+i%3],12,7);
+  const nxt=puz!=='x'&&puz<PUZ.length-1?puz+1:null;
+  showCard(`<h2>${puz==='x'?'🎄 Merry Christmas!':'Board cleared!'}</h2><p>${puzOf(puz)[0]}: every jelly bean popped with ${left} piece${left===1?'':'s'} to spare.</p><div class="big">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+  <div class="row">${nxt!==null?'<button class="btn puz" id="nx">Next board</button>':''}<button class="btn alt" id="ag">Try again</button></div><div class="row"><button class="btn alt small" id="pl">🧩 All boards</button><a class="btn alt small" href="../">🏠 All games</a></div>`);
+  if($('nx'))$('nx').onclick=()=>newGame('puzzle',nxt);$('ag').onclick=()=>newGame('puzzle');$('pl').onclick=puzMenu;($('nx')||$('ag')).focus()}
+function puzFail(full){state='over';cur=null;SFX.over();window.GRStats&&GRStats.round({score,label:'Puzzle'});
+  setTimeout(()=>{if(state!=='over')return;showCard(`<h2>${full?'The jar is full!':'Out of pieces!'}</h2><p>${cakeLeft} jelly bean${cakeLeft===1?'':'s'} left on ${puzOf(puz)[0]}. Have another go: the pieces come in the same order every time.</p>
+  <div class="row"><button class="btn puz" id="ag">Try again</button><button class="btn alt" id="pl">🧩 All boards</button></div>`);$('ag').onclick=()=>newGame('puzzle');$('pl').onclick=puzMenu;$('ag').focus()},700)}
+
 palette();resize();menu();hud();requestAnimationFrame(loop);
 window.__gd={get state(){return state},get score(){return score},get lines(){return lines},get level(){return level},get cur(){return cur},get cakeLeft(){return cakeLeft},get board(){return board},
-  newGame,move,rotate,hardDrop,doHold,soft,setBoard(b){board=b}};
+  newGame,move,rotate,hardDrop,doHold,soft,setBoard(b){board=b},puzMenu,get used(){return used},get limit(){return limit}};
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script>GRHelp.add({title:"How to play Gummy Drop",before:'#pz',cls:'ib',onOpen:()=>{if(window.__gd&&__gd.state==='play')document.getElementById('pz').click()},body:"<p>Gummy sweets fall into the jar in groups of four. Slide and turn them so they fill a whole row from side to side. A full row pops and disappears, and everything above it drops down.</p><h3>Controls</h3><ul><li><b>Tap the jar</b> or press <b>⟳ Turn</b> to spin the piece.</li><li><b>Drag</b> your finger left or right on the jar, or hold <b>◀ ▶</b>, to slide it.</li><li><b>Drag down</b> or hold <b>▼</b> to make it fall faster.</li><li><b>Flick down</b> or press <b>⤓ Drop</b> to drop it straight to the bottom. The dotted outline shows where it will land.</li><li><b>Flick up</b> or press <b>⇅ Keep</b> to save the piece for later (once per piece).</li><li>Keyboard: ← → move, ↑ or X turn, Z turn the other way, ↓ down, Space drop, C or Shift keep, P pause.</li></ul><h3>Scoring</h3><ul><li>1 row: 100 · 2 rows: 300 · 3 rows: 500 · 4 rows at once: 800 (a Gummy Mega!). Points go up with the level.</li><li>Every 10 rows the level goes up and the sweets fall faster.</li><li>The game ends when the sweets stack up to the top of the jar.</li></ul><h3>Modes</h3><ul><li><b>Play</b>: the normal game that speeds up.</li><li><b>🌿 Chill</b>: always slow, great for little ones.</li><li><b>🎂 Anita's Party</b>: there's a birthday cake in the jar. Clear every row of cake to win!</li></ul>"});</script>
+<script>GRHelp.add({title:"How to play Gummy Drop",before:'#pz',cls:'ib',onOpen:()=>{if(window.__gd&&__gd.state==='play')document.getElementById('pz').click()},body:"<p>Gummy sweets fall into the jar in groups of four. Slide and turn them so they fill a whole row from side to side. A full row pops and disappears, and everything above it drops down.</p><h3>Controls</h3><ul><li><b>Tap the jar</b> or press <b>⟳ Turn</b> to spin the piece.</li><li><b>Drag</b> your finger left or right on the jar, or hold <b>◀ ▶</b>, to slide it.</li><li><b>Drag down</b> or hold <b>▼</b> to make it fall faster.</li><li><b>Flick down</b> or press <b>⤓ Drop</b> to drop it straight to the bottom. The dotted outline shows where it will land.</li><li><b>Flick up</b> or press <b>⇅ Keep</b> to save the piece for later (once per piece).</li><li>Keyboard: ← → move, ↑ or X turn, Z turn the other way, ↓ down, Space drop, C or Shift keep, P pause.</li></ul><h3>Scoring</h3><ul><li>1 row: 100 · 2 rows: 300 · 3 rows: 500 · 4 rows at once: 800 (a Gummy Mega!). Points go up with the level.</li><li>Every 10 rows the level goes up and the sweets fall faster.</li><li>The game ends when the sweets stack up to the top of the jar.</li></ul><h3>Modes</h3><ul><li><b>Play</b>: the normal game that speeds up.</li><li><b>🌿 Chill</b>: always slow, great for little ones.</li><li><b>🧩 Puzzles</b>: 20 boards of jelly beans. Pop them all before the pieces run out. The pieces always come in the same order, and fewer pieces earns more stars.</li><li><b>🎂 Anita's Party</b>: there's a birthday cake in the jar. Clear every row of cake to win!</li></ul>"});</script>
 </body>
 </html>

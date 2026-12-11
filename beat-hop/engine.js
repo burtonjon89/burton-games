@@ -240,6 +240,96 @@ const LEVELS=[
   k.form(112,'hop');
   k.spike(114,0,2); k.spike(116,0,3);
  }},
+{id:'candy',name:'Candy Clouds',stars:2,bpm:126,beats:80,reward:{col:8},
+ look:{sky:['#fff0f8','#ffd1ea'],hill:['#ffb3d9','#ff8cc6'],ground:'#6b3a5e',top:'#fff7fb',block:'#ff9fcf',edge:'#fff7fb',spike:'#6b3a5e',bg:'candy'},
+ music:{root:62,scale:'major',prog:[0,5,3,4],seed:61,drum:'bouncy',lead:'bounce'},
+ build(k){
+  k.spike(5); k.spike(8,0,2); k.spike(11,0,2);
+  k.block(14,0,4,1); k.block(15,0,2,2); k.spike(16,0,2,1);
+  k.orb(19.6,2.6,'y'); k.spike(19,0,3);
+  k.form(23,'glide',0,9);
+  for(let i=0;i<5;i++){const b=26+i*3;if(i%2){k.block(b,5,2,4)}else{k.block(b,0,2,4)}}
+  k.saw(42,4.5,1.2); k.saw(45,2,1.1); k.saw(45,7,1.1);
+  k.form(49,'hop');
+  k.spike(52,0,3); k.orb(51.7,2.6); k.spike(55,0,3); k.orb(54.7,2.6);
+  k.form(59,'puff',0,10);
+  k.block(62,0,2,3); k.block(62,7,2,3); k.saw(65,5,1); k.block(67,0,2,4); k.block(67,8,2,2); k.block(70,6,2,4); k.block(70,0,2,2);
+  k.form(74,'hop'); k.spike(76,0,2);
+ }},
+{id:'lantern',name:'Lantern Night',stars:3,bpm:134,beats:86,reward:{col:9},
+ look:{sky:['#1f1a3d','#3b2a5c'],hill:['#2e2450','#231c40'],ground:'#120e24',top:'#ffb347',block:'#3d2f66',edge:'#ffb347',spike:'#ffb347',bg:'lantern'},
+ music:{root:53,scale:'dorian',prog:[0,4,6,3],seed:83,drum:'break',lead:'flow'},
+ build(k){
+  k.spike(5); k.spike(8,0,2);
+  k.form(11,'roll',0,7);
+  k.spike(14,0,3); k.spikeDn(17,7,3); k.spike(20,0,3); k.spikeDn(23,7,3);
+  k.spike(25,0,2); k.spikeDn(26,7,1,2); k.spike(27,0,3,1);
+  k.block(30,0,4,2); k.block(30,5,4,2);
+  k.form(35,'hop');
+  k.spike(38,0,2); k.spike(40,0,3); k.block(43,0,2,1); k.block(44,0,2,2); k.spike(45,0,3,1);
+  k.orb(48.6,2.6); k.spike(48,0,4);
+  k.form(54,'zip',0,8);
+  k.block(56,0,2,4); k.block(58,4,2,4); k.block(60,0,2,4); k.block(62,3,2,5); k.block(63,0,1,2);
+  k.form(66,'roll',0,6);
+  k.spike(68,0,2); k.spikeDn(69,6,2,1); k.spike(71,0,2); k.spikeDn(72,6,2,1); k.spike(74,0,3);
+  k.form(78,'hop');
+  k.spike(80,0,2);
+ }},
+{id:'burrow',name:'Deep Burrow',stars:3,bpm:138,beats:90,reward:{col:10},
+ look:{sky:['#5a4636','#3a2c22'],hill:['#6e5642','#4f3d2e'],ground:'#241a12',top:'#9fe3a0',block:'#6b4f3a',edge:'#9fe3a0',spike:'#e8d6b0',bg:'cave'},
+ music:{root:48,scale:'minor',prog:[0,6,5,4],seed:97,drum:'four',lead:'arp'},
+ build(k){
+  k.spike(4); k.spike(7,0,2);
+  k.form(10,'zip',0,9);
+  k.block(13,0,2,5); k.block(16,4,2,5); k.block(19,0,2,5); k.block(22,4,2,5);
+  k.block(25,0,4,3); k.block(25,6,4,3);
+  k.spike(30,0,2); k.saw(31,6,1.3); k.block(33,0,2,4); k.block(33,7,2,2);
+  k.form(37,'puff',0,10);
+  k.block(40,0,2,3); k.block(40,7,2,3);
+  k.saw(44,5,1.2); k.block(47,0,2,4); k.block(47,7.5,2,2.5);
+  k.block(50,2,4,1); k.spike(50,0,6); k.saw(52.5,8,1);
+  k.block(56,0,2,2); k.block(56,5.5,2,4.5);
+  k.form(60,'hop',0,8);
+  k.grav(63,true); k.spikeDn(65,8,2); k.spikeDn(68,8,1); k.block(70,7,3,1); k.spikeDn(70,7,1,4);
+  k.grav(73,false); k.spike(75,0,2);
+  k.orb(77.6,2.4,'b'); k.spike(77,0,5); k.spikeDn(80,8,2,1); k.orb(81.2,5.6,'b'); k.spike(82,0,4);
+  k.spike(86,0,2);
+ }},
+{id:'rocket',name:'Rocket Run',stars:4,bpm:152,beats:102,reward:{col:11},
+ look:{sky:['#0b1030','#26215c'],hill:['#2a2f6b','#1b1f4d'],ground:'#070a1f',top:'#7cf0ff',block:'#2b3270',edge:'#7cf0ff',spike:'#ff7eb6',bg:'space'},
+ music:{root:50,scale:'minor',prog:[0,3,5,4],seed:113,drum:'drive',lead:'run'},
+ build(k){
+  k.spike(4,0,2); k.spike(6,0,3); k.block(9,0,2,1); k.block(10,0,2,2); k.spike(11,0,3,1);
+  k.orb(14.6,2.6); k.spike(14,0,4);
+  k.form(17,'glide',0,8);
+  k.block(19,0,2,3); k.block(19,6,2,2); k.block(22,3,2,5); k.block(24.5,0,2,4); k.saw(27,6,1.2); k.saw(28.5,2,1.2);
+  k.form(31,'puff',0,10);
+  k.block(34,0,2,3); k.block(34,7,2,3); k.saw(37,5,1); k.block(39,0,2,4); k.block(39,8,2,2); k.block(42,6,2,4); k.block(42,0,2,2);
+  k.form(46,'hop');
+  k.spike(50,0,3); k.pad(53,'y'); k.block(54,0,2,3); k.spike(55,0,2,-1.5);
+  k.form(58,'glide',0,9);
+  k.block(61,0,3,3); k.block(61,6,3,3); k.block(64,2,3,1); k.spike(64,3,3);
+  k.saw(68,6,1.3); k.block(67,0,4,3); k.block(71,4,2,5); k.block(74,0,2,4);
+  k.form(78,'hop');
+  k.form(81,'roll',0,6);
+  k.spike(83,0,2); k.spikeDn(84,6,2,1); k.spike(86,0,2); k.spikeDn(87,6,2,1); k.spike(89,0,3);
+  k.form(93,'hop');
+  k.spike(95,0,2); k.spike(98,0,3);
+ }},
+{id:'jingle',name:'Jingle Slopes',stars:2,bpm:124,beats:80,xmas:true,reward:{col:12},
+ look:{sky:['#dff1ff','#b9dcf5'],hill:['#ffffff','#e3eef8'],ground:'#1f5a3a',top:'#ffffff',block:'#e63946',edge:'#ffffff',spike:'#1f5a3a',bg:'snow'},
+ music:{root:64,scale:'major',prog:[0,3,4,0],seed:1225,drum:'bouncy',lead:'party'},
+ build(k){
+  k.spike(6); k.spike(10); k.spike(14); k.spike(16);
+  k.spike(20,0,2); k.spike(24,0,2);
+  k.block(28,0,3,1); k.block(30,0,3,1); k.spike(30,0,1,-2);
+  k.orb(35.6,2.6,'y'); k.spike(35,0,3);
+  k.form(39,'glide',0,9);
+  for(let i=0;i<5;i++){const b=42+i*3;if(i%2){k.block(b,5,2,4)}else{k.block(b,0,2,4)}}
+  k.saw(58,4.5,1.2); k.saw(61,2,1.1); k.saw(61,7,1.1);
+  k.form(65,'hop');
+  k.spike(68,0,3); k.orb(67.7,2.6); k.spike(71,0,2); k.spike(75,0,2);
+ }},
 {id:'party',name:'Anita’s Party',stars:2,bpm:124,beats:80,party:true,reward:{col:7,face:5},
  look:{sky:['#ffe0ef','#ffc2dc'],hill:['#ff9cc4','#f27aab'],ground:'#7a3358',top:'#fff4d6',block:'#f6a6c8',edge:'#fff4d6',spike:'#7a3358',bg:'balloon',candles:true},
  music:{root:60,scale:'major',prog:[0,3,4,0],seed:10,drum:'bouncy',lead:'party'},
