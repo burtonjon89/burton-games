@@ -472,7 +472,7 @@ const R=[
 const MAIN=R.filter(r=>!r.bonus);/* variations sit at the end of the book */
 const cooked=id=>P.medals[id]!=null;
 const unlocked=i=>{const r=R[i];if(r.kidsOnly)return KID();if(r.birthday||cooked(r.id))return true;if(r.variantOf)return !!(P.variants||{})[r.id];if(r.gold)return MAIN.every(m=>P.medals[m.id]>=3);if(r.needs)return r.needs.every(cooked);let k=i-1;while(k>=0&&R[k].bonus)k--;return k<0||cooked(R[k].id)||R.some((x,j)=>j>i&&!x.bonus&&cooked(x.id))};/* a later recipe already cooked (older saves, before the book was reordered) keeps this one open */
-const isBday=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()===10};/* Anita’s birthday: 10 December */
+const isBday=()=>{const d=new Date(),n=d.getDate();return d.getMonth()===11&&n>=10&&n<=(d.getFullYear()===2026?13:10)};/* Anita’s birthday: 10 December (2026: party runs through the weekend to the 13th) */
 const today=()=>new Date().toISOString().slice(0,10);
 const dailyIdx=()=>{const open=R.map((r,i)=>i).filter(i=>unlocked(i));let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))|0;return open[Math.abs(h)%open.length]};
 const MEDC=['#b9854a','#c98552','#b9c2cc','#f2b632','#9fe3f2'],MEDN=['Wooden Spoon','Bronze','Silver','Gold','Platinum'];
@@ -486,7 +486,7 @@ $('back').onclick=()=>{SFX.click();if(screen==='play'&&RUN&&!RUN.done){card(`<h2
 function showHome(){RUN&&RUN.stop&&RUN.stop();RUN=null;PARTY=isBday();show('home');$('ttl').textContent='Cooking Anita';
   const golds=MAIN.filter(m=>P.medals[m.id]>=3).length,DI=dailyIdx();applyKitchen();
   const lines=['What shall we cook today?','I’m hungry already!','Aprons on, let’s go!','Pick a recipe, any recipe!'];
-  $('home').innerHTML=`<div class="scroll" style="padding:0"><div class="hello"><span class="spk" style="left:8px;top:14px">✦</span><span class="spk" style="left:132px;top:6px;animation-delay:.8s;color:#ff8fa3">♥</span><span class="spk" style="left:120px;top:120px;animation-delay:1.5s">✧</span><svg viewBox="0 0 200 240" class="bob">${anita('happy')}</svg><div class="bubble">${isBday()?'It’s my birthday today! 🎂 Will you bake my birthday cake with me?':P.seen?lines[Math.floor(Math.random()*lines.length)]:'Hi! I’m Anita. Let’s cook something yummy together!'}</div></div>
+  $('home').innerHTML=`<div class="scroll" style="padding:0"><div class="hello"><span class="spk" style="left:8px;top:14px">✦</span><span class="spk" style="left:132px;top:6px;animation-delay:.8s;color:#ff8fa3">♥</span><span class="spk" style="left:120px;top:120px;animation-delay:1.5s">✧</span><svg viewBox="0 0 200 240" class="bob">${anita('happy')}</svg><div class="bubble">${isBday()?(new Date().getDate()===10?'It’s my birthday today! 🎂':'It’s my birthday weekend! 🎂')+' Will you bake my birthday cake with me?':P.seen?lines[Math.floor(Math.random()*lines.length)]:'Hi! I’m Anita. Let’s cook something yummy together!'}</div></div>
    <div class="who"><button data-who="kids" class="${KID()?'on':''}">🧸 Kids</button><button data-who="grown" class="${KID()?'':'on'}">🍳 Grown-up</button></div>
    <div class="btnrow"><button class="big alt" id="toEdit">✏️ Dress up Anita</button><button class="big alt" id="toHelp">❓ How to play</button></div>
    <p style="margin:2px 14px 6px;font-weight:800;text-align:center">⭐ ${points()} medal points${P.daily===today()?' · today’s special done ✓':''}</p>

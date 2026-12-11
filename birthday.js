@@ -1,18 +1,19 @@
 /* Anita's birthday party, shared by the Game Room and its games.
-   GRBirthday.isToday() is true only on 10 December in Sydney time, so the
-   party theme switches itself off afterwards. Add ?bday=1 to a URL to preview it
+   GRBirthday.isToday() is true from her birthday, 10 December, to the end of
+   PARTY_END (Sydney time), so the party theme switches itself off afterwards.
+   In 2026 the party runs on through the weekend, to Sunday 13 Dec. Add ?bday=1 to a URL to preview it
    on another day (?bday=0 turns it off). The birthday levels themselves stay. */
 (function(){
-  const NAME='Anita';
+  const NAME='Anita',PARTY_END={2026:13};/* last party day of December, per year (default: just the 10th) */
   const isToday=()=>{
     const q=/[?&]bday=([01])/.exec(location.search);
     if(q){try{sessionStorage.setItem('gr-bday',q[1])}catch(e){}return q[1]==='1'}
     try{const s=sessionStorage.getItem('gr-bday');if(s)return s==='1'}catch(e){}
     try{
-      const p=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Sydney',day:'numeric',month:'numeric'}).formatToParts(new Date());
-      const d=+p.find(x=>x.type==='day').value,m=+p.find(x=>x.type==='month').value;
-      return d===10&&m===12;
-    }catch(e){const n=new Date();return n.getDate()===10&&n.getMonth()===11}
+      const p=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Sydney',day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date());
+      const v=t=>+p.find(x=>x.type===t).value,d=v('day'),m=v('month'),y=v('year');
+      return m===12&&d>=10&&d<=(PARTY_END[y]||10);
+    }catch(e){const n=new Date(),d=n.getDate();return n.getMonth()===11&&d>=10&&d<=(PARTY_END[n.getFullYear()]||10)}
   };
   /* A burst of confetti over the whole page. ms = how long new pieces keep falling. */
   const confetti=(ms=2500,count=140)=>{
