@@ -11,6 +11,7 @@
 <title>Car Park Jam</title>
 <script src="../birthday.js"></script>
 <script src="../xmas.js" data-game="car-jam"></script>
+<script src="../music.js" data-style="traffic"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -159,7 +160,7 @@ const SFX={
  lose:()=>[392,370,349,311].forEach((f,i)=>osc(f,f*.97,i===3?.7:.26,'sawtooth',.04,i*.3,i===3?6:0)),
  coin:()=>{osc(988,988,.08,'square',.045);osc(1319,1319,.3,'square',.045,.08)}
 };
-const sndUI=()=>{$('snd').textContent=muted?'🔇':'🔊'};
+const sndUI=()=>{$('snd').textContent=muted?'🔇':'🔊';window.GRMusic&&GRMusic.mute(muted)};
 $('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('cpj-mute',muted?'1':'0')}catch(e){}sndUI();SFX.click()};sndUI();
 let msgT;const say=(t,ms=1600)=>{const m=$('msg');m.textContent=t;m.classList.remove('off');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.add('off'),ms)};
 

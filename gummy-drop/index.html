@@ -11,6 +11,7 @@
 <title>Gummy Drop</title>
 <script src="../birthday.js"></script>
 <script src="../xmas.js" data-game="gummy-drop"></script>
+<script src="../music.js" data-style="candy"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -122,18 +123,9 @@ const SFX={
   over:()=>[392,349,294,262,196].forEach((f,i)=>tone(f,f*.98,.3,'triangle',.08,i*.17)),
   win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,f,.2,'triangle',.08,i*.12)),
 };
-/* A little original tune that plays while you're playing (turn it off on the menu). */
-const mid=n=>440*Math.pow(2,(n-69)/12);
-const MEL=[72,0,76,79, 81,0,79,76, 74,0,72,74, 76,0,0,0, 72,0,76,79, 84,0,81,79, 77,0,76,74, 72,0,0,0,
-           81,0,79,0, 77,0,76,0, 74,76,77,0, 79,0,0,0, 81,0,84,81, 79,0,76,72, 74,0,76,74, 72,0,0,0];
-const BAS=[48,55,52,55, 53,60,57,60, 50,57,53,57, 55,62,59,62, 48,55,52,55, 53,60,57,60, 55,62,59,62, 48,55,52,55,
-           53,60,57,60, 52,59,55,59, 50,57,53,57, 55,62,59,62, 53,60,57,60, 48,55,52,55, 55,62,59,62, 48,55,52,48];
-let mStep=0,mNext=0,mTimer=null;
-function musicTick(){if(!ac||S.mute||!S.music||state!=='play'){mNext=0;return}
-  const spb=60/Math.min(168,118+level*4)/2;if(!mNext||mNext<ac.currentTime)mNext=ac.currentTime+.05;
-  while(mNext<ac.currentTime+.2){const i=mStep%MEL.length;if(MEL[i])note(mid(MEL[i]),mid(MEL[i]),mNext,spb*.9,'square',.018);
-    if(BAS[i]&&i%2===0)note(mid(BAS[i]),mid(BAS[i]),mNext,spb*1.6,'triangle',.05);mStep++;mNext+=spb}}
-mTimer=setInterval(musicTick,50);
+/* Music: the shared Game Room player (music.js) plays a candy-funk tune. It's soft on the menu and speeds up a little each level. */
+window.GRMusic&&GRMusic.mute(S.mute);window.GRMusic&&GRMusic.music(S.music);
+window.GRMusic&&GRMusic.watch(()=>({mood:state==='play'?'play':'calm',tempo:Math.min(1.3,1+(level-1)*.03)}));
 
 /* ---------- the pieces ---------- */
 const COLS=10,ROWS=22,HIDE=2;
@@ -180,7 +172,7 @@ function newGame(m,pi){AC();mode=m||'classic';board=fresh();rnd=Math.random;used
   if(mode==='puzzle'){if(pi!==undefined)puz=pi;const P=puzOf(puz);rnd=seeded(P[2]);limit=P[3];
     [...P[1]].forEach((h,x)=>{for(let i=0;i<+h;i++){board[ROWS-1-i][x]=puz==='x'?((x+i)%4?14:15):11+(x+i)%3;cakeLeft++}})}
   while(queue.length<3)queue.push(nextType());spawn();state='play';hideCard();$('pz').textContent='❚❚';hud();
-  banner=1.6;bannerTxt=mode==='puzzle'?'Pop every jelly bean!':mode==='party'?'Clear the cake!':mode==='chill'?'Nice and slow':'Level 1';last=performance.now();mStep=0;mNext=0}
+  banner=1.6;bannerTxt=mode==='puzzle'?'Pop every jelly bean!':mode==='party'?'Clear the cake!':mode==='chill'?'Nice and slow':'Level 1';last=performance.now()}
 function hud(){$('sc').textContent=score}
 
 /* ---------- moves ---------- */
@@ -324,8 +316,8 @@ function showCard(h){$('card').innerHTML=h;$('ov').hidden=false}
 function hideCard(){$('ov').hidden=true}
 const sndLabel=()=>S.mute?'🔇 Sound':'🔊 Sound',musLabel=()=>S.music?'🎵 Music':'🔕 Music';
 function setts(){return `<div class="row"><button class="btn alt small" id="snd">${sndLabel()}</button><button class="btn alt small" id="mus">${musLabel()}</button><button class="btn alt small" id="thm">${GRTheme.label()}</button></div>`}
-function wire(){$('snd').onclick=e=>{S.mute=!S.mute;save();e.target.textContent=sndLabel();if(!S.mute)tone(880,880,.1,'triangle',.06)};
-  $('mus').onclick=e=>{S.music=!S.music;save();e.target.textContent=musLabel()};
+function wire(){$('snd').onclick=e=>{S.mute=!S.mute;save();window.GRMusic&&GRMusic.mute(S.mute);e.target.textContent=sndLabel();if(!S.mute)tone(880,880,.1,'triangle',.06)};
+  $('mus').onclick=e=>{S.music=!S.music;save();window.GRMusic&&GRMusic.music(S.music);e.target.textContent=musLabel()};
   $('thm').onclick=e=>{GRTheme.cycle();e.target.textContent=GRTheme.label()};
   if($('go'))$('go').onclick=()=>newGame('classic');if($('ch'))$('ch').onclick=()=>newGame('chill');if($('bd'))$('bd').onclick=()=>newGame('party');if($('pzb'))$('pzb').onclick=puzMenu}
 function menu(){state='menu';cur=null;board=fresh();

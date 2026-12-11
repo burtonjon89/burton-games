@@ -11,6 +11,7 @@
 <title>Cooking Anita</title>
 <script src="../theme.js"></script>
 <script src="../xmas.js" data-game="cooking-anita"></script>
+<script src="../music.js" data-style="kitchen"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -223,7 +224,7 @@ const SFX={
  puff:()=>noise(.25,.06,1200,300),
  fanfare:()=>{[[523,659],[587,740],[659,784],[1047,1319]].forEach(([a,b],i)=>{osc(a,a,i===3?.7:.18,'triangle',.09,i*.15);osc(b,b,i===3?.7:.18,'sine',.05,i*.15)});for(let i=0;i<10;i++)noise(.05,.05,3500,1800,.6+i*.07)}
 };
-const sndUI=()=>{$('snd').textContent=muted?'🔇':'🔊'};
+const sndUI=()=>{$('snd').textContent=muted?'🔇':'🔊';window.GRMusic&&GRMusic.mute(muted)};
 $('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('ca-mute',muted?'1':'0')}catch(e){}sndUI();SFX.click()};sndUI();
 
 /* ---------- save ---------- */

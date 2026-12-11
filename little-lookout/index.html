@@ -11,6 +11,7 @@
 <title>Little Lookout</title>
 <script src="../birthday.js"></script>
 <script src="../xmas.js" data-game="little-lookout"></script>
+<script src="../music.js" data-style="lookout"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <script src="../stats.js"></script>
@@ -132,7 +133,7 @@ const bday=window.GRBirthday&&GRBirthday.isToday();
 let AC=null;function tone(f,d=.12,type='sine',v=.15,when=0,slide){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const SFX={find(){tone(660,.1,'triangle',.18);tone(990,.18,'triangle',.16,.08)},star(){[880,1100,1320,1760].forEach((f,i)=>tone(f,.16,'triangle',.14,i*.07))},miss(){tone(220,.06,'sine',.05)},
  open(){[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.16,i*.11))},tool(){tone(500,.15,'sine',.12,0,900)},win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.16,i*.12))}};
-$('sndB').onclick=()=>{S.snd=S.snd?0:1;save();$('sndB').textContent=S.snd?'🔊':'🔇';tone(700,.1)};$('sndB').textContent=S.snd?'🔊':'🔇';
+$('sndB').onclick=()=>{S.snd=S.snd?0:1;save();$('sndB').textContent=S.snd?'🔊':'🔇';window.GRMusic&&GRMusic.mute(!S.snd);tone(700,.1)};$('sndB').textContent=S.snd?'🔊':'🔇';window.GRMusic&&GRMusic.mute(!S.snd);
 
 /* ---------- drawing the world ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');let dpr=Math.min(2,devicePixelRatio||1),cw=300,ch=300;

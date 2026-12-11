@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#ff9f68">
 <script src="../birthday.js"></script>
 <script src="../xmas.js" data-game="tidy-house"></script>
+<script src="../music.js" data-style="tidy"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -737,7 +738,7 @@ $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)re
 $('menu').onclick=()=>{if(G&&!G.over&&G.items.some(t=>t.gone))card(`<h2>Leave this room?</h2><p>Your progress in this round will be lost.</p><button class="btn" data-k="map">Leave</button> <button class="btn alt" data-k="close">Keep playing</button>`);else showMap()};
 /* ---------- players, sound toggle, confetti ---------- */
 function setWho(w){who=w;try{localStorage.setItem('tidy-house-who',w)}catch(e){}loadP();showMap();if(w==='grown')SFX.coin()}
-const sndUI=()=>{$('snd').textContent=muted?'🔇':'🔊';$('snd').setAttribute('aria-label',muted?'Sound off':'Sound on')};
+const sndUI=()=>{window.GRMusic&&GRMusic.mute(muted);$('snd').textContent=muted?'🔇':'🔊';$('snd').setAttribute('aria-label',muted?'Sound off':'Sound on')};
 $('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('tidy-house-mute',muted?'1':'0')}catch(e){}sndUI();SFX.click()};sndUI();
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const app=$('app'),cs=['#ff7a6b','#ffd166','#5c7cfa','#5bb873','#f3a6b0','#9c6b8f'];
   for(let i=0;i<n;i++){const c=document.createElement('i');c.className='cf';c.style.cssText=`left:${Math.random()*100}%;background:${cs[i%6]};animation-delay:${Math.random()*.5}s;animation-duration:${1.8+Math.random()*1.4}s;--dx:${Math.round((Math.random()-.5)*180)}px;--r:${Math.round(Math.random()*900)}deg;${i%3?'':'border-radius:50%;'}`;app.appendChild(c);setTimeout(()=>c.remove(),4000)}}
