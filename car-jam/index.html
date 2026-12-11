@@ -99,6 +99,9 @@ html[data-theme=dark] .bb{background:#2b3642;color:#e6edf5}
 html[data-theme=dark] .boost{background:#141b23}
 html[data-theme=dark] .btn.alt{background:#2b3642;color:#e6edf5;box-shadow:0 3px 0 #0008}
 html[data-theme=dark] .lot{background:#3c4856}.boardw{background:#4a5868}.board{background:#43515f}.road{background:#2a3541}
+#play.night .board{filter:brightness(.62) saturate(.85) hue-rotate(-10deg)}
+.hero.xmas{background:linear-gradient(120deg,#2f9e5b,#c0392b)!important;color:#fff}
+.lv[data-tw]::after{position:absolute;right:2px;bottom:0;font-size:11px}.lv{position:relative}.lv[data-tw=bus]::after{content:'🚌'}.lv[data-tw=night]::after{content:'🌙'}.lv[data-tw=rush]::after{content:'⏰'}
 </style>
 <script>
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
@@ -202,11 +205,15 @@ function occ(cars,cols,rows){const g=new Int16Array(cols*rows).fill(-1);cars.for
 function pathFree(c,g,cols,rows){const [dx,dy]=DV[c.dir],cs=cellsOf(c);let [x,y]=dx>0||dy>0?cs[cs.length-1]:cs[0];let n=0;
   for(;;){x+=dx;y+=dy;if(x<0||y<0||x>=cols||y>=rows)return Infinity;if(g[y*cols+x]>=0&&g[y*cols+x]!==c.id)return n;n++}}
 function params(L){return{cols:Math.min(9,5+Math.floor((L-1)/4)),rows:Math.min(12,6+Math.floor((L-1)/2)),ncol:Math.min(8,3+Math.floor((L-1)/3)),longP:L<3?0:.22,hidP:L<5?0:Math.min(.28,.04*(L-4)),mix:L<3?1:L<9?2:3,holes:L<3?.2:L<8?.06:.02}}
-function gen(L){const B=L==='bday',r=rng(B?20261210:L*92821+17),p=B?{...params(9),ncol:4,hidP:.08,mix:2}:params(L),{cols,rows}=p;
+/* after level 10, every block of ten levels brings a twist: big buses, then a night car park, then rush hour, round again */
+const twist=L=>typeof L!=='number'||L<=10?null:['bus','night','rush'][Math.floor((L-11)/10)%3];
+const TWIST={bus:'🚌 Big buses! They’re long and carry 8 people.',night:'🌙 Night car park! More cars are hiding in the dark.',rush:'⏰ Rush hour! The queue is extra mixed up.'};
+function gen(L){const B=L==='bday',X=L==='xmas',tw=twist(L),r=rng(B?20261210:X?20261225:L*92821+17),p=B?{...params(9),ncol:4,hidP:.08,mix:2}:X?{...params(10),ncol:4,hidP:.1,mix:2,busP:.12}:params(L),{cols,rows}=p;
+  if(tw==='bus')p.busP=.32;if(tw==='night')p.hidP=Math.min(.45,p.hidP+.15);if(tw==='rush')p.mix+=1;
   /* each new car must have a clear way out past the cars already placed,
      so driving them out in reverse order always works */
   const cars=[];const g=new Int16Array(cols*rows).fill(-1);const target=Math.round(cols*rows*(1-p.holes)/2.15);
-  for(let tries=0;tries<cols*rows*40&&cars.length<target;tries++){const vert=r()<.5,len=r()<p.longP?3:2;
+  for(let tries=0;tries<cols*rows*40&&cars.length<target;tries++){const vert=r()<.5,len=p.busP&&r()<p.busP?4:r()<p.longP?3:2;
     const c={id:cars.length,x:Math.floor(r()*cols),y:Math.floor(r()*rows),len,dir:vert?(r()<.5?'u':'d'):(r()<.5?'l':'r')};
     const cs=cellsOf(c);if(!cs.every(([a,b])=>a<cols&&b<rows&&g[b*cols+a]<0))continue;
     if(pathFree(c,g,cols,rows)!==Infinity)continue;
@@ -216,8 +223,8 @@ function gen(L){const B=L==='bday',r=rng(B?20261210:L*92821+17),p=B?{...params(9
   while(live.length){const gg=occ(live,cols,rows);const free=live.filter(c=>pathFree(c,gg,cols,rows)===Infinity);
     const c=free[Math.floor(r()*free.length)];R.push(c);live=live.filter(o=>o!==c)}
   cars.forEach((c,i)=>{c.id=i});
-  const palette=B?['pink','purple','yellow','cyan']:shuffle(CK.slice(),r).slice(0,p.ncol);
-  cars.forEach(c=>{c.color=palette[Math.floor(r()*palette.length)];c.seats=c.len===3?6:4});
+  const palette=B?['pink','purple','yellow','cyan']:X?['red','green','yellow','blue']:shuffle(CK.slice(),r).slice(0,p.ncol);
+  cars.forEach(c=>{c.color=palette[Math.floor(r()*palette.length)];c.seats=c.len===4?8:c.len===3?6:4});
   const g0=occ(cars,cols,rows);cars.forEach(c=>{c.hidden=pathFree(c,g0,cols,rows)!==Infinity&&r()<p.hidP});
   /* queue: passengers arrive in the order cars can be freed, mixed between a few cars at a time */
   const queue=[];for(let i=0;i<R.length;i+=p.mix){const grp=R.slice(i,i+p.mix),ps=[];grp.forEach(c=>{for(let j=0;j<c.seats;j++)ps.push(c.color)});queue.push(...shuffle(ps,r))}
@@ -227,9 +234,9 @@ function gen(L){const B=L==='bday',r=rng(B?20261210:L*92821+17),p=B?{...params(9
 let G=null,cell=40;
 function start(L){
   const lv=gen(L);G={...lv,qi:0,park:Array(lv.slots).fill(null),extra:1,busy:false,over:false,moving:0,anim:0};
-  show('play');$('ttl').textContent=L==='bday'?"🎂 Anita's Party":'Level '+L;$('ov').classList.remove('on');$('nsp').textContent=G.extra;
+  show('play');$('ttl').textContent=L==='bday'?"🎂 Anita's Party":L==='xmas'?'🎄 Christmas Jam':'Level '+L;$('play').classList.toggle('night',twist(L)==='night');$('ov').classList.remove('on');$('nsp').textContent=G.extra;
   drawQueue();layout();drawLot();layout();drawBoard();requestAnimationFrame(()=>{if(G){layout();drawLot();drawBoard()}});
-  say(L==='bday'?'Everyone’s off to Anita’s party! 🎉':L===1?'Tap a car with a clear road out':`${G.cars.length} cars to clear`,2200);
+  say(L==='bday'?'Everyone’s off to Anita’s party! 🎉':L==='xmas'?'Everyone’s off to see Santa! 🎅':twist(L)&&(L-1)%10===0?TWIST[twist(L)]:L===1?'Tap a car with a clear road out':`${G.cars.length} cars to clear`,2200);
 }
 function layout(){if(!G)return;const w=$('boardw').clientWidth-16,h=$('boardw').clientHeight-16;cell=Math.floor(Math.min(w/G.cols,h/G.rows));
   const b=$('board');b.style.width=cell*G.cols+'px';b.style.height=cell*G.rows+'px';$('gridbg').style.backgroundSize=`${cell}px ${cell}px`;
@@ -318,7 +325,7 @@ function step(){if(!G||G.over){if(G)G.busy=false;return}
   setTimeout(step,95)}
 function checkStuck(){if(!G||G.over||G.busy||G.moving)return;if(G.park.some(p=>!p)||G.park.some(p=>p&&p.leaving))return;
   const col=G.queue[G.qi];if(G.park.some(p=>p&&p.car.color===col&&p.filled<p.car.seats))return;
-  G.over=true;SFX.lose();window.GRStats&&GRStats.round({label:G.L==='bday'?'Party level':'Level '+G.L});
+  G.over=true;SFX.lose();window.GRStats&&GRStats.round({label:G.L==='bday'?'Party level':G.L==='xmas'?'Christmas level':'Level '+G.L});
   card(`<h2>Car park full!</h2><p>No one waiting fits in a parked car.</p><button class="btn blue" data-k="more">🅿️ Add a space (${G.extra>0?'free':'40 coins'})</button><br><button class="btn" data-k="retry">Try again</button> <button class="btn alt" data-k="map">Levels</button>`)}
 function addSpace(){if(G.extra>0)G.extra--;else if(P.coins>=40){P.coins-=40;save();setCoins()}else{say('Not enough coins');SFX.bump();return false}
   G.park.push(null);$('nsp').textContent=G.extra||'40';layout();drawLot();SFX.coin();return true}
@@ -326,7 +333,9 @@ $('space').onclick=()=>{if(!G||G.over)return;if(G.park.length>=10){say('That’s
 $('retry').onclick=()=>{if(G){SFX.click();start(G.L)}};
 
 /* ---------- end of a level ---------- */
-function win(){if(G.over)return;G.over=true;window.GRStats&&GRStats.round({won:true,label:G.L==='bday'?'Party level':'Level '+G.L});
+function win(){if(G.over)return;G.over=true;window.GRStats&&GRStats.round({won:true,label:G.L==='bday'?'Party level':G.L==='xmas'?'Christmas level':'Level '+G.L});
+  if(G.L==='xmas'){const first=!P.xmas,gain=first?100:10;P.xmas=1;P.coins+=gain;save();setCoins();SFX.win();confetti();window.GRBirthday&&GRBirthday.confetti(3000);
+    return card(`<h2>🎄 Merry Christmas!</h2><p>Everyone made it to see Santa 🎅</p><p class="gain"><i class="coin"></i> +${gain} coins</p><button class="btn" data-k="retry">Play again</button> <button class="btn alt" data-k="map">Levels</button>`)}
   if(G.L==='bday'){const first=!P.bday,gain=first?100:10;P.bday=1;P.coins+=gain;save();setCoins();SFX.win();confetti();window.GRBirthday&&GRBirthday.confetti(3000);
     return card(`<h2>🎂 Happy Birthday, Anita!</h2><p>Everyone made it to the party 🎉</p><p class="gain"><i class="coin"></i> +${gain} coins</p><button class="btn" data-k="retry">Play again</button> <button class="btn alt" data-k="map">Levels</button>`)}
   const first=!P.done.includes(G.L);const gain=first?20+G.L*2:5;if(first)P.done.push(G.L);P.coins+=gain;P.best=Math.max(P.best,G.L);save();setCoins();SFX.win();confetti();
@@ -345,11 +354,12 @@ function show(v){$('map').hidden=v!=='map';$('play').hidden=v!=='play'}
 function showMap(){G=null;show('map');$('ov').classList.remove('on');$('ttl').textContent='Car Park Jam';setCoins();
   const next=P.best+1,n=Math.max(HANDMADE,next+4);
   $('map').innerHTML=`<div class="hero"><svg viewBox="0 0 100 200" style="transform:rotate(90deg)">${carArt(2,'red',false)}</svg><div><h2>Car Park Jam</h2><p>Tap cars out of the jam and give everyone at the stop a ride.</p></div></div>
+   ${window.GRXmas&&GRXmas.isOn()?`<button class="hero bday xmas" data-l="xmas"><span class="cake">🎄</span><div><h2>Christmas Jam</h2><p>${P.xmas?'Done! Drive everyone again any time':'Get everyone to Santa · 100 coins'}</p></div></button>`:''}
    <button class="hero bday" data-l="bday"><span class="cake">🎂</span><div><h2>Anita's Party</h2><p>${P.bday?'Done! Drive everyone again any time':'Special birthday jam · 100 coins'}</p></div></button>
    <div class="grid5">${Array.from({length:n},(_,i)=>{const L=i+1,done=P.done.includes(L),lock=L>next;return `<button class="lv${done?' done':''}${L===next?' next':''}${lock?' lock':''}" data-l="${L}">${L}</button>`}).join('')}</div>
    ${P.best>=HANDMADE?'<div class="soon"><b>You’ve beaten all the starter levels!</b><br>Bonus levels keep coming, each one a fresh jam.</div>':''}`;
-  const nx=$('map').querySelector('.next');nx&&nx.scrollIntoView({block:'center'})}
-$('map').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;AC();if(b.dataset.l==='bday'){SFX.click();return start('bday')}const L=+b.dataset.l;if(L>P.best+1){SFX.bump();return}SFX.click();start(L)});
+  $('map').querySelectorAll('.lv').forEach(b=>{const t=twist(+b.dataset.l);if(t)b.dataset.tw=t});const nx=$('map').querySelector('.next');nx&&nx.scrollIntoView({block:'center'})}
+$('map').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;AC();if(b.dataset.l==='bday'){SFX.click();return start('bday')}if(b.dataset.l==='xmas'){SFX.click();return start('xmas')}const L=+b.dataset.l;if(L>P.best+1){SFX.bump();return}SFX.click();start(L)});
 $('menu').onclick=()=>{SFX.click();if(G&&!G.over&&G.qi>0)card(`<h2>Leave this level?</h2><p>You’ll lose your progress on it.</p><button class="btn" data-k="leave">Leave</button> <button class="btn alt" data-k="close">Keep playing</button>`);else showMap()};
 showMap();
 window.__cpj={gen,get G(){return G},tapCar,pathFree,occ};

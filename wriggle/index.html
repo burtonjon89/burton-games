@@ -151,6 +151,8 @@ const MAZES=[
  {name:'ISLANDS',start:8,walls:()=>{const w=[];[[4,2],[10,2],[16,2],[7,5],[13,5],[4,11],[10,11],[16,11],[7,14],[13,14],[19,5],[1,5]].forEach(([x,y])=>w.push([x,y],[x+1,y],[x,y+1],[x+1,y+1]));return w}},
  {name:'STAR',start:1,walls:()=>art(['','','','','..........##','.......#..##..#','........#.##.#','.........####','.....############','.........####','........#.##.#','.......#..##..#','..........##'])},
  {name:'HEART',start:1,walls:()=>art(['','','','','.......##...##','......#..#.#..#','.....#....#....#','.....#..........','......#.......#','.......#.....#','........#...#','.........#.#','..........#'])}];
+/* Christmas tree maze, only in December and early January */
+if(window.GRXmas&&GRXmas.isOn())MAZES.push({name:'TREE',start:1,walls:()=>art(['','','','','..........##','.........#..#','........#....#','.......#......#','.........#..#','........#....#','.......#......#','......#........#','.........####','..........##'])});
 /* turn a picture of rows into wall cells */
 function art(rows){const w=[];rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]==='#')w.push([x,y])});return w}
 const SPEED_MS=[0,400,320,255,205,165,135,110,90,72];
@@ -158,7 +160,7 @@ const SPEED_MS=[0,400,320,255,205,165,135,110,90,72];
 /* ---------- game state ---------- */
 let mode='menu',sel=0,snake=[],dir={x:1,y:0},queue=[],food=null,bonus=null,score=0,eaten=0,grow=0,wall=new Uint8Array(22*17),
     acc=0,dieT=0,newBest=false,lastT=0,clock=0;
-const M=()=>MAZES[S.maze];
+const M=()=>MAZES[S.maze]||MAZES[S.maze=0];
 const best=()=>S.best[M().name]||0;
 const isWall=(x,y)=>wall[y*GX+x]===1;
 const onSnake=(x,y,skipTail)=>{const n=snake.length-(skipTail?1:0);for(let i=0;i<n;i++)if(snake[i].x===x&&snake[i].y===y)return true;return false};
