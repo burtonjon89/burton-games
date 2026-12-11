@@ -106,6 +106,16 @@ button:focus-visible{outline:3px solid #2b2433;outline-offset:2px}
 .lv.bonus{background:#fffaf0}.lv .bt{font-size:11px;color:#5c7cfa}
 .soon{background:#fff;border:2px dashed var(--coral);border-radius:16px;padding:12px;text-align:center;font-size:14px;margin:4px 0}
 .card .soon{margin:6px 0 12px}
+/* kids win card: one huge Next button that bounces, fills up and moves on by itself */
+.kidnext{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:92px;margin:6px 0 10px;border-radius:26px;background:#2fb36b;box-shadow:0 6px 0 #1d8a4f;font:800 34px/1 'Baloo 2',Nunito,sans-serif;animation:kbounce 1s ease-in-out infinite}
+.kidnext .kn-go{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff;color:#2fb36b;font-size:28px;padding-left:5px}
+.kidnext .kn-bar{position:absolute;left:0;bottom:0;height:10px;width:0;background:#ffffffaa}
+.kidnext.auto .kn-bar{animation:knfill var(--kn,8s) linear forwards}
+.kidnext:active{transform:translateY(4px);box-shadow:0 2px 0 #1d8a4f}
+.kidsmall{display:flex;justify-content:center;gap:10px}.kidsmall .btn{min-width:64px;font-size:26px}
+@keyframes kbounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
+@keyframes knfill{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.kidnext{animation:none}}
 .gain{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800}
 #timer{display:flex;align-items:center;gap:6px;flex:1}#timer[hidden]{display:none}
 .tb{flex:1;height:8px;background:#eee3d6;border-radius:99px;overflow:hidden}#tbar{display:block;height:100%;background:#7cc4a4;transition:width .25s linear}
@@ -624,12 +634,19 @@ function win(){
     if(G.id===HAND-1&&!G.kid)extra=`<div class="soon"><b>You tidied every room in the house!</b><br>New hand-made rooms are on the way. Until then, bonus rooms keep coming, and there's a fresh Daily Room every day.</div>`}
   P.coins+=gain;save();setCoins();SFX.win();confetti(G.kid?120:70);
   const nx=G.mode==='classic'&&typeof G.id==='number';
+  if(G.kid&&nx){
+    card(`${h}<p class="gain"><i class="coin"></i> +${gain}</p><button class="btn kidnext" data-k="next" aria-label="Next room" style="--kn:${KID_AUTO}ms"><span class="kn-go">▶</span>Next<i class="kn-bar"></i></button><div class="kidsmall"><button class="btn alt" data-k="house" aria-label="Decorate my house">🏠</button><button class="btn alt" data-k="map" aria-label="Rooms">🗺️</button></div>`);
+    /* little ones often can't find the button: after the cheer, the bar fills and the next room starts on its own */
+    const b=$('card').querySelector('.kidnext');requestAnimationFrame(()=>b&&b.classList.add('auto'));
+    autoT=setTimeout(()=>{autoT=null;if(G&&G.over&&$('ov').classList.contains('on')&&!document.hidden)start(G.id+1)},KID_AUTO);return}
   card(`${h}${extra}<p class="gain"><i class="coin"></i> +${gain} coins</p>${nx?`<button class="btn" data-k="next">${G.kid?'▶ Next room':`Next: ${level(G.id+1).name}`}</button>`:''}<br><button class="btn alt" data-k="house">Decorate my house</button> <button class="btn alt" data-k="map">Rooms</button>`);
 }
+const KID_AUTO=8000;let autoT=null;
+function stopAuto(){if(autoT){clearTimeout(autoT);autoT=null}const b=$('card').querySelector('.kidnext.auto');if(b)b.classList.remove('auto')}
 function lose(why){clearInterval(tick);SFX.lose();window.GRStats&&GRStats.round({label:G.L&&G.L.name});
   card(why==='time'?`<h2>Time's up!</h2><p>So close. Have another go?</p><button class="btn" data-k="retry">Try again</button> <button class="btn alt" data-k="map">Rooms</button>`
    :`<h2>Out of space!</h2><p>The tray is full. Take a few things back out, or start again.</p><button class="btn" data-k="free">Put 3 back (${G.undo>0?'uses Undo':'20 coins'})</button><br><button class="btn alt" data-k="retry">Try again</button> <button class="btn alt" data-k="map">Rooms</button>`)}
-function card(h){$('card').innerHTML=h;$('ov').classList.add('on')}
+function card(h){stopAuto();$('card').innerHTML=h;$('ov').classList.add('on')}
 function putBack(n){for(let i=0;i<n&&G.tray.length;i++){const t=G.tray.pop();G.hist=G.hist.filter(h=>h!==t.n);t.gone=false;t.z=++G.zt}}
 function pay(kind){if(G[kind]>0){G[kind]--;G.used++;return true}if(P.coins>=20){P.coins-=20;G.used++;save();setCoins();say('Bought a booster for 20 coins');return true}say('Not enough coins. Tidy more rooms to earn some!');SFX.blocked();return false}
 $('scene').addEventListener('click',e=>{AC();const g=e.target.closest('.it');if(g)tap(+g.dataset.n)});
@@ -641,12 +658,12 @@ function hintNow(quiet){if(!G||G.over)return;const free=G.items.filter(t=>!t.gon
   const g=$('scene').querySelector(`.it[data-n="${t.n}"]>g`);g.style.transformBox='fill-box';g.style.transformOrigin='center';g.classList.remove('wig');void g.getBBox();g.classList.add('wig');
   if(!quiet)say(good?'That one goes in a crate':'Nothing free matches a crate, so park one in the tray')}
 $('hint').onclick=()=>{SFX.click();hintNow()};
-$('card').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+$('card').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;stopAuto();
   if(k==='next')start(G.id+1);if(k==='retry')start(G.id,G.mode);if(k==='map')showMap();if(k==='house')showHouse();if(k==='close')$('ov').classList.remove('on');
   if(k==='play')start(+b.dataset.l,'classic');if(k==='timed')start(+b.dataset.l,'timed');
   if(k==='free'){if(!pay('undo'))return;putBack(3);G.over=false;$('ov').classList.remove('on');renderAll();say('Three things went back on the heap')}});
 /* ---------- screens ---------- */
-function show(v){['map','play','home'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));$('tabs').hidden=v==='play'}
+function show(v){stopAuto();['map','play','home'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));$('tabs').hidden=v==='play'}
 function showMap(){
   G=null;clearInterval(tick);show('map');$('ov').classList.remove('on');$('ttl').textContent='Tidy House';setCoins();
   let n=0;while(P.stars[n])n++;const shown=Math.max(HAND,n+1),d=today().k,dd=P.daily===d;
