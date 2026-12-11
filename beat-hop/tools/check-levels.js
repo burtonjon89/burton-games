@@ -4,7 +4,7 @@
    Run: node beat-hop/tools/check-levels.js [EVERY] [levelId] */
 const H=require('../engine.js');
 const EVERY=+(process.argv[2]||4), only=process.argv[3], CAP=3000;
-const key=t=>[Math.round(t.y*40),Math.round(t.vy*3),t.u,t.form,t.buf,t.held,t.ground,t.lo,t.hi,t.padCool>0,t.orbCool>0].join();
+const key=t=>[Math.round(t.y*40),Math.round(t.vy*3),t.u,t.form,t.buf,t.held,t.ground,t.lo,t.hi,t.padCool>0,t.orbCool>0,t.coy>0,Math.round(t.tap*40)].join();
 let allOk=true;
 for(const L of H.levels){
   if(only&&L.id!==only)continue;
