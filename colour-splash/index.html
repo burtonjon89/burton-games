@@ -466,8 +466,10 @@ function render(){if(!S)return;if(isHost())syncSoon();
   const deck=$('#deck');if(!deck.children.length)deck.innerHTML=cardHTML(null)+cardHTML(null)+cardHTML(null);
   deck.style.visibility=S.deck.length?'':'hidden';
   const t=S.pile.length?topCard():null,pile=$('#pile');pile.querySelectorAll('.card').forEach(e=>e.remove());
-  if(S.pile.length>1){const u=document.createElement('div');u.innerHTML=cardHTML(S.pile[S.pile.length-2]);u.firstChild.style.transform='rotate(-8deg)';pile.prepend(u.firstChild)}
-  if(t){const u=document.createElement('div');u.innerHTML=cardHTML(t);u.firstChild.style.transform=`rotate(${(t.id*37%11)-5}deg)`;pile.prepend(u.firstChild);pile.appendChild($('#ring'))}
+  /* the card underneath first, then the card just played on top of it (later in the page = drawn on top) */
+  const ring=$('#ring');
+  if(S.pile.length>1){const u=document.createElement('div');u.innerHTML=cardHTML(S.pile[S.pile.length-2]);u.firstChild.style.transform='rotate(-8deg)';pile.insertBefore(u.firstChild,ring)}
+  if(t){const u=document.createElement('div');u.innerHTML=cardHTML(t);u.firstChild.style.transform=`rotate(${(t.id*37%11)-5}deg)`;u.firstChild.classList.add('topc');pile.insertBefore(u.firstChild,ring)}
   const cur=t?HEX[S.colour]:'#fff';$('#app').style.setProperty('--cur',cur);$('#ring').style.visibility=t?'':'hidden';
   $('#dot').textContent=t?SH[S.colour]:'';$('#nowTxt').textContent=t?`${CN[S.colour]}${t.c==='w'?'':` or ${typeof t.v==='number'?t.v:GLY[t.v]}`}`:'Dealing…';
   $('#dir').classList.toggle('ccw',S.dir<0);
