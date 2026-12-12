@@ -12,6 +12,7 @@
 <script src="../theme.js"></script>
 <script src="../xmas.js" data-game="cooking-anita"></script>
 <script src="../music.js" data-style="kitchen"></script>
+<script src="../rooms.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -113,6 +114,27 @@ html[data-theme=dark] .news{background:#4a3a1c;color:#fff1cf}
 .d-up{animation:dup 1.4s ease-out infinite}@keyframes dup{0%{transform:translate(200px,320px);opacity:0}15%{opacity:1}70%{transform:translate(200px,170px);opacity:1}100%{transform:translate(200px,170px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.d-swipe,.d-circle,.d-hold,.d-fill,.d-needle,.d-tap2,.d-alt,.d-taps,.d-strip,.d-drag,.d-roll,.d-zig,.d-up{animation-duration:4s}}
 
+/* playing together */
+.mode{display:block;width:calc(100% - 24px);margin:8px 12px;text-align:left;border:3px solid #2a1d18;border-radius:20px;background:#fff;box-shadow:0 4px 0 #2a1d18;padding:12px 14px;font:800 20px/1.2 'Baloo 2',sans-serif;color:var(--ink);cursor:pointer}
+.mode span{display:block;font:700 14px/1.3 Nunito,sans-serif;color:#8a7466;margin-top:2px}
+.pl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 12px;background:#fff;border:3px solid #2a1d18;border-radius:18px;padding:8px;box-shadow:0 3px 0 #2a1d18}
+.pl input{flex:1 1 120px;height:44px;border-radius:12px;border:2px solid #e2d3bd;font:800 17px Nunito,sans-serif;padding:0 10px;color:var(--ink);background:#fffaf2}
+.seg{display:flex;gap:4px}.seg button{height:44px;border-radius:12px;border:2px solid #e2d3bd;background:#f6eee2;font:800 14px Nunito,sans-serif;padding:0 10px;cursor:pointer;color:var(--ink)}.seg button.on{background:var(--coral);color:#fff;border-color:#2a1d18}
+.codein{display:block;width:calc(100% - 24px);margin:8px 12px;height:72px;text-align:center;font:800 44px 'Baloo 2',sans-serif;letter-spacing:12px;border:4px solid #2a1d18;border-radius:18px;background:#fff;color:var(--ink);text-transform:uppercase}
+.code{font:800 64px/1 'Baloo 2',sans-serif;letter-spacing:12px;text-align:center;background:#fff;border:4px dashed #2a1d18;border-radius:20px;margin:10px 12px;padding:16px 0 10px}
+.course{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:6px 12px;border:3px solid #2a1d18;border-radius:18px;background:#fff;box-shadow:0 3px 0 #2a1d18;padding:6px 10px;text-align:left;cursor:pointer;font:800 17px/1.2 'Baloo 2',sans-serif;color:var(--ink)}
+.course>svg:first-child{width:64px;height:64px;flex:none}
+.course small{display:block;font:700 13px Nunito,sans-serif;color:#8a7466}
+.course.done{background:#eafaf3}.course.busy{background:#fff7d6}
+.tablepic{display:block;width:100%;height:auto;margin:6px 0}
+.mate{margin:0 12px 2px;padding:4px 10px;border-radius:12px;background:#fff;border:2px solid #2a1d18;font:800 14px Nunito,sans-serif;text-align:center}
+.mate .now{background:var(--coral);color:#fff;border-radius:8px;padding:0 6px}
+.mate .dots i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #2a1d18;margin:0 1px;vertical-align:middle;background:#fff}.mate .dots i.ok{background:var(--mint)}
+.fly{position:absolute;font-size:48px;z-index:12;pointer-events:none;animation:fly 2s ease-out forwards}@keyframes fly{to{transform:translateY(-320px) scale(1.5);opacity:0}}
+.toast{position:absolute;left:50%;top:70px;translate:-50% 0;z-index:12;background:#fff;border:3px solid #2a1d18;border-radius:16px;padding:8px 14px;font-weight:800;box-shadow:0 4px 0 #2a1d18;animation:pop .3s;white-space:nowrap}
+html[data-theme=dark] .mode,html[data-theme=dark] .pl,html[data-theme=dark] .course,html[data-theme=dark] .mate,html[data-theme=dark] .code,html[data-theme=dark] .codein,html[data-theme=dark] .toast,html[data-theme=dark] .pl input{background:#2b211d;color:#f3e6dc;border-color:#000}
+html[data-theme=dark] .course.done{background:#1f3a30}html[data-theme=dark] .course.busy{background:#4a3a1c}html[data-theme=dark] .mode span,html[data-theme=dark] .course small{color:#c7b2a4}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){#play .mate{grid-column:1;grid-row:4;align-self:start}#team .mode,#team .course{width:calc(50% - 18px);display:inline-flex;flex-direction:column;vertical-align:top;margin:6px 0 6px 12px}#team .course{flex-direction:row}.code{font-size:48px}}
 /* sideways: the cooking stage sits on the right, Anita and the controls on the left */
 @media (orientation:landscape) and (min-aspect-ratio:5/4){
  .app{width:100vw;padding-bottom:max(env(safe-area-inset-bottom),6px)}
@@ -182,9 +204,11 @@ html[data-theme=dark] .hint{color:#f3e6dc}
   <div class="top"><a class="ib" href="../" aria-label="All games">🏠</a><button class="ib" id="back" aria-label="Back" hidden>‹</button><h1 id="ttl">Cooking Anita</h1><button class="ib" id="fsB" aria-label="Full screen and sideways">⛶</button><button class="ib" id="snd" aria-label="Sound on">🔊</button></div>
   <div class="screen" id="home"></div>
   <div class="screen" id="edit" hidden></div>
+  <div class="screen" id="team" hidden></div>
   <div class="screen" id="play" hidden>
     <div class="coach"><svg id="coachA" viewBox="0 0 200 240" class="bob"></svg><div class="bubble" id="say">Let's cook!</div></div>
     <div class="steps" id="steps"></div>
+    <div class="mate" id="mate" hidden></div>
     <div class="tbar"><i id="tbar"></i></div>
     <div class="stagew"><svg id="stage" viewBox="0 0 400 400"></svg></div>
     <div class="hint" id="hint"></div>
@@ -231,7 +255,8 @@ $('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('ca-mute',muted?'1':
 const DEF_LOOK={eyecol:'#6b3f22',skin:'#efc6a2',hair:'#1e1512',style:'tucked',fringe:'side',eyes:'soft',earring:1,acc:'none',acccol:'#f27fb4',blush:'soft',freckles:0,apronpat:'plain',glasses:0,apron:'#ef6f5e',top:'#b98fc4',hat:0,lips:'#c9706a',kitchen:'cream'};
 /* two cooks on one phone: Grown-up keeps the original save, Kids gets its own and a gentler kitchen */
 const PK={grown:'cooking-anita',kids:'cooking-anita-kids'};let who='grown';try{if(localStorage.getItem('cooking-anita-who')==='kids')who='kids'}catch(e){}
-const KID=()=>who==='kids';
+/* in 2-player games each cook keeps their own level, so TEAM.lvl overrides the mode for the step being played */
+let TEAM=null;const KID=()=>TEAM&&TEAM.lvl!=null?TEAM.lvl:who==='kids';
 let P;function loadP(){P={medals:{},look:{...DEF_LOOK},seen:0,stars:0,daily:''};try{const d=JSON.parse(localStorage.getItem(PK[who])||'null');if(d)P=Object.assign(P,d,{look:{...DEF_LOOK,...(d.look||{})}})}catch(e){}
   /* 10 Dec 2026: the new default look (hair down, middle part) replaces the old swept-back default once */
   if(!P.look3){P.look3=1;if(P.look.eyes==='almond')P.look.eyes='soft'}
@@ -618,19 +643,21 @@ const medalSVG=m=>m===0?`<svg class="medal" viewBox="0 0 64 64"><g filter="url(#
 
 /* ---------- screens ---------- */
 let screen='home';
-function show(v){screen=v;['home','edit','play'].forEach(x=>$(x).hidden=x!==v);$('back').hidden=v==='home';$('ov').classList.remove('on')}
-$('back').onclick=()=>{SFX.click();if(screen==='play'&&RUN&&!RUN.done){card(`<h2>Stop cooking?</h2><p>This dish won’t be saved.</p><button class="big" data-k="quit">Stop</button> <button class="big alt" data-k="close">Keep cooking</button>`);return}showHome()};
-function showHome(){RUN&&RUN.stop&&RUN.stop();RUN=null;PARTY=isBday();show('home');$('ttl').textContent='Cooking Anita';
+function show(v){screen=v;['home','edit','play','team'].forEach(x=>$(x).hidden=x!==v);$('back').hidden=v==='home';$('ov').classList.remove('on')}
+$('back').onclick=()=>{SFX.click();if(TEAM&&screen==='play'&&RUN&&!RUN.done){card(`<h2>Stop cooking?</h2><p>This dish won’t count.</p><button class="big" data-k="tquit">Stop</button> <button class="big alt" data-k="close">Keep cooking</button>`);return}
+  if(TEAM&&screen==='play'){teamBack();return}if(screen==='team'){teamBackFromTeam();return}if(screen==='play'&&RUN&&!RUN.done){card(`<h2>Stop cooking?</h2><p>This dish won’t be saved.</p><button class="big" data-k="quit">Stop</button> <button class="big alt" data-k="close">Keep cooking</button>`);return}showHome()};
+function showHome(){RUN&&RUN.stop&&RUN.stop();RUN=null;teamLeave();PARTY=isBday();show('home');$('ttl').textContent='Cooking Anita';
   const golds=MAIN.filter(m=>P.medals[m.id]>=3).length,DI=dailyIdx();applyKitchen();
   const lines=['What shall we cook today?','I’m hungry already!','Aprons on, let’s go!','Pick a recipe, any recipe!'];
   $('home').innerHTML=`<div class="scroll" style="padding:0"><div class="hello"><span class="spk" style="left:8px;top:14px">✦</span><span class="spk" style="left:132px;top:6px;animation-delay:.8s;color:#ff8fa3">♥</span><span class="spk" style="left:120px;top:120px;animation-delay:1.5s">✧</span><svg viewBox="0 0 200 240" class="bob">${anita('happy')}</svg><div class="bubble">${isBday()?(new Date().getDate()===10?'It’s my birthday today! 🎂':'It’s my birthday weekend! 🎂')+' Will you bake my birthday cake with me?':P.seen?lines[Math.floor(Math.random()*lines.length)]:'Hi! I’m Anita. Let’s cook something yummy together!'}</div></div>
    <div class="who"><button data-who="kids" class="${KID()?'on':''}">🧸 Kids</button><button data-who="grown" class="${KID()?'':'on'}">🍳 Grown-up</button></div>
    <div class="btnrow"><button class="big alt" id="toEdit">✏️ Dress up Anita</button><button class="big alt" id="toHelp">❓ How to play</button></div>
+   <div class="btnrow"><button class="big" id="toTeam">👫 Play together</button></div>
    <p style="margin:2px 14px 6px;font-weight:800;text-align:center">⭐ ${points()} medal points${P.daily===today()?' · today’s special done ✓':''}</p>
    <div class="book">${R.map((r,i)=>{if((r.variantOf||r.kidsOnly||r.xmas||r.grownOnly&&KID())&&!unlocked(i))return '';const lock=!unlocked(i),m=P.medals[r.id],has=m!=null,tr=(P.trophies||{})[r.id];const dly=!lock&&i===DI;return `<button class="rc${lock?' lock':''}${r.bonus?' bonus':''}" data-r="${i}" ${dly?'style="box-shadow:0 0 0 4px #f2b632,0 4px 0 #e2d3bd"':''}>${dly?'<span style="position:absolute;left:6px;top:6px;background:#f2b632;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">⭐ Today’s special</span>':''}<svg viewBox="0 0 400 400">${dishSVG(r.dish)}</svg>${has?medalSVG(m).replace('class="medal"','class="md"'):''}${tr?'<span style="position:absolute;right:38px;top:8px;font-size:22px">🏆</span>':''}${r.birthday?`<span style="position:absolute;left:6px;bottom:52px;background:#f27fb4;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🎂 ${isBday()?'Birthday today!':'Birthday special'}</span>`:''}${r.xmas?'<span style="position:absolute;left:6px;bottom:52px;background:#2f9e5b;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🎄 Christmas</span>':''}${r.kidsOnly?'<span style="position:absolute;left:6px;bottom:52px;background:#9a7cf2;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">🧸 Kids</span>':''}${r.variantOf?'<span style="position:absolute;left:6px;bottom:52px;background:#9c6bd6;color:#fff;border-radius:99px;padding:2px 8px;font:800 11px Nunito">✨ Variation</span>':''}${lock?'🔒 ':''}${r.name}<span class="st">${lock?(r.gold?`${r.why} (${golds}/${MAIN.length})`:r.bonus?(r.why||'Finish the one before'):'Finish the one before'):has?MEDN[m]+(m?' medal':'')+(tr?' · 🏆':''):r.steps.filter(x=>x.g!=='extra').length+' steps'}</span></button>`}).join('')}</div></div>`;
   P.seen=1;save();
   $('app').dataset.who=who;$('home').querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>setWho(b.dataset.who));
-  $('toEdit').onclick=()=>{SFX.click();showEdit()};$('toHelp').onclick=()=>{SFX.click();showHelp()};if(!P.helped){P.helped=1;save();showHelp()}}
+  $('toEdit').onclick=()=>{SFX.click();showEdit()};$('toTeam').onclick=()=>{SFX.click();showTeam()};$('toHelp').onclick=()=>{SFX.click();showHelp()};if(!P.helped){P.helped=1;save();showHelp()}}
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;AC();const i=+b.dataset.r;if(!unlocked(i)){SFX.miss();return}SFX.click();
   if(cooked(R[i].id)&&!KID())card(`<h2>${R[i].name}</h2><p>How do you want to cook?</p><button class="big" data-k="cookN" data-i="${i}">🍳 Cook with Anita</button><br><br><button class="big alt" data-k="cookC" data-i="${i}">🔥 Challenge</button><p style="font-size:14px;margin-top:8px">Challenge: no tips, faster timers, and one bad step ends it. Finish every step to win a 🏆 trophy (worth 2 points).</p>${(P.trophies||{})[R[i].id]?'<p>🏆 You already have this trophy!</p>':''}<button class="big alt" data-k="close">Back</button>`);
   else cook(i)});
@@ -666,6 +693,7 @@ function showHelp(){card(`<div class="help"><h2>How to play</h2>
 <p>⏱️ <b>The bar at the top is your time.</b> In Kids mode, if a step goes wrong, Anita fixes it. Grown-ups keep the low score and carry on.</p>
 <p>🏅 <b>Do well to earn a medal.</b> Medals open new recipes, outfits and kitchens for dressing up Anita.</p>
 <p>🧸 <b>Kids</b> mode is slower and easier, with its own hands-on recipes. 🍳 <b>Grown-up</b> mode gets faster as you get better. Each has its own save.</p>
+<p>👫 <b>Play together:</b> take turns on one tablet, race a friend on their own device in a Cook-off, or cook a whole feast as a Kitchen Team, a course each.</p>
 <p>✨ <b>Extras:</b> try the secret ingredients, cook ⭐ Today’s special for a bonus point, and in Grown-up mode tap a cooked recipe again for a 🔥 Challenge.</p></div>
 <button class="big" data-k="close">Let’s cook!</button>`)}
 function showEdit(){show('edit');$('ttl').textContent='Make Anita';drawEdit()}
@@ -689,12 +717,13 @@ const ctl=h=>{$('ctl').innerHTML=h};
 const hint=t=>{$('hint').textContent=t};
 const PRAISE=[[90,'Perfect!','wow'],[70,'Lovely!','happy'],[50,'Not bad!','smile'],[0,'Oops!','oops']];
 
-async function cook(i,ch=false){AC();const r=R[i];PARTY=!!r.birthday||isBday();show('play');$('ttl').textContent=(ch?'🔥 ':'')+r.name;
-  stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onpointercancel=null;onFlick=onShake=null;RUN={r,i,ch,scores:[],helped:0,done:false,tops:[],extras:[],stop:null,daily:dailyIdx(),lvl:ch?3:Math.min(3,P.medals[r.id]||0)};askMotion();
+async function cook(i,ch=false){AC();const r=R[i];const team=!!(TEAM&&TEAM.cooking);if(team)ch=false;PARTY=!!r.birthday||isBday();show('play');$('ttl').textContent=(ch?'🔥 ':'')+r.name;
+  stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onpointercancel=null;onFlick=onShake=null;RUN={r,i,ch,scores:[],helped:0,done:false,tops:[],extras:[],stop:null,daily:dailyIdx(),lvl:ch?3:Math.min(3,P.medals[r.id]||0),team};askMotion();$('mate').hidden=!team;
   const steps=r.steps;$('steps').innerHTML=steps.map(x=>x.g==='extra'?'':'<i></i>').join('');let dot=0;
   setCoach('happy',ch?`Challenge time! No tips, no help. Ready?`:`Let’s make ${r.name}!`);hint('');ctl('');stage.innerHTML=COUNTER+dishSVG(r.dish);await sleep(ch?900:1300);
   for(let s=0;s<steps.length;s++){if(!RUN||RUN.r!==r)return;const st=steps[s];
     if(st.g==='extra'){if(!(KID()&&R.find(x=>x.id===st.unlock).grownOnly))await extraStep(st);continue}
+    if(team){await TEAM.before(st,s);if(!RUN||RUN.r!==r)return}
     const d=$('steps').children[dot++];d.className='on';
     const gid=gameFor(st);offStage();if(!ch)await howTo(st,gid);if(!RUN||RUN.r!==r)return;
     let sc=await GAMES[gid](KID()&&st.tops?{...st,tops:st.tops.filter(t=>!['chilli','wasabi'].includes(t))}:st,r);if(!RUN||RUN.r!==r)return;
@@ -706,8 +735,8 @@ async function cook(i,ch=false){AC();const r=R[i];PARTY=!!r.birthday||isBday();s
       else{SFX.oops();setCoach('oops',['Oh no, that one went wrong! On to the next step.','Oops! Let’s keep going and do better next time.'][Math.floor(Math.random()*2)])}}/* Anita only rescues bad steps in Kids mode; grown-ups keep their low score and carry on */
     else{const [,word,mood]=PRAISE.find(p=>sc>=p[0]);if(!ch)setCoach(mood,`${word} ${sc>=90?'You’re a natural!':sc>=70?'Nicely done.':'We can do even better next time.'}`);sc>=70?SFX.good():SFX.plop()}
     await stepGrade(sc);
-    RUN.scores.push(sc);d.className='ok';await sleep(ch?300:700)}
-  finish()}
+    RUN.scores.push(sc);if(team)TEAM.after(sc,s,d);d.className='ok';await sleep(ch?300:700)}
+  if(team)return TEAM.done();finish()}
 
 /* ---------- "watch how" card: an animated finger shows the move, then you tap Start ---------- */
 const HOW={chop:['🔪','Chop','Swipe down through each dotted line.','swipe'],stir:['🥄','Stir','Draw circles round the bowl with your finger.','circle'],
@@ -799,9 +828,224 @@ function finish(){const r=RUN.r,avg=RUN.scores.reduce((a,b)=>a+b,0)/RUN.scores.l
 const STICK=12;
 function card(h){$('card').innerHTML=h;$('ov').classList.add('on')}
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;SFX.click();const k=b.dataset.k;
-  if(k==='close')$('ov').classList.remove('on');if(k==='quit'||k==='home')showHome();if(k==='again')cook(RUN.i,RUN.ch);if(k==='next')cook(+b.dataset.i);if(k==='cookN')cook(+b.dataset.i);if(k==='cookC')cook(+b.dataset.i,true)});
+  if(k==='close')$('ov').classList.remove('on');if(k==='tquit')teamQuitDish();if(k==='quit'||k==='home')showHome();if(k==='again')cook(RUN.i,RUN.ch);if(k==='next')cook(+b.dataset.i);if(k==='cookN')cook(+b.dataset.i);if(k==='cookC')cook(+b.dataset.i,true)});
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const app=$('app'),cs=['#ef6f5e','#f2b632','#5ec4a8','#5c7cfa','#f27fb4'];
   for(let i=0;i<80;i++){const c=document.createElement('i');c.className='cf';c.style.cssText=`left:${Math.random()*100}%;background:${cs[i%cs.length]};animation-delay:${Math.random()*.5}s;animation-duration:${1.8+Math.random()*1.4}s;--dx:${Math.round((Math.random()-.5)*180)}px;--r:${Math.round(Math.random()*900)}deg`;app.appendChild(c);setTimeout(()=>c.remove(),4000)}}
+
+/* ---------- playing together ----------
+   Cook Together: two cooks share one tablet and take turns (a step each, or a course each in a feast).
+   Cook-off: two devices cook the same dish at once, then compare dishes.
+   Kitchen Team: two devices share a feast menu; each claims a course and cooks it at the same time.
+   Online play goes through the Game Room's shared rooms.js (4-letter codes, no accounts). */
+const TK='cooking-anita-team';let TS={};try{TS=JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){}
+TS=Object.assign({p:[{name:'Player 1',kids:false},{name:'Player 2',kids:true}],me:'',meKids:null,best:{}},TS);
+const saveTS=()=>{try{localStorage.setItem(TK,JSON.stringify(TS))}catch(e){}};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const face=p=>p&&p.kids?'🧸':'🍳';
+const nm=p=>`${face(p)} ${esc(p&&p.name||'Friend')}`;
+const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const rIdx=id=>R.findIndex(r=>r.id===id);
+const FEASTS=[
+ {id:'seven',name:'Seven-Course Dinner',icon:'🕯️',courses:[['Nibbles','ricerolls'],['Soup','soup'],['Starter','dumplings'],['Main','lambroast'],['Side','friedrice'],['Salad','seaweed'],['Dessert','gelatocake']]},
+ {id:'xmas',name:'Christmas Lunch',icon:'🎄',xmas:1,courses:[['Starter','croissant'],['Main','glazedham'],['Roast','lambroast'],['Side','corncob'],['Dessert','pavlova'],['Pudding','pudding'],['Treat','gingerbread']]},
+ {id:'asian',name:'Asian Banquet',icon:'🥢',courses:[['Soup','pho'],['Buns','bao'],['Sushi','sushi'],['Snack','takoyaki'],['Noodles','padthai'],['Main','bulgogi'],['Dessert','mangorice']]},
+ {id:'party',name:'Birthday Party',icon:'🎂',courses:[['Snacks','partybiscuits'],['Pizza','pizza'],['Burgers','burgerfries'],['Cupcakes','cupcakes'],['Cake','bdaycake']]},
+ {id:'bbq',name:'BBQ Night',icon:'🔥',courses:[['Ribs','ribs'],['Brisket','brisket'],['Corn','corncob'],['Burgers','burger'],['Dessert','sundae']]},
+ {id:'brunch',name:'Sunday Brunch',icon:'🥞',courses:[['Pancakes','pancakes'],['Omelette','omelette'],['Fruit','fruitsalad'],['Drinks','hotchoc']]}
+];
+const feastOn=f=>!f.xmas||XMAS();
+const thumb=(id,pic)=>`<svg viewBox="0 0 400 400">${pic||dishSVG(R[rIdx(id)].dish)}</svg>`;
+const stepName=st=>{const h=HOW[gameFor(st)];return h?`${h[0]} ${h[1]}`:'the next step'};
+let TVIEW='menu';
+function teamLeave(){if(TEAM&&TEAM.room){try{TEAM.room.close()}catch(e){}}TEAM=null;$('mate').hidden=true}
+const mate=h=>{$('mate').innerHTML=h;$('mate').hidden=!h};
+function fly(e){const f=document.createElement('div');f.className='fly';f.textContent=e;f.style.left=(20+Math.random()*60)+'%';f.style.bottom='80px';$('app').appendChild(f);setTimeout(()=>f.remove(),2100)}
+function toast(t){const f=document.createElement('div');f.className='toast';f.innerHTML=t;$('app').appendChild(f);setTimeout(()=>f.remove(),3200)}
+
+/* the Play together menu */
+function showTeam(){teamLeave();RUN=null;show('team');TVIEW='menu';$('ttl').textContent='Play together';
+  $('team').innerHTML=`<div class="scroll" style="padding:0"><div class="hello"><svg viewBox="0 0 200 240" class="bob">${anita('happy')}</svg><div class="bubble">Cooking is more fun with a friend!</div></div>
+   <button class="mode" data-t="local">👫 Cook Together<span>Two cooks, one tablet. Take turns, a step each.</span></button>
+   <button class="mode" data-t="cookoff">🏁 Cook-off<span>Two devices. Cook the same dish at the same time. Best dish wins!</span></button>
+   <button class="mode" data-t="kitchen">🍽️ Kitchen Team<span>Two devices. Cook a whole feast together, a course each.</span></button>
+   <button class="mode" data-t="join">🔑 Join a friend<span>Got a 4-letter code? Type it in here.</span></button></div>`;
+  $('team').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{SFX.click();const t=b.dataset.t;t==='local'?localSetup():onlineSetup(t)})}
+function teamBackFromTeam(){
+  if(TEAM&&TEAM.room){card(`<h2>Leave the room?</h2><p>Your friend will be left on their own.</p><button class="big" id="tLv">Leave</button> <button class="big alt" data-k="close">Stay</button>`);$('tLv').onclick=()=>{SFX.click();showTeam()};return}
+  if(TEAM&&TEAM.board&&TEAM.board.some(c=>c.st==='done')){card(`<h2>Stop the feast?</h2><p>The dishes you’ve made won’t be kept.</p><button class="big" id="tLv">Stop</button> <button class="big alt" data-k="close">Keep cooking</button>`);$('tLv').onclick=()=>{SFX.click();showTeam()};return}
+  if(TVIEW==='menu')showHome();else if(TEAM&&TEAM.mode==='local'&&TVIEW==='board')localSetup();else showTeam()}
+function teamBack(){/* back pressed on the play screen after a dish is done */
+  if(TEAM.mode==='local'&&!TEAM.feast)localSetup();else if(TEAM.feast)showBoard();else if(TEAM.mode==='cookoff')coPick();else showTeam()}
+function teamQuitDish(){const t=TEAM;if(!t)return;const c=t.cur;RUN=null;t.cooking=false;t.lvl=null;$('ov').classList.remove('on');
+  if(t.mode==='local'&&!t.feast)return localSetup();
+  if(t.mode==='local'){t.board[c]={st:'free'};return showBoard()}
+  if(t.mode==='cookoff'){t.res[t.me]={avg:0,pic:'',quit:1};t.room.send({t:'fin',avg:0,quit:1});return coCompare()}
+  if(t.mode==='kitchen'){kSend({t:'free',c});return showBoard()}}
+
+/* Cook Together: player names and levels */
+function localSetup(){teamLeave();show('team');TVIEW='local';$('ttl').textContent='Cook Together';
+  const row=(p,j)=>`<div class="pl"><b style="font-size:22px">${j+1}</b><input id="pn${j}" maxlength="14" value="${esc(p.name)}" aria-label="Player ${j+1} name"><div class="seg"><button data-pk="${j}" data-v="1" class="${p.kids?'on':''}">🧸 Kids</button><button data-pk="${j}" data-v="0" class="${p.kids?'':'on'}">🍳 Grown-up</button></div></div>`;
+  $('team').innerHTML=`<div class="scroll" style="padding:0"><div class="coach" style="min-height:0"><svg viewBox="0 0 200 240" style="width:86px;height:104px">${anita('smile')}</svg><div class="bubble">Who’s cooking? Kids get the gentle version of each step.</div></div>
+   ${TS.p.map(row).join('')}
+   <div class="btnrow"><button class="big" id="lDish">🍳 Cook a dish</button><button class="big" id="lFeast">🍽️ Cook a feast</button></div>
+   <p style="margin:2px 14px 10px;font-size:14px;text-align:center">A dish: you take turns, one step each. A feast: pick who cooks each course.</p></div>`;
+  const keep=()=>{TS.p.forEach((p,j)=>{p.name=($('pn'+j).value||'').trim()||`Player ${j+1}`});saveTS()};
+  $('team').querySelectorAll('input').forEach(x=>x.onchange=keep);
+  $('team').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{keep();SFX.click();TS.p[+b.dataset.pk].kids=b.dataset.v==='1';saveTS();localSetup()});
+  $('lDish').onclick=()=>{keep();SFX.click();pickDish('Pick a dish to cook together',TS.p.some(p=>p.kids),i=>startLocalDish(i,0))};
+  $('lFeast').onclick=()=>{keep();SFX.click();pickFeast(f=>{TEAM={mode:'local',players:TS.p.map(p=>({...p})),feast:f,board:FEASTS.find(x=>x.id===f).courses.map(()=>({st:'free'})),pics:{}};showBoard()})}}
+function pickDish(title,anyKids,cb){show('team');TVIEW='pick';$('ttl').textContent=title;
+  const ok=R.map((r,i)=>i).filter(i=>!(R[i].xmas&&!XMAS())&&!(R[i].grownOnly&&anyKids));
+  $('team').innerHTML=`<div class="scroll" style="padding:0"><p style="margin:10px 14px 4px;font-weight:800;text-align:center">${title}. Every recipe is open when you cook together.</p><div class="book">${ok.map(i=>`<button class="rc" data-pi="${i}"><svg viewBox="0 0 400 400">${dishSVG(R[i].dish)}</svg>${esc(R[i].name)}${TS.best[R[i].id]!=null?medalSVG(TS.best[R[i].id]).replace('class="medal"','class="md"'):''}</button>`).join('')}</div></div>`;
+  $('team').querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{AC();SFX.click();cb(+b.dataset.pi)})}
+function pickFeast(cb){show('team');TVIEW='pick';$('ttl').textContent='Pick a feast';
+  $('team').innerHTML=`<div class="scroll" style="padding:0"><p style="margin:10px 14px 4px;font-weight:800;text-align:center">Cook every course together to set the table!</p>${FEASTS.filter(feastOn).map(f=>`<button class="mode" data-f="${f.id}">${f.icon} ${f.name}<span>${f.courses.length} courses: ${f.courses.map(c=>esc(R[rIdx(c[1])].name)).join(', ')}</span></button>`).join('')}</div>`;
+  $('team').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{AC();SFX.click();cb(b.dataset.f)})}
+function passCard(p,what,sub){return new Promise(res=>{setCoach('happy',`${p.name}, your turn!`);
+  card(`<h2>${nm(p)}’s turn!</h2><p>${sub||'Next up:'} <b>${what}</b></p><svg class="anita" viewBox="0 0 200 240">${anita('wow')}</svg><br><button class="big" id="tGo">I’m ready!</button>`);
+  $('tGo').onclick=()=>{SFX.good();$('ov').classList.remove('on');res()}})}
+const turnStrip=()=>{const t=TEAM;mate(t.players.map((p,j)=>`<span class="${j===t.turn?'now':''}">${nm(p)}</span>`).join(' <span style="opacity:.5">↔</span> '))};
+/* one dish, a step each */
+function startLocalDish(i,first){TEAM={mode:'local',players:TS.p.map(p=>({...p})),cooking:true,turn:first,first,per:[[],[]],i};
+  TEAM.before=async st=>{const t=TEAM;t.lvl=t.players[t.turn].kids;turnStrip();await passCard(t.players[t.turn],stepName(st))};
+  TEAM.after=sc=>{TEAM.per[TEAM.turn].push(sc);TEAM.turn^=1};
+  TEAM.done=localDishDone;cook(i)}
+function finalPic(r){return dishOf(r)+`<g filter="url(#ink2)">${RUN.tops.join('')}</g>`}
+function localDishDone(){const t=TEAM,r=RUN.r,avg=avgOf(RUN.scores),m=medalOf(avg),pic=finalPic(r);RUN.done=true;t.cooking=false;t.lvl=null;mate('');
+  if(TS.best[r.id]==null||m>TS.best[r.id]){TS.best[r.id]=m;saveTS()}window.GRStats&&GRStats.round({won:true,score:Math.round(avg),label:'Together: '+r.name});
+  m>=1?SFX.fanfare():SFX.oops();if(m>=2)confetti();
+  card(`<h2>${['Kitchen chaos!','Well done, team!','Great teamwork!','Amazing team!','Perfect team!'][m]}</h2><svg class="dish" viewBox="0 0 400 400">${pic}</svg><div>${medalSVG(m)}</div><p><b>${MEDN[m]}${m?' medal':''}</b> for the team</p>
+   <p>${t.players.map((p,j)=>`${nm(p)}: <b>${Math.round(avgOf(t.per[j]))||'–'}</b>`).join(' · ')}</p>
+   <button class="big" id="tAg">Cook again</button> <button class="big alt" id="tOt">Another dish</button><br><br><button class="big alt" id="tDn">Done</button>`);
+  $('tAg').onclick=()=>{SFX.click();startLocalDish(t.i,t.first^1)};$('tOt').onclick=()=>{SFX.click();pickDish('Pick a dish to cook together',t.players.some(p=>p.kids),i=>startLocalDish(i,t.first^1))};$('tDn').onclick=()=>{SFX.click();localSetup()}}
+
+/* feast board: the menu of courses and the table they end up on */
+function tableSVG(){const t=TEAM,f=FEASTS.find(x=>x.id===t.feast),n=f.courses.length,w=Math.min(110,700/n);
+  return `<svg viewBox="0 0 800 210" class="tablepic"><rect x="10" y="60" width="780" height="140" rx="30" fill="#fff" stroke="#2a1d18" stroke-width="5"/><path d="M10 120h780" stroke="#f27f9a" stroke-width="10" stroke-dasharray="20 20" opacity=".5"/>
+   ${f.courses.map((c,j)=>{const x=400-(n*w)/2+j*w,b=t.board[j];return `<ellipse cx="${x+w/2}" cy="${150}" rx="${w*.46}" ry="${w*.2}" fill="#f6eee2" stroke="#2a1d18" stroke-width="3"/>`+(b.st==='done'?`<svg x="${x+2}" y="${150-w*.85}" width="${w-4}" height="${w-4}" viewBox="0 0 400 400">${t.pics[j]||dishSVG(R[rIdx(c[1])].dish)}</svg>`:`<text x="${x+w/2}" y="${158}" text-anchor="middle" font-size="${w*.3}" opacity=".35">🍽️</text>`)}).join('')}</svg>`}
+function showBoard(){const t=TEAM;if(!t)return;t.cooking=false;t.lvl=null;RUN=null;show('team');TVIEW='board';const f=FEASTS.find(x=>x.id===t.feast);$('ttl').textContent=f.icon+' '+f.name;mate('');
+  const nDone=t.board.filter(c=>c.st==='done').length,on=!!t.room;
+  const who=b=>b.by!=null?(t.players[b.by]?nm(t.players[b.by]):b.by==='both'?'👫 Both of you':''):'';
+  $('team').innerHTML=`<div class="scroll" style="padding:0">${tableSVG()}
+   <p style="margin:0 14px 4px;font-weight:800;text-align:center">${nDone} of ${f.courses.length} courses ready${on?` · room <b>${t.room.code}</b>`:''}</p>
+   <div id="tPeer" style="text-align:center;font-weight:800;min-height:20px">${on?peerLine():''}</div>
+   ${f.courses.map((c,j)=>{const b=t.board[j],r=R[rIdx(c[1])],mine=on&&b.by===t.me;
+     return `<button class="course ${b.st==='done'?'done':b.st==='cooking'?'busy':''}" data-c="${j}">${thumb(c[1],b.st==='done'?t.pics[j]:'')}<span style="flex:1">${c[0]}: ${esc(r.name)}<small>${b.st==='done'?`${who(b)} · ${MEDN[medalOf(b.avg)]} (${Math.round(b.avg)})`:b.st==='cooking'?`${who(b)} ${mine?'(you)':''} cooking… ${b.step?`step ${b.step} of ${b.n}`:''}`:'Tap to cook this'}</small></span>${b.st==='done'?medalSVG(medalOf(b.avg)).replace('class="medal"','style="width:40px;height:40px"'):''}</button>`}).join('')}
+   ${on?`<div class="btnrow"><button class="big alt" id="tCheer">👏 Cheer</button></div>`:''}</div>`;
+  $('team').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{AC();const j=+b.dataset.c;if(t.board[j].st!=='free'){SFX.miss();return}SFX.click();on?kClaim(j):localCourseWho(j)});
+  if(on)$('tCheer').onclick=()=>{SFX.good();fly('👏');t.room.send({t:'cheer',e:'👏'})};
+  if(nDone===f.courses.length)setTimeout(feastDone,500)}
+function localCourseWho(j){const t=TEAM,c=FEASTS.find(x=>x.id===t.feast).courses[j],r=R[rIdx(c[1])],gk=r.grownOnly&&true;
+  card(`<h2>${c[0]}: ${esc(r.name)}</h2><p>Who’s cooking this one?</p>${t.players.map((p,k)=>gk&&p.kids?'':`<button class="big" data-w="${k}">${nm(p)}</button><br><br>`).join('')}${gk&&t.players.some(p=>p.kids)?'':'<button class="big" data-w="both">👫 Take turns</button><br><br>'}<button class="big alt" data-k="close">Back</button>`);
+  $('card').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{SFX.click();$('ov').classList.remove('on');localCourse(j,b.dataset.w==='both'?'both':+b.dataset.w)})}
+function localCourse(j,w){const t=TEAM,c=FEASTS.find(x=>x.id===t.feast).courses[j];t.cur=j;t.cooking=true;t.per=[[],[]];t.turn=w==='both'?(j%2):w;let first=true;
+  t.board[j]={st:'cooking',by:w};
+  t.before=async st=>{t.lvl=t.players[t.turn].kids;if(w==='both'){turnStrip();await passCard(t.players[t.turn],stepName(st))}else{mate(`${nm(t.players[w])} is cooking the ${c[0].toLowerCase()}`);if(first)await passCard(t.players[w],esc(R[rIdx(c[1])].name),`You’re cooking the ${c[0].toLowerCase()}:`)}first=false};
+  t.after=sc=>{t.per[t.turn].push(sc);if(w==='both')t.turn^=1};
+  t.done=()=>{const avg=avgOf(RUN.scores);t.pics[j]=finalPic(RUN.r);RUN.done=true;t.board[j]={st:'done',by:w,avg};SFX.fanfare();setCoach('wow','Onto the table it goes!');setTimeout(showBoard,1200)};
+  cook(rIdx(c[1]))}
+function feastDone(){const t=TEAM;if(!t||t.feastShown||screen!=='team')return;t.feastShown=1;const f=FEASTS.find(x=>x.id===t.feast),avg=avgOf(t.board.map(b=>b.avg)),m=medalOf(avg);
+  const k='feast-'+f.id;if(TS.best[k]==null||m>TS.best[k]){TS.best[k]=m;saveTS()}
+  const cnt=t.players.map((p,j)=>t.board.filter(b=>b.by===j).length);
+  SFX.fanfare();confetti();setTimeout(confetti,1200);window.GRStats&&GRStats.round({won:true,score:Math.round(avg),label:f.name});
+  card(`<h2>${f.icon} Dinner is served!</h2>${tableSVG()}<div>${medalSVG(m)}</div><p><b>${MEDN[m]}${m?' medal':''}</b> for the ${esc(f.name)}</p><p>${t.players.map((p,j)=>`${nm(p)} cooked ${cnt[j]}`).join(' · ')}${t.board.some(b=>b.by==='both')?' · 👫 '+t.board.filter(b=>b.by==='both').length+' together':''}</p>
+   <svg class="anita" viewBox="0 0 200 240">${anita('wow')}</svg><br>${!t.room||t.me===0?'<button class="big" id="tNf">Another feast</button> ':''}<button class="big alt" id="tDn">Done</button>`);
+  if($('tNf'))$('tNf').onclick=()=>{SFX.click();t.room?kPickFeast():pickFeast(fid=>{TEAM={mode:'local',players:t.players,feast:fid,board:FEASTS.find(x=>x.id===fid).courses.map(()=>({st:'free'})),pics:{}};showBoard()})};
+  $('tDn').onclick=()=>{SFX.click();t.room?showTeam():localSetup()}}
+
+/* ---------- online: Cook-off and Kitchen Team ---------- */
+function onlineSetup(kind){teamLeave();show('team');TVIEW='online';const join=kind==='join';$('ttl').textContent=join?'Join a friend':kind==='cookoff'?'Cook-off':'Kitchen Team';
+  if(TS.meKids==null)TS.meKids=KID();
+  $('team').innerHTML=`<div class="scroll" style="padding:0"><div class="coach" style="min-height:0"><svg viewBox="0 0 200 240" style="width:86px;height:104px">${anita('smile')}</svg><div class="bubble">${join?'Type the code from your friend’s screen.':'You’ll get a code to give your friend. They tap Join a friend on their device.'}</div></div>
+   <div class="pl"><input id="myN" maxlength="14" placeholder="Your name" value="${esc(TS.me)}" aria-label="Your name"><div class="seg"><button data-mk="1" class="${TS.meKids?'on':''}">🧸 Kids</button><button data-mk="0" class="${TS.meKids?'':'on'}">🍳 Grown-up</button></div></div>
+   ${join?'<input id="code" class="codein" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code">':''}
+   <div class="btnrow"><button class="big" id="goOn">${join?'🔑 Join':'🏠 Make a room'}</button></div><p id="onMsg" style="text-align:center;font-weight:800;margin:4px 14px"></p></div>`;
+  $('team').querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{SFX.click();TS.meKids=b.dataset.mk==='1';TS.me=$('myN').value.trim();saveTS();onlineSetup(kind)});
+  if(join)$('code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')};
+  $('goOn').onclick=async()=>{AC();const n=$('myN').value.trim();if(!n){$('onMsg').textContent='Type your name first';$('myN').focus();return}TS.me=n;saveTS();SFX.click();
+    if(!window.GRRooms){$('onMsg').textContent='Online play isn’t available here. Check you’re connected and try again.';return}
+    const code=join?$('code').value:'';if(join&&code.length!==4){$('onMsg').textContent='The code has 4 letters';return}
+    $('goOn').disabled=true;$('onMsg').textContent=join?'Joining…':'Making a room…';
+    try{const room=join?await GRRooms.join('cooking-anita',code,{n,e:TS.meKids?'🧸':'🍳'}):await GRRooms.host('cooking-anita',{n,e:TS.meKids?'🧸':'🍳'});netStart(room,join?null:kind)}
+    catch(err){$('goOn').disabled=false;const w=String(err&&err.message||err);$('onMsg').textContent=w.includes('notfound')?'No room with that code. Check the letters and try again.':w.includes('nolib')?'Couldn’t reach the internet. Check your Wi-Fi and try again.':'That didn’t work. Try again in a moment.'}}}
+function netStart(room,kind){TEAM={mode:kind,room,me:room.role==='host'?0:1,players:[{name:TS.me,kids:TS.meKids}],res:{},pics:{},people:[]};const t=TEAM;
+  room.on(m=>{if(TEAM!==t)return;netMsg(m)});
+  room.onPeople(ps=>{if(TEAM!==t)return;const old=t.people;t.people=ps;t.players=ps.slice(0,2).map(p=>({name:p.n,kids:p.e==='🧸',id:p.id}));
+    if(t.me===0&&ps.length>=2&&(old.length<2||old[1].id!==ps[1].id)){room.send({t:'hello',mode:t.mode,feast:t.feast,board:t.board,pics:t.pics,go:t.go});if(ps.length>2)ps.slice(2).forEach(p=>room.send({t:'full',to:p.id}))}
+    const gone=old.find(p=>!ps.some(q=>q.id===p.id));if(gone)toast(`${nm({name:gone.n,kids:gone.e==='🧸'})} left the room`);
+    refreshNet()});
+  room.onStatus&&room.onStatus(s=>{if(TEAM!==t)return;t.down=s==='down';refreshNet()});
+  t.me===0?waitRoom():guestWait()}
+const other=()=>{const t=TEAM;return t.players[t.me^1]};
+const peerLine=()=>{const t=TEAM;if(t.down)return '📶 Reconnecting…';const o=other();return o?`${nm(o)} is here`:'⏳ Waiting for your friend to join…'};
+function refreshNet(){const t=TEAM;if(!t)return;if($('tPeer'))$('tPeer').innerHTML=peerLine();
+  if(screen==='team'&&TVIEW==='wait'&&t.me===0&&t.players.length>=2)t.mode==='cookoff'?coPick():kPickFeast();
+  if(screen==='play'&&t.mode==='cookoff')coStrip()}
+function waitRoom(){const t=TEAM;show('team');TVIEW='wait';$('ttl').textContent=t.mode==='cookoff'?'🏁 Cook-off':'🍽️ Kitchen Team';
+  $('team').innerHTML=`<div class="scroll" style="padding:0"><div class="coach" style="min-height:0"><svg viewBox="0 0 200 240" style="width:86px;height:104px">${anita('happy')}</svg><div class="bubble">Tell your friend this code. They tap 👫 Play together, then 🔑 Join a friend.</div></div>
+   <div class="code">${t.room.code}</div><div id="tPeer" style="text-align:center;font-weight:800">${peerLine()}</div></div>`;refreshNet()}
+function guestWait(msg){const t=TEAM;show('team');TVIEW='gwait';$('ttl').textContent=t.mode==='cookoff'?'🏁 Cook-off':t.mode==='kitchen'?'🍽️ Kitchen Team':'Room '+t.room.code;
+  const h=t.players[0];
+  $('team').innerHTML=`<div class="scroll" style="padding:0"><div class="hello"><svg viewBox="0 0 200 240" class="bob">${anita('smile')}</svg><div class="bubble">${msg||`You’re in! Waiting for ${h?esc(h.name):'your friend'} to pick ${t.mode==='kitchen'?'a feast':'a dish'}…`}</div></div>
+   <div class="code" style="font-size:32px">${t.room.code}</div><div id="tPeer" style="text-align:center;font-weight:800">${peerLine()}</div><div class="btnrow"><button class="big alt" id="tCheer">👏 Cheer</button></div></div>`;
+  $('tCheer').onclick=()=>{SFX.good();fly('👏');t.room.send({t:'cheer',e:'👏'})}}
+function netMsg(m){const t=TEAM;
+  if(m.t==='cheer'){fly(m.e||'👏');SFX.good();return}
+  if(m.t==='full'){teamLeave();showTeam();card(`<h2>Room is full</h2><p>Two cooks are already in that room.</p><button class="big" data-k="close">OK</button>`);return}
+  if(m.t==='hello'&&t.me===1){t.mode=m.mode;if(m.mode==='kitchen'&&m.feast){t.feast=m.feast;t.board=m.board;t.pics=m.pics||{};if(screen!=='play')showBoard()}else guestWait();return}
+  if(t.mode==='cookoff')return coMsg(m);
+  if(t.mode==='kitchen')return kMsg(m)}
+
+/* Cook-off: same dish, same time, then compare */
+function coPick(){const t=TEAM;t.res={};pickDish('Pick a dish for the cook-off',t.players.some(p=>p.kids),i=>{t.room.send({t:'go',i});coGo(i)});
+  $('team').querySelector('.scroll').insertAdjacentHTML('afterbegin',`<div id="tPeer" style="text-align:center;font-weight:800;margin-top:8px">${peerLine()}</div>`)}
+function coGo(i){const t=TEAM;t.res={};t.prog=[0,0];t.i=i;t.cooking=true;t.n=R[i].steps.filter(x=>x.g!=='extra').length;$('ov').classList.remove('on');
+  t.before=async()=>{t.lvl=t.players[t.me]?t.players[t.me].kids:TS.meKids;coStrip()};
+  t.after=(sc,s)=>{t.prog[t.me]++;t.room.send({t:'prog',k:t.prog[t.me],sc});coStrip()};
+  t.done=()=>{const avg=avgOf(RUN.scores),pic=finalPic(RUN.r);RUN.done=true;t.cooking=false;t.lvl=null;t.res[t.me]={avg,pic};t.room.send({t:'fin',avg,pic});coCompare()};
+  cook(i)}
+function coStrip(){const t=TEAM,o=other();if(!o)return mate('⏳ Your friend left');const k=t.prog?t.prog[t.me^1]:0,f=t.res[t.me^1];
+  mate(`${nm(o)} ${f?(f.quit?'stopped':'is done! ✅'):`<span class="dots">${[...Array(t.n)].map((_,j)=>`<i class="${j<k?'ok':''}"></i>`).join('')}</span>`}${t.down?' · 📶':''}`)}
+function coMsg(m){const t=TEAM;
+  if(m.t==='go'){coGo(m.i);return}
+  if(m.t==='prog'){t.prog&&(t.prog[t.me^1]=m.k);if(screen==='play')coStrip();return}
+  if(m.t==='fin'){t.res[t.me^1]={avg:m.avg,pic:m.pic,quit:m.quit};if(screen==='play'&&RUN&&!RUN.done){coStrip();toast(`${nm(other())} ${m.quit?'stopped cooking':'has finished!'}`)}else coCompare()}}
+function coCompare(){const t=TEAM,mine=t.res[t.me],theirs=t.res[t.me^1],o=other(),me=t.players[t.me]||{name:TS.me,kids:TS.meKids},r=R[t.i];mate('');
+  if(!theirs){setCoach('smile',`Waiting for ${o?o.name:'your friend'} to finish…`);card(`<h2>Done!</h2><svg class="dish" viewBox="0 0 400 400">${mine.pic||dishSVG(r.dish)}</svg><p><b>${Math.round(mine.avg)}</b> points</p><p>⏳ Waiting for ${o?nm(o):'your friend'} to finish…</p><button class="big alt" id="tCheer">👏 Cheer them on</button>`);$('tCheer').onclick=()=>{SFX.good();t.room.send({t:'cheer',e:'👏'})};return}
+  const a=mine.quit?-1:mine.avg,b=theirs.quit?-1:theirs.avg,win=Math.round(a)===Math.round(b)?0:a>b?1:-1;win>=0?(SFX.fanfare(),confetti()):SFX.good();
+  const col=(p,x,w)=>`<div style="flex:1"><svg viewBox="0 0 400 400" style="width:100%;height:auto">${x.pic||dishSVG(r.dish)}</svg><b>${nm(p)}</b><br>${x.quit?'Stopped':`${Math.round(x.avg)} · ${MEDN[medalOf(x.avg)]}`}${w?'<br>🏆':''}</div>`;
+  card(`<h2>${win===0?'It’s a tie!':win>0?'You win! 🏆':`${esc(o?o.name:'Your friend')} wins!`}</h2><p>${esc(r.name)}</p><div style="display:flex;gap:8px;align-items:flex-start">${col(me,mine,win>0)}${col(o||{name:'Friend'},theirs,win<0)}</div>
+   <svg class="anita" viewBox="0 0 200 240" style="width:90px;height:108px">${anita(win>=0?'wow':'happy')}</svg><br>
+   ${t.me===0?'<button class="big" id="tRe">🔁 Rematch</button> <button class="big alt" id="tOt">Another dish</button><br><br>':'<p>Your friend picks the next dish.</p>'}<button class="big alt" id="tDn">Leave</button>`);
+  if($('tRe')){$('tRe').onclick=()=>{SFX.click();t.room.send({t:'go',i:t.i});coGo(t.i)};$('tOt').onclick=()=>{SFX.click();$('ov').classList.remove('on');coPick()}}
+  $('tDn').onclick=()=>{SFX.click();showTeam()}}
+
+/* Kitchen Team: the host keeps the menu board and tells the guest about every change */
+function kPickFeast(){const t=TEAM;pickFeast(fid=>{t.feast=fid;t.board=FEASTS.find(x=>x.id===fid).courses.map(()=>({st:'free'}));t.pics={};t.feastShown=0;kSync();showBoard()});
+  $('team').querySelector('.scroll').insertAdjacentHTML('afterbegin',`<div id="tPeer" style="text-align:center;font-weight:800;margin-top:8px">${peerLine()}</div>`)}
+const kSync=()=>{const t=TEAM;t.room.send({t:'board',feast:t.feast,board:t.board})};
+function kSend(m){const t=TEAM;if(t.me===0){kApply(m,0);kSync()}else t.room.send(m)}
+function kApply(m,by){/* host only: one change to the board */const t=TEAM,b=t.board[m.c];if(!b)return;
+  if(m.t==='claim'&&b.st==='free'){t.board[m.c]={st:'cooking',by,step:0,n:R[rIdx(FEASTS.find(x=>x.id===t.feast).courses[m.c][1])].steps.filter(x=>x.g!=='extra').length}}
+  if(m.t==='free'&&b.by===by&&b.st==='cooking')t.board[m.c]={st:'free'};
+  if(m.t==='done'&&b.by===by)t.board[m.c]={st:'done',by,avg:m.avg}}
+function kClaim(j){const t=TEAM;t.want=j;kSend({t:'claim',c:j});if(t.me===0)kStart(j);else{toast('Grabbing that course…')}}
+function kStart(j){const t=TEAM,c=FEASTS.find(x=>x.id===t.feast).courses[j];t.want=null;t.cur=j;t.cooking=true;
+  t.before=async()=>{t.lvl=t.players[t.me]?t.players[t.me].kids:TS.meKids;kStrip()};
+  t.after=()=>{const b=t.board[j];b.step=(b.step||0)+1;t.room.send({t:'prog',c:j,step:b.step})};
+  t.done=()=>{const avg=avgOf(RUN.scores),pic=finalPic(RUN.r);RUN.done=true;t.pics[j]=pic;t.room.send({t:'pic',c:j,pic});kSend({t:'done',c:j,avg});if(t.me===1)t.board[j]={st:'done',by:1,avg};SFX.fanfare();setCoach('wow','Onto the table it goes!');setTimeout(()=>{if(TEAM===t)showBoard()},1200)};
+  cook(rIdx(c[1]))}
+function kStrip(){const t=TEAM,o=other();if(!o)return mate('⏳ Your friend left');const f=FEASTS.find(x=>x.id===t.feast),j=t.board.findIndex(b=>b.by===(t.me^1)&&b.st==='cooking'),d=t.board.filter(b=>b.st==='done').length;
+  mate(`${nm(o)} ${j>=0?`is cooking the ${f.courses[j][0].toLowerCase()}${t.board[j].step?` (step ${t.board[j].step} of ${t.board[j].n})`:''}`:'is picking a course'} · ${d}/${f.courses.length} ready${t.down?' · 📶':''}`)}
+function kMsg(m){const t=TEAM;
+  if(m.t==='board'&&t.me===1){const was=t.board;if(t.feastShown&&was&&m.feast===t.feast&&m.board.every(x=>x.st==='done'))return;t.feast=m.feast;t.board=m.board;if(!was||was.length!==m.board.length){t.pics={};t.feastShown=0}
+    if(t.want!=null){const b=t.board[t.want];if(b.st==='cooking'&&b.by===1){kStart(t.want);return}if(b.by===0){toast('Your friend grabbed that one first!');t.want=null}}
+    screen==='play'?kStrip():showBoard();return}
+  if(m.t==='pic'){t.pics[m.c]=m.pic;if(screen==='team'&&TVIEW==='board')showBoard();return}
+  if(m.t==='prog'){const b=t.board&&t.board[m.c];if(b)b.step=m.step;screen==='play'?kStrip():TVIEW==='board'&&showBoard();return}
+  if(t.me===0&&(m.t==='claim'||m.t==='free'||m.t==='done')){const prev=t.board[m.c]&&t.board[m.c].st;kApply(m,1);kSync();
+    if(m.t==='done'&&prev!=='done'&&screen==='play')toast(`${nm(other())} finished the ${FEASTS.find(x=>x.id===t.feast).courses[m.c][0].toLowerCase()}! 🎉`);
+    screen==='play'?kStrip():showBoard()}}
 
 /* ---------- phone motion: flick to flip, shake to season ---------- */
 let MOTION=false,onFlick=null,onShake=null,lastM=0;
