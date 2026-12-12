@@ -122,6 +122,13 @@ const STYLES={
   comp:{inst:'ep',pat:'..x....x..x.....',len:2,vol:.06},
   lead:{inst:'kalimba',mask:'x.x...x.x..x....',vol:.13,oct:0},
   fx:{delay:.75,fb:.22,wet:.14,rev:.2},norm:0.55},
+ /* Snap Pals: a bouncy, giggly tune with pizzicato bass, marimba and whistle */
+ snap:{bpm:112,swing:.1,root:65,scale:'major',sev:0,prog:[0,3,4,0],progB:[5,3,1,4],seed:149,kit:'punch',
+  drums:{k:'x.....x...x.....',c:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},
+  bass:{inst:'pizz',pat:'x...x.x.x...x.x.',vol:.24},
+  comp:{inst:'marimba',pat:'..x...x...x..x..',len:1,vol:.07},
+  lead:{inst:'whistle',mask:'x.x.x...x.x.x...',vol:.08,oct:12},
+  fx:{delay:.75,fb:.2,wet:.12,rev:.15},norm:0.65},
 };
 
 /* ---------- the tune writer: 4-bar phrases that walk round the chord notes ---------- */
