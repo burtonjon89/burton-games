@@ -1,6 +1,6 @@
-// Keeps Bubble Squad playable offline: fresh copy when online, saved copy when not.
-const C='bubble-squad-v1';
+// Keeps Robo Rush playable offline: fresh copy when online, saved copy when not.
+const C='robo-rush-v1';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(['./','index.html','../theme.js','../help.js','../birthday.js','../xmas.js','../music.js','../stats.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(u=>c.add(u).catch(()=>{})))));self.skipWaiting();});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.startsWith('bubble-squad')).map(k=>caches.delete(k)))));self.clients.claim();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.startsWith('robo-rush')).map(k=>caches.delete(k)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
   e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r;}).catch(()=>caches.match(e.request,{ignoreSearch:true})));});

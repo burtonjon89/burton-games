@@ -1,6 +1,6 @@
 {
-  "name": "Bubble Squad",
-  "short_name": "Bubble Squad",
+  "name": "Robo Rush",
+  "short_name": "Robo Rush",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

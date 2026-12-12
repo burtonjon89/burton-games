@@ -3,7 +3,7 @@
    Games call GRStats.round({score, won, label, unit}) when a round or level ends.
    The Stats screen (stats/) reads it with GRStats.read(). */
 (function(){
-  const KEY='gr-stats',GAMES=['tidy-house','car-jam','cooking-anita','daily-word','cosmic-jellies','wriggle','mossling','gummy-drop','burrow-dash','beat-hop','little-lookout','woodshop-words','picture-pieces','bubble-squad','locked-study'];
+  const KEY='gr-stats',GAMES=['tidy-house','car-jam','cooking-anita','daily-word','cosmic-jellies','wriggle','mossling','gummy-drop','burrow-dash','beat-hop','little-lookout','woodshop-words','picture-pieces','robo-rush','locked-study'];
   const segs=location.pathname.replace(/index\.html$/,'').split('/').filter(Boolean);
   const here=GAMES.includes(segs[segs.length-1])?segs[segs.length-1]:null;
   const pad=n=>String(n).padStart(2,'0');

@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bubble Squad">
+<meta name="apple-mobile-web-app-title" content="Robo Rush">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2f6fde" data-dark="#142446">
-<title>Bubble Squad</title>
+<title>Robo Rush</title>
 <script src="../birthday.js"></script>
-<script src="../xmas.js" data-game="bubble-squad"></script>
-<script src="../music.js" data-style="march"></script>
+<script src="../xmas.js" data-game="robo-rush"></script>
+<script src="../music.js" data-style="robo"></script>
 <script src="../theme.js"></script>
 <script src="../help.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* Bubble Squad: run down the road with Captain Clover's squad, pop the sleepy Gloomies with bubble
-   blasters, pick the best gates to grow the squad, then build up Camp Clover between runs.
+/* Robo Rush: lead Captain Bolt's squad of little robots down the road, zap the clanky Junkbots with
+   lasers, pick the best gates to grow the squad, then build up the Scrapyard base between runs.
    Original characters and art, all drawn in code. No shop, no ads: everything is earned by playing. */
 :root{--ink:#1f2a44;--bar:#2f6fde}
 *{box-sizing:border-box;min-width:0}
@@ -108,7 +108,7 @@ html[data-theme=dark] .who button.on{border-color:#3aa0ff;background:#24406e}
 </head>
 <body>
 <div class="app" id="app">
-  <div class="top" id="top"><a class="ib" href="../" aria-label="All games">🏠</a><h1 class="sr">Bubble Squad</h1>
+  <div class="top" id="top"><a class="ib" href="../" aria-label="All games">🏠</a><h1 class="sr">Robo Rush</h1>
     <div class="res"><span class="pill" id="pC" aria-label="Coins">🪙 <span id="vC">0</span></span><span class="pill" id="pW" aria-label="Wood">🪵 <span id="vW">0</span></span><span class="pill" id="pI" aria-label="Iron">🔩 <span id="vI">0</span></span></div>
     <button class="ib" id="menuB" aria-label="Settings">⚙️</button></div>
   <div class="stage" id="stage"><canvas id="cv" aria-label="Game area"></canvas>
@@ -116,7 +116,7 @@ html[data-theme=dark] .who button.on{border-color:#3aa0ff;background:#24406e}
     <div class="ov" id="ov" hidden><div class="card" id="card"></div></div>
   </div>
   <div class="bar" id="bar">
-    <button class="hero" id="heroB"><canvas id="av" width="92" height="92"></canvas><span><b>Captain Clover</b><small id="heroTxt">Level 1 / 5</small></span><span class="up" id="heroUp" hidden>⬆</span></button>
+    <button class="hero" id="heroB"><canvas id="av" width="92" height="92"></canvas><span><b>Captain Bolt</b><small id="heroTxt">Level 1 / 5</small></span><span class="up" id="heroUp" hidden>⬆</span></button>
     <button class="battle" id="goB"><b id="goTxt">▶ Stage 1</b><small id="goSub">Meadow Road</small></button>
   </div>
 </div>
@@ -131,14 +131,14 @@ const BDAY=(()=>{try{return !!(window.GRBirthday&&GRBirthday.isToday())}catch(e)
 const HAT=XMAS?'santa':BDAY?'party':'';
 
 /* ---------- saves: Kids and Grown-up each have their own camp ---------- */
-let WHO='';try{WHO=localStorage.getItem('bubble-squad-who')||''}catch(e){}
+let WHO='';try{WHO=localStorage.getItem('robo-rush-who')||''}catch(e){}
 const KIDS=()=>WHO==='kids';
-const KEY=()=>KIDS()?'bubble-squad-kids':'bubble-squad';
+const KEY=()=>KIDS()?'robo-rush-kids':'robo-rush';
 const fresh=()=>({v:1,stage:1,hero:1,coins:40,wood:60,iron:30,b:{hq:1,camp:1,mill:1,mine:0,lab:0},fog:{},got:{},mt:{mill:Date.now()-27e5,mine:Date.now()},runs:0,wins:0,daily:'',kills:0});
 let S=fresh();
 function load(){S=fresh();try{const v=JSON.parse(localStorage.getItem(KEY())||'null');if(v&&v.v===1){const f=fresh();Object.assign(S,v);S.b=Object.assign(f.b,v.b);S.mt=Object.assign(f.mt,v.mt);S.fog=v.fog||{};S.got=v.got||{}}}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(S))}catch(e){}};
-let MUTE=false;try{MUTE=localStorage.getItem('bubble-squad-mute')==='1'}catch(e){}
+let MUTE=false;try{MUTE=localStorage.getItem('robo-rush-mute')==='1'}catch(e){}
 load();
 
 /* ---------- sound effects ---------- */
@@ -171,11 +171,11 @@ const startN=c=>3+2*c;                   // squad size at the start of a run (Ca
 const fireRate=lab=>1.5*(1+.12*lab);
 const RATE={mill:l=>Math.round(40*l*(KIDS()?1.5:1)),mine:l=>Math.round(20*l*(KIDS()?1.5:1))};
 const BLD={
- hq:{n:'Headquarters',cell:[2,3],e:'🏰',about:'The heart of Camp Clover.'},
- camp:{n:'Blaster Camp',cell:[3,3],e:'⛺',about:'Where the squad trains.'},
+ hq:{n:'Headquarters',cell:[2,3],e:'🏰',about:'The heart of the Scrapyard.'},
+ camp:{n:'Robot Factory',cell:[3,3],e:'🏭',about:'Where new robots are built.'},
  mill:{n:'Lumber Mill',cell:[2,4],e:'🪚',about:'Saws logs into planks.'},
  mine:{n:'Iron Works',cell:[3,5],e:'⛏️',about:'Digs up shiny iron.'},
- lab:{n:'Bubble Lab',cell:[0,2],e:'🧪',about:'Makes the bubble mix stronger.'}};
+ lab:{n:'Laser Lab',cell:[0,2],e:'🔬',about:'Tunes up the lasers.'}};
 const MAXL=10;
 function bCost(k,l){const m={hq:[80,40,1.6],camp:[50,25,1.5],mill:[30,15,1.5],mine:[40,12,1.5],lab:[60,40,1.5]}[k],f=(l?Math.pow(l,m[2]):1)*CM();
   return {w:Math.round(m[0]*f),i:Math.round(m[1]*f)}}
@@ -197,23 +197,23 @@ function bBlock(k){const l=S.b[k];if(l>=MAXL)return 'Top level reached!';if(!cel
   if(k!=='hq'&&l+1>S.b.hq)return `Needs Headquarters level ${l+1}`;const c=bCost(k,l);if(S.wood<c.w)return 'Not enough wood yet';if(S.iron<c.i)return 'Not enough iron yet';return ''}
 function bEffect(k,l){if(l<=0)return 'Not built yet.';switch(k){
  case 'hq':return `Other buildings can go up to level ${l}. ${l>=5?'All the fog can be cleared.':`Fog can be cleared ${Math.floor((l+1)/2)} step${l>=3?'s':''} from camp.`}`;
- case 'camp':return `Captain Clover can reach level ${5*l}. Runs start with a squad of ${startN(l)}.`;
+ case 'camp':return `Captain Bolt can reach level ${5*l}. Runs start with a squad of ${startN(l)}.`;
  case 'mill':return `Makes ${RATE.mill(l)} wood an hour (holds 4 hours’ worth).`;
  case 'mine':return `Makes ${RATE.mine(l)} iron an hour (holds 4 hours’ worth).`;
- case 'lab':return `Bubble blasters fire ${12*l}% faster.`}}
+ case 'lab':return `Lasers fire ${12*l}% faster.`}}
 const dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 
 /* ---------- stages ---------- */
 const THEMES=[
- {n:'Meadow Road',g1:'#7ccf5a',g2:'#6cc04b',road:'#ecdcae',edge:'#cdb57d',deco:'tree'},
- {n:'Sunny Sands',g1:'#f0cf7c',g2:'#e6c26a',road:'#f8ead0',edge:'#d9b56c',deco:'cactus'},
- {n:'Pine Hollow',g1:'#4fae6a',g2:'#45a160',road:'#dcd2bd',edge:'#a99d84',deco:'pine'},
- {n:'Candy Hills',g1:'#f6a9ca',g2:'#ef9bbf',road:'#fff2f8',edge:'#e9b9cf',deco:'lolly'},
- {n:'Twilight Trail',g1:'#5d62bb',g2:'#565aae',road:'#cfc9ee',edge:'#9c95cf',deco:'mush'}];
+ {n:'Rusty Road',g1:'#7ccf5a',g2:'#6cc04b',road:'#ecdcae',edge:'#cdb57d',deco:'tree'},
+ {n:'Dusty Dunes',g1:'#f0cf7c',g2:'#e6c26a',road:'#f8ead0',edge:'#d9b56c',deco:'cactus'},
+ {n:'Bolt Forest',g1:'#4fae6a',g2:'#45a160',road:'#dcd2bd',edge:'#a99d84',deco:'pine'},
+ {n:'Neon Hills',g1:'#f6a9ca',g2:'#ef9bbf',road:'#fff2f8',edge:'#e9b9cf',deco:'lolly'},
+ {n:'Moonlight Works',g1:'#5d62bb',g2:'#565aae',road:'#cfc9ee',edge:'#9c95cf',deco:'mush'}];
 function themeOf(s){const t=THEMES[Math.floor((s-1)/5)%THEMES.length];
   return XMAS?Object.assign({},t,{g1:'#f2f8ff',g2:'#e1ecf9',road:'#d3e3f4',edge:'#a8c0dc',deco:'xtree',n:'❄️ '+t.n}):t}
 const ghp=s=>2.4*Math.pow(1.15,s-1)*(KIDS()?.6:1);
-const BUFFS={rapid:{e:'⚡',n:'Fast bubbles'},power:{e:'💥',n:'Big bubbles'},shield:{e:'🛡️',n:'Bubble shield'},buddies:{e:'➕',n:'More buddies'},wood:{e:'🪵',n:'Wood'},iron:{e:'🔩',n:'Iron'}};
+const BUFFS={rapid:{e:'⚡',n:'Rapid fire'},power:{e:'💥',n:'Mega laser'},shield:{e:'🛡️',n:'Force field'},buddies:{e:'➕',n:'More robots'},wood:{e:'🪵',n:'Wood'},iron:{e:'🔩',n:'Iron'}};
 function makeStage(s){
   const K=KIDS(),r=rng(s*7919+(K?13:0)),E=[],gh=ghp(s),L=760+35*Math.min(s,16);let pid=0;
   const add=o=>{E.push(o);return o};
@@ -259,9 +259,9 @@ function giveBuff(R,b){const s=R.s;
   else if(b==='iron'){const k=10+3*s;R.loot.i+=k;floatTxt(R,'🔩+'+k,R.sx,R.d+10,'#5a6b80')}
   SFX.buff()}
 function killE(R,e){e.dead=true;
-  if(e.k==='z'){R.kills++;burst(R,e.x,e.y,'#bfefff',e.big?10:5);R.P.push({x:e.x,y:e.y,vx:0,vy:10,t:0,life:1,kind:'h',col:'#ff7aa8',r:2});SFX.pop()}
+  if(e.k==='z'){R.kills++;burst(R,e.x,e.y,'#ffd23f',e.big?10:5);R.P.push({x:e.x,y:e.y,vx:(Math.random()-.5)*10,vy:10,t:0,life:1,kind:'h',col:'#9aa4b5',r:2});SFX.pop()}
   else if(e.k==='b'){burst(R,e.x,e.y,XMAS?'#ff5a5a':'#b07a43',10,'s');giveBuff(R,e.buff)}
-  else if(e.k==='boss'){burst(R,e.x,e.y,'#bfefff',40);for(let i=0;i<6;i++)R.P.push({x:e.x+(Math.random()-.5)*20,y:e.y,vx:(Math.random()-.5)*10,vy:12+Math.random()*8,t:0,life:1.4,kind:'h',col:'#ff7aa8',r:3})}}
+  else if(e.k==='boss'){burst(R,e.x,e.y,'#ffd23f',40);for(let i=0;i<8;i++)R.P.push({x:e.x+(Math.random()-.5)*20,y:e.y,vx:(Math.random()-.5)*16,vy:12+Math.random()*8,t:0,life:1.4,kind:'h',col:i%2?'#9aa4b5':'#ffd23f',r:3})}}
 function stepRun(R,dt,bot){
   if(R.state!=='play')return;
   R.t+=dt;for(const k in R.buffs){R.buffs[k]-=dt;if(R.buffs[k]<=0)delete R.buffs[k]}
@@ -273,11 +273,11 @@ function stepRun(R,dt,bot){
   for(const e of R.E){if(e.dead)continue;const rel=e.y-R.d;if(e.fl>0)e.fl-=dt;
     if(e.k==='z'&&rel<VIEW){e.y-=walk*(e.big?.75:1)*dt;e.x+=clamp(R.sx-e.x,-1,1)*home*dt}
     else if(e.k==='boss'&&bossIn){if(!R.bossSeen){R.bossSeen=true;SFX.boss()}e.y=Math.max(R.d+r*.6+9,e.y-(K?4:6)*dt);e.x+=clamp(R.sx-e.x,-1,1)*5*dt}}
-  // bubble blasters
+  // lasers
   const n=R.n,rf=R.buffs.rapid?2:1,pf=R.buffs.power?2:1,k=Math.min(n,8),total=n*R.rate*rf,iv=Math.max(1/9,k/total),bd=R.dmg*pf*total*iv/k;
   R.cool-=dt;let guard=0;
   while(n>0&&R.cool<=0&&guard++<20){R.cool+=iv;for(let j=0;j<k;j++)R.bul.push({x:R.sx+FORM[j].x,y:R.d+2-FORM[j].y,dmg:bd,big:pf>1})}
-  // bubbles fly and pop things
+  // lasers fly and zap things
   for(const b of R.bul){const ny=b.y+BSPD*dt;let hit=null;
     for(const e of R.E){if(e.dead||e.y<b.y-2||e.y>ny+1.5)continue;if(Math.abs(e.x-b.x)>e.hw)continue;if(!hit||e.y<hit.y)hit=e}
     if(hit){b.dead=true;hit.fl=.08;
@@ -289,7 +289,7 @@ function stepRun(R,dt,bot){
   const passed={};
   for(const e of R.E){if(e.dead)continue;const rel=e.y-R.d,dx=Math.abs(e.x-R.sx);
     if(e.k==='z'&&rel<r*.6&&rel>-r&&dx<r*.9+e.hw){e.dead=true;
-      if(R.buffs.shield){burst(R,e.x,e.y,'#bfefff',5);R.kills++;SFX.pop()}else{R.n=Math.max(0,R.n-e.str);burst(R,e.x,e.y,'#9be07a',6,'s');R.shake=.15;SFX.bump();floatTxt(R,'-'+e.str,R.sx,R.d+6,'#ff5a5a')}}
+      if(R.buffs.shield){burst(R,e.x,e.y,'#ffd23f',5);R.kills++;SFX.pop()}else{R.n=Math.max(0,R.n-e.str);burst(R,e.x,e.y,'#e39a4a',6,'s');R.shake=.15;SFX.bump();floatTxt(R,'-'+e.str,R.sx,R.d+6,'#ff5a5a')}}
     else if(e.k==='b'&&rel<r*.5&&rel>-r&&dx<r*.8+e.hw){e.dead=true;const l=K?1:3;R.n=Math.max(0,R.n-l);burst(R,e.x,e.y,'#b07a43',8,'s');R.shake=.2;SFX.bump();floatTxt(R,'-'+l,R.sx,R.d+6,'#ff5a5a')}
     else if(e.k==='g'&&rel<=0&&!passed[e.pair]){passed[e.pair]=1;const pair=R.E.filter(o=>o.pair===e.pair&&!o.dead),g=pair.find(o=>Math.abs(R.sx-o.x)<=o.hw);pair.forEach(o=>o.dead=true);if(g)applyGate(R,g)}
     else if(e.k==='boss'&&rel<r*.6+10&&dx<r+12){R.eat+=(K?3:6)*dt;while(R.eat>=1){R.eat-=1;R.n=Math.max(0,R.n-1);R.shake=.12;SFX.bump()}}
@@ -297,7 +297,7 @@ function stepRun(R,dt,bot){
   if(R.E.length>60&&R.t%2<dt)R.E=R.E.filter(e=>!e.dead||e===R.boss);
   R.maxN=Math.max(R.maxN,R.n);
   if(R.boss.dead){R.state='won';return}
-  if(R.n<=0){if(K&&!R.saved){R.saved=true;R.n=5;floatTxt(R,'Up again!',R.sx,R.d+10,'#3aa0ff');SFX.buff()}else R.state='lost'}}
+  if(R.n<=0){if(K&&!R.saved){R.saved=true;R.n=5;floatTxt(R,'Rebooted!',R.sx,R.d+10,'#3aa0ff');SFX.buff()}else R.state='lost'}}
 function rewards(R){const s=R.s,won=R.state==='won',p=won?1:Math.min(1,R.d/R.L);
   let c=20+10*s+Math.floor(R.kills/2)+(won?Math.min(60,Math.floor(R.n/2)):0),w=15+6*s,i=8+4*s;
   if(!won){const f=.45*Math.max(.3,p);c=Math.round(c*f);w=Math.round(w*f);i=Math.round(i*f)}
@@ -318,41 +318,55 @@ function ell(c,x,y,a,b){c.beginPath();c.ellipse(x,y,Math.max(.1,a),Math.max(.1,b
 function hat(c,x,y,s,kind){if(kind==='santa'){c.fillStyle='#e63946';c.beginPath();c.moveTo(x-s*.42,y);c.quadraticCurveTo(x,y-s*.9,x+s*.5,y-s*.55);c.lineTo(x+s*.4,y);c.closePath();c.fill();
     c.fillStyle='#fff';rr(c,x-s*.46,y-s*.12,s*.92,s*.2,s*.1);c.fill();ell(c,x+s*.52,y-s*.55,s*.13,s*.13);c.fill()}
   else if(kind==='party'){c.fillStyle='#ff7ab6';c.beginPath();c.moveTo(x-s*.3,y);c.lineTo(x,y-s*.85);c.lineTo(x+s*.3,y);c.closePath();c.fill();c.strokeStyle='#ffe066';c.lineWidth=s*.08;c.beginPath();c.moveTo(x-s*.2,y-s*.25);c.lineTo(x+s*.15,y-s*.35);c.moveTo(x-s*.1,y-s*.55);c.lineTo(x+s*.08,y-s*.6);c.stroke();c.fillStyle='#ffe066';ell(c,x,y-s*.86,s*.11,s*.11);c.fill()}}
-/* a squad buddy, seen from behind as they run up the road */
-function buddy(c,x,y,s,lead,t){const b=Math.sin(t)*s*.06;y+=b;
+/* a squad robot, seen from behind as it rolls up the road */
+function buddy(c,x,y,s,lead,t){const b=Math.sin(t)*s*.05;y+=b;
   c.fillStyle='#0002';ell(c,x,y+s*.48-b,s*.38,s*.12);c.fill();
-  if(lead){c.fillStyle='#e63946';c.beginPath();c.moveTo(x-s*.32,y-s*.05);c.lineTo(x+s*.32,y-s*.05);c.lineTo(x+s*.42+Math.sin(t*1.3)*s*.05,y+s*.5);c.lineTo(x-s*.42,y+s*.5);c.closePath();c.fill()}
-  c.fillStyle=lead?'#ffb81c':'#2f7de1';ell(c,x,y+s*.18,s*.32,s*.3);c.fill();
-  c.fillStyle='#bfefff';rr(c,x-s*.16,y+s*.02,s*.32,s*.34,s*.1);c.fill();c.strokeStyle='#3aa0ff';c.lineWidth=s*.05;c.stroke();
-  c.fillStyle='#fff';ell(c,x-s*.04,y+s*.12,s*.05,s*.05);c.fill();
-  c.fillStyle=lead?'#ffd23f':'#58a8ff';ell(c,x,y-s*.2,s*.27,s*.25);c.fill();
-  c.fillStyle='#ffffff66';ell(c,x-s*.09,y-s*.29,s*.08,s*.05);c.fill();
-  c.strokeStyle='#7d8aa6';c.lineWidth=s*.11;c.lineCap='round';c.beginPath();c.moveTo(x+s*.3,y+s*.15);c.lineTo(x+s*.34,y-s*.32);c.stroke();
-  c.fillStyle='#bfefff';ell(c,x+s*.34,y-s*.38,s*.08,s*.08);c.fill();
-  if(HAT)hat(c,x,y-s*.36,s*.62,HAT);
-  if(lead){c.fillStyle='#fff';c.font=`800 ${s*.26}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillText('★',x,y-s*.2)}}
-/* a Gloomie: a sleepy, wobbly sprout creature that only wants a hug */
-function gloomie(c,x,y,s,t,fl,big,boss){const w=Math.sin(t*3)*s*.04,lean=Math.sin(t*2.2)*.08;
+  const main=lead?'#ff8a1f':'#3a8dde',dark=lead?'#c45f00':'#2463a8';
+  // wheels
+  c.fillStyle='#39404f';rr(c,x-s*.34,y+s*.3,s*.18,s*.2,s*.06);c.fill();rr(c,x+s*.16,y+s*.3,s*.18,s*.2,s*.06);c.fill();
+  // body with a little battery pack
+  c.fillStyle=main;rr(c,x-s*.3,y-s*.02,s*.6,s*.42,s*.1);c.fill();c.strokeStyle=dark;c.lineWidth=s*.04;c.stroke();
+  c.fillStyle='#cfd8e6';rr(c,x-s*.14,y+s*.06,s*.28,s*.22,s*.05);c.fill();
+  c.fillStyle=lead?'#ffd23f':'#5df08a';c.fillRect(x-s*.09,y+s*.11,s*.18*(.5+.5*Math.abs(Math.sin(t*.3))),s*.06);
+  // head
+  c.fillStyle='#dfe6f0';rr(c,x-s*.24,y-s*.38,s*.48,s*.34,s*.12);c.fill();c.strokeStyle='#8a96aa';c.lineWidth=s*.035;c.stroke();
+  // antenna with a blinking light
+  c.strokeStyle='#8a96aa';c.lineWidth=s*.05;c.beginPath();c.moveTo(x,y-s*.38);c.lineTo(x,y-s*.52);c.stroke();
+  c.fillStyle=(Math.sin(t*.5)>0)?(lead?'#ffd23f':'#ff5a5a'):(lead?'#ffb81c':'#b03a3a');ell(c,x,y-s*.55,s*.07,s*.07);c.fill();
+  // laser arm
+  c.strokeStyle='#5d6880';c.lineWidth=s*.12;c.lineCap='round';c.beginPath();c.moveTo(x+s*.3,y+s*.12);c.lineTo(x+s*.36,y-s*.3);c.stroke();
+  c.fillStyle='#7fe3ff';ell(c,x+s*.36,y-s*.36,s*.06,s*.06);c.fill();
+  if(HAT)hat(c,x-s*.04,y-s*.36,s*.62,HAT);
+  if(lead){c.fillStyle=dark;c.font=`800 ${s*.24}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillText('★',x,y-s*.2)}}
+/* a Junkbot: a clanky, wobbly bucket of spare parts with mismatched eyes. Zapped, it falls apart into gears. */
+function gloomie(c,x,y,s,t,fl,big,boss){const w=Math.sin(t*3)*s*.04,lean=Math.sin(t*2.2)*.07;
   c.save();c.translate(x,y);c.rotate(lean);
-  c.fillStyle='#0002';ell(c,0,s*.48,s*.36,s*.1);c.fill();
-  const body=fl>0?(boss?'#d6f2b0':'#d9f7c9'):boss?'#a6d86b':big?'#7fc98a':'#9be07a',dk=boss?'#6f9e3e':big?'#4f9a5c':'#64ad4a';
-  c.fillStyle=body;c.strokeStyle=dk;c.lineWidth=s*.05;
-  c.beginPath();c.moveTo(-s*.36,s*.45);c.quadraticCurveTo(-s*.46,-s*.35,0,-s*.42-w);c.quadraticCurveTo(s*.46,-s*.35,s*.36,s*.45);c.quadraticCurveTo(0,s*.55,-s*.36,s*.45);c.fill();c.stroke();
-  // little arms reaching for a hug
-  c.lineCap='round';c.strokeStyle=body;c.lineWidth=s*.13;c.beginPath();c.moveTo(-s*.34,s*.05);c.lineTo(-s*.52,s*.22+w);c.moveTo(s*.34,s*.05);c.lineTo(s*.52,s*.22-w);c.stroke();
-  // sprout
-  c.strokeStyle=dk;c.lineWidth=s*.05;c.beginPath();c.moveTo(0,-s*.42);c.lineTo(0,-s*.56);c.stroke();
-  c.fillStyle='#5fbf4a';ell(c,-s*.08,-s*.58,s*.09,s*.05);c.fill();ell(c,s*.08,-s*.6,s*.09,s*.05);c.fill();
-  // sleepy eyes, one bigger than the other
-  c.fillStyle='#fff';ell(c,-s*.14,-s*.12,s*.12,s*.13);c.fill();ell(c,s*.15,-s*.1,s*.09,s*.1);c.fill();
-  c.fillStyle=INK;ell(c,-s*.13,-s*.09,s*.05,s*.06);c.fill();ell(c,s*.15,-s*.08,s*.04,s*.05);c.fill();
-  c.fillStyle=body;c.fillRect(-s*.27,-s*.27,s*.25,s*.11);c.fillRect(s*.05,-s*.22,s*.2,s*.08);
-  c.strokeStyle=dk;c.lineWidth=s*.035;c.beginPath();c.moveTo(-s*.26,-s*.16);c.lineTo(-s*.02,-s*.16);c.moveTo(s*.06,-s*.14);c.lineTo(s*.24,-s*.14);c.stroke();
-  c.fillStyle='#ff9fb3aa';ell(c,-s*.24,s*.04,s*.06,s*.04);c.fill();ell(c,s*.24,s*.05,s*.06,s*.04);c.fill();
-  c.fillStyle='#5a3a4a';ell(c,0,s*.1,s*.05,s*.06+Math.abs(w)*.5);c.fill();
-  if(boss){c.fillStyle='#ffd23f';c.strokeStyle='#c99a00';c.lineWidth=s*.02;c.beginPath();c.moveTo(-s*.2,-s*.4);c.lineTo(-s*.2,-s*.5);c.lineTo(-s*.1,-s*.45);c.lineTo(0,-s*.55);c.lineTo(s*.1,-s*.45);c.lineTo(s*.2,-s*.5);c.lineTo(s*.2,-s*.4);c.closePath();c.fill();c.stroke()}
-  if(HAT&&(boss||big))hat(c,s*.18,-s*.4,s*.35,HAT);
+  c.fillStyle='#0002';ell(c,0,s*.48,s*.38,s*.1);c.fill();
+  const body=fl>0?'#ffe1c4':boss?'#9a6dd8':big?'#d0763a':'#e39a4a',dk=boss?'#5e3c94':big?'#8f4a1d':'#9c5a22';
+  // legs
+  c.strokeStyle='#5a5f6b';c.lineWidth=s*.08;c.lineCap='round';c.beginPath();c.moveTo(-s*.14,s*.3);c.lineTo(-s*.16,s*.46+w);c.moveTo(s*.14,s*.3);c.lineTo(s*.16,s*.46-w);c.stroke();
+  // bucket body
+  c.fillStyle=body;c.strokeStyle=dk;c.lineWidth=s*.045;c.lineJoin='round';
+  c.beginPath();c.moveTo(-s*.36,-s*.32);c.lineTo(s*.36,-s*.34);c.lineTo(s*.3,s*.34);c.lineTo(-s*.3,s*.36);c.closePath();c.fill();c.stroke();
+  // rivets and a patch
+  c.fillStyle=dk;[[-s*.3,-s*.26],[s*.3,-s*.27],[-s*.25,s*.3],[s*.25,s*.29]].forEach(([a,b])=>{ell(c,a,b,s*.025,s*.025);c.fill()});
+  c.fillStyle='#b9c2cf';c.save();c.rotate(.2);c.fillRect(s*.06,s*.12,s*.16,s*.12);c.restore();
+  // claw arms
+  c.strokeStyle='#7b8496';c.lineWidth=s*.07;c.beginPath();c.moveTo(-s*.35,-s*.02);c.lineTo(-s*.5,s*.16+w);c.moveTo(s*.35,-s*.02);c.lineTo(s*.5,s*.16-w);c.stroke();
+  c.lineWidth=s*.04;c.beginPath();c.arc(-s*.52,s*.22+w,s*.06,-.5,2.5);c.moveTo(s*.58,s*.22-w);c.arc(s*.52,s*.22-w,s*.06,.6,3.6);c.stroke();
+  // spring antenna
+  c.strokeStyle='#7b8496';c.lineWidth=s*.03;c.beginPath();c.moveTo(s*.1,-s*.33);for(let i=1;i<=5;i++)c.lineTo(s*(.1+(i%2?.05:-.05)),-s*(.33+i*.04));c.stroke();
+  c.fillStyle='#ffd23f';ell(c,s*.1,-s*.56+w,s*.05,s*.05);c.fill();
+  // mismatched eyes: one big round lens, one small one
+  c.fillStyle='#fff';c.strokeStyle='#5a5f6b';c.lineWidth=s*.04;ell(c,-s*.13,-s*.1,s*.13,s*.13);c.fill();c.stroke();ell(c,s*.16,-s*.12,s*.08,s*.08);c.fill();c.stroke();
+  c.fillStyle='#24304a';ell(c,-s*.12,-s*.08,s*.055,s*.055);c.fill();ell(c,s*.16,-s*.11,s*.035,s*.035);c.fill();
+  c.fillStyle='#fff';ell(c,-s*.1,-s*.1,s*.02,s*.02);c.fill();
+  // grille mouth, a bit wobbly
+  c.fillStyle='#5a3a2a';rr(c,-s*.12,s*.08,s*.24,s*.08+Math.abs(w)*.6,s*.03);c.fill();c.strokeStyle=body;c.lineWidth=s*.02;c.beginPath();c.moveTo(-s*.04,s*.08);c.lineTo(-s*.04,s*.18);c.moveTo(s*.04,s*.08);c.lineTo(s*.04,s*.18);c.stroke();
+  if(boss){c.fillStyle='#ffd23f';c.strokeStyle='#c99a00';c.lineWidth=s*.02;c.beginPath();c.moveTo(-s*.22,-s*.33);c.lineTo(-s*.22,-s*.44);c.lineTo(-s*.11,-s*.38);c.lineTo(0,-s*.48);c.lineTo(s*.11,-s*.38);c.lineTo(s*.22,-s*.44);c.lineTo(s*.22,-s*.34);c.closePath();c.fill();c.stroke()}
+  if(HAT&&(boss||big))hat(c,-s*.16,-s*.33,s*.35,HAT);
   c.restore()}
+function gear(c,x,y,r,a,col){c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();for(let i=0;i<16;i++){const ang=i*Math.PI/8,rr2=i%2?r*.72:r;c.lineTo(Math.cos(ang)*rr2,Math.sin(ang)*rr2)}c.closePath();c.fill();c.fillStyle='#0004';ell(c,0,0,r*.3,r*.3);c.fill();c.restore()}
 function barrel(c,x,y,s,e,t){c.fillStyle='#0002';ell(c,x,y+s*.45,s*.4,s*.1);c.fill();
   if(XMAS){c.fillStyle=e.fl>0?'#fff':'#e63946';rr(c,x-s*.38,y-s*.32,s*.76,s*.72,s*.08);c.fill();c.fillStyle='#2f9e5b';c.fillRect(x-s*.07,y-s*.32,s*.14,s*.72);c.fillRect(x-s*.38,y-s*.02,s*.76,s*.12);
     c.strokeStyle='#2f9e5b';c.lineWidth=s*.07;ell(c,x-s*.1,y-s*.4,s*.1,s*.07);c.stroke();ell(c,x+s*.1,y-s*.4,s*.1,s*.07);c.stroke()}
@@ -397,13 +411,13 @@ function drawRun(R,now){const c=cx,t=now/1000,U=W/112,Y0=H*.8,th=R.th;
     else if(e.k==='boss')gloomie(c,x,y,32*U,t*.7,e.fl,false,true)}
   // the squad
   const m=Math.min(R.n,SHOW),r=sqR(R.n);
-  if(R.buffs.shield){c.fillStyle='#bfefff44';c.strokeStyle='#7fe3ff';c.lineWidth=2;ell(c,X(R.sx),Y0,(r+3)*U,(r*.8+3)*U);c.fill();c.stroke()}
+  if(R.buffs.shield){c.fillStyle='#7fe3ff33';c.strokeStyle='#3ae0ff';c.lineWidth=2;ell(c,X(R.sx),Y0,(r+3)*U,(r*.8+3)*U);c.fill();c.stroke()}
   for(const i of DRAWORD){if(i>=m)continue;const f=FORM[i];buddy(c,X(R.sx+f.x),Y0+f.y*U,(i?7.5:10)*U,i===0,t*12+i*1.7)}
-  for(const b of R.bul){const x=X(b.x),y=Y(b.y),s=(b.big?1.6:1)*U;c.fillStyle='#e8fbffcc';c.strokeStyle='#5bc8ff';c.lineWidth=1;ell(c,x,y,s,s);c.fill();c.stroke()}
+  c.lineCap='round';for(const b of R.bul){const x=X(b.x),y=Y(b.y),w=(b.big?1.6:1)*U;c.strokeStyle=b.big?'#ff5af0':'#3ae0ff';c.lineWidth=w*1.6;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+5*U);c.stroke();c.strokeStyle='#fff';c.lineWidth=w*.6;c.stroke()}
   for(const p of R.P){const x=X(p.x),y=Y(p.y),a=1-p.t/p.life;c.globalAlpha=Math.max(0,a);
-    if(p.kind==='h'){c.fillStyle=p.col;c.font=`${p.r*3*U}px sans-serif`;c.textAlign='center';c.fillText('♥',x,y)}
+    if(p.kind==='h')gear(c,x,y,p.r*1.3*U,p.t*6,p.col);
     else if(p.kind==='s'){c.fillStyle=p.col;c.fillRect(x-p.r*U/2,y-p.r*U/2,p.r*U,p.r*U)}
-    else{c.strokeStyle=p.col;c.lineWidth=1.5;ell(c,x,y,p.r*U,p.r*U);c.stroke()}}
+    else{c.fillStyle=p.col;ell(c,x,y,p.r*.6*U,p.r*.6*U);c.fill()}}
   c.globalAlpha=1;
   for(const f of R.F){const a=1-f.t/1.1;c.globalAlpha=Math.max(0,a);c.font=`800 ${6*U}px 'Baloo 2',Nunito`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=U*1.2;c.strokeStyle='#fff';c.strokeText(f.txt,X(f.x),Y(f.y)-f.t*30);c.fillStyle=f.col;c.fillText(f.txt,X(f.x),Y(f.y)-f.t*30)}
   c.globalAlpha=1;
@@ -411,8 +425,8 @@ function drawRun(R,now){const c=cx,t=now/1000,U=W/112,Y0=H*.8,th=R.th;
   const tx=X(R.sx),ty=Y0-(r*.7+12)*U,txt=String(R.n);c.font=`800 ${5.4*U}px 'Baloo 2',Nunito`;const tw=c.measureText(txt).width+5*U;
   c.fillStyle='#2f6fde';rr(c,tx-tw/2,ty-3.6*U,tw,7*U,3.5*U);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,tx,ty+.3*U);
   // boss health
-  if(R.bossSeen&&!R.boss.dead){const bw=W*.6,bx=(W-bw)/2,by=46;c.fillStyle='#0006';rr(c,bx,by,bw,12,6);c.fill();c.fillStyle='#9be07a';rr(c,bx,by,bw*Math.max(0,R.boss.hp/R.boss.max),12,6);c.fill();
-    c.font="800 13px Nunito";c.fillStyle='#fff';c.strokeStyle='#0008';c.lineWidth=3;c.textAlign='center';c.strokeText('Big Grumbletop',W/2,by+26);c.fillText('Big Grumbletop',W/2,by+26)}
+  if(R.bossSeen&&!R.boss.dead){const bw=W*.6,bx=(W-bw)/2,by=46;c.fillStyle='#0006';rr(c,bx,by,bw,12,6);c.fill();c.fillStyle='#b48cff';rr(c,bx,by,bw*Math.max(0,R.boss.hp/R.boss.max),12,6);c.fill();
+    c.font="800 13px Nunito";c.fillStyle='#fff';c.strokeStyle='#0008';c.lineWidth=3;c.textAlign='center';c.strokeText('Mega Junker',W/2,by+26);c.fillText('Mega Junker',W/2,by+26)}
   c.restore()}
 function stepFx(R,dt){if(R.shake>0)R.shake-=dt;for(const p of R.P){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95}R.P=R.P.filter(p=>p.t<p.life);if(R.P.length>300)R.P.splice(0,R.P.length-300);for(const f of R.F)f.t+=dt;R.F=R.F.filter(f=>f.t<1.1)}
 
@@ -430,30 +444,34 @@ function building(c,k,l,x,y,T,t){c.save();c.translate(x,y);const s=T/60;c.scale(
     c.fillStyle='#bfefff';c.fillRect(-16,2,7,7);c.fillRect(9,2,7,7);
     c.strokeStyle='#5b4030';c.beginPath();c.moveTo(0,-27);c.lineTo(0,-44);c.stroke();c.fillStyle='#e63946';c.beginPath();c.moveTo(0,-44);c.lineTo(14,-40+Math.sin(t*4)*2);c.lineTo(0,-35);c.fill();
     if(XMAS){c.strokeStyle='#2f9e5b';c.lineWidth=3;ell(c,0,-14,5,5);c.stroke();c.fillStyle='#e63946';ell(c,0,-9,2,2);c.fill()}}
-  else if(k==='camp'){c.fillStyle='#5fae4e';c.beginPath();c.moveTo(-25,21);c.lineTo(0,-22);c.lineTo(25,21);c.closePath();c.fill();c.stroke();
-    c.fillStyle='#3d7d31';c.beginPath();c.moveTo(-8,21);c.lineTo(0,2);c.lineTo(8,21);c.fill();
-    c.fillStyle='#ffd23f';ell(c,0,-6,4,4);c.fill();
-    for(let i=0;i<3;i++){const p=(t*.6+i/3)%1;c.strokeStyle=`rgba(91,200,255,${1-p})`;c.lineWidth=1.5;ell(c,14+i*4,-14-p*24,2+i,2+i);c.stroke()}
-    if(l>=4){c.fillStyle='#fff';ell(c,-20,-6,6,6);c.fill();c.fillStyle='#e63946';ell(c,-20,-6,4,4);c.fill();c.fillStyle='#fff';ell(c,-20,-6,1.6,1.6);c.fill()}}
+  else if(k==='camp'){c.fillStyle='#9aa7ba';c.fillRect(-24,-8,48,30);c.strokeRect(-24,-8,48,30);
+    c.fillStyle='#6d7a90';c.beginPath();c.moveTo(-24,-8);c.lineTo(-24,-20);c.lineTo(-12,-8);c.lineTo(-12,-20);c.lineTo(0,-8);c.lineTo(0,-20);c.lineTo(12,-8);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#5a6474';c.fillRect(14,-30,7,22);c.strokeRect(14,-30,7,22);
+    for(let i=0;i<3;i++){const p=(t*.5+i/3)%1;c.fillStyle=`rgba(220,226,236,${.8-p*.8})`;ell(c,18+p*6,-34-p*18,3+p*5,3+p*4);c.fill()}
+    c.fillStyle='#ffb81c';c.fillRect(-14,6,28,16);c.fillStyle='#24304a';for(let i=0;i<4;i++)c.fillRect(-14,9+i*3.5,28,1.2);
+    c.fillStyle='#3a8dde';rr(c,-20,-2,9,8,2);c.fill();c.fillStyle='#fff';ell(c,-17.5,1.5,1.2,1.2);c.fill();ell(c,-13.5,1.5,1.2,1.2);c.fill();
+    if(l>=4){c.fillStyle='#ff8a1f';rr(c,10,-2,9,8,2);c.fill()}}
   else if(k==='mill'){c.fillStyle='#a0703f';c.fillRect(-20,-8,32,30);c.strokeRect(-20,-8,32,30);c.fillStyle='#6b4226';c.beginPath();c.moveTo(-24,-7);c.lineTo(-4,-24);c.lineTo(16,-7);c.fill();
     c.save();c.translate(16,4);c.rotate(t*3);c.fillStyle='#c8d0dc';c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,rr2=i%2?9:11;c.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}c.fill();c.fillStyle='#7d8aa6';ell(c,0,0,3,3);c.fill();c.restore();
     c.fillStyle='#b07a43';[[-14,20],[-6,20],[-10,14]].forEach(([a,b])=>{ell(c,a,b,4.5,4.5);c.fill();c.stroke()})}
   else if(k==='mine'){c.fillStyle='#8f98a8';c.beginPath();c.moveTo(-26,22);c.quadraticCurveTo(-24,-26,0,-24);c.quadraticCurveTo(24,-26,26,22);c.closePath();c.fill();c.stroke();
     c.fillStyle='#2c2f3a';c.beginPath();c.moveTo(-10,22);c.lineTo(-10,4);c.arc(0,4,10,Math.PI,0);c.lineTo(10,22);c.fill();
     c.fillStyle='#e67e22';c.fillRect(6,10,16,9);c.fillStyle='#5b6474';ell(c,10,10,3,2.5);c.fill();ell(c,16,9,3,2.5);c.fill();c.fillStyle='#333';ell(c,9,20,2.5,2.5);c.fill();ell(c,19,20,2.5,2.5);c.fill()}
-  else if(k==='lab'){c.fillStyle='#e8f4ff';c.beginPath();c.moveTo(-24,20);c.lineTo(-24,4);c.arc(0,4,24,Math.PI,0);c.lineTo(24,20);c.closePath();c.fill();c.stroke();
-    c.fillStyle='#9b7bff';ell(c,0,0,8,8);c.fill();c.fillStyle='#fff8';ell(c,-3,-3,3,2);c.fill();
-    for(let i=0;i<4;i++){const p=(t*.5+i/4)%1;c.strokeStyle=`rgba(155,123,255,${1-p})`;c.lineWidth=1.5;ell(c,Math.sin(i*2+t)*10,-20-p*26,2+i*.6,2+i*.6);c.stroke()}}
+  else if(k==='lab'){c.fillStyle='#e8eef8';c.beginPath();c.moveTo(-24,20);c.lineTo(-24,4);c.arc(0,4,24,Math.PI,0);c.lineTo(24,20);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#24304a';c.beginPath();c.moveTo(-6,-19);c.lineTo(6,-19);c.lineTo(4,-8);c.lineTo(-4,-8);c.fill();
+    c.fillStyle='#5d6880';ell(c,0,-20,7,4);c.fill();
+    const on=(t*2)%2<1.4;if(on){c.strokeStyle='#ff5af0';c.lineWidth=3;c.beginPath();c.moveTo(0,-22);c.lineTo(0,-60);c.stroke();c.strokeStyle='#fff';c.lineWidth=1;c.stroke()}
+    c.fillStyle='#3ae0ff';rr(c,-10,4,20,10,3);c.fill();c.fillStyle='#fff8';c.fillRect(-8,6,6,2)}
   c.restore()}
 function drawCamp(now){const c=cx,t=now/1000,{T,ox,oy}=layout();
   c.fillStyle=XMAS?'#dfeaf7':'#5fae4e';c.fillRect(0,0,W,H);
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const px=ox+x*T,py=oy+y*T;
     c.fillStyle=XMAS?((x+y)%2?'#eef5ff':'#e4eefb'):((x+y)%2?'#86d462':'#7ccb58');c.fillRect(px,py,T,T)}
   // dirt paths round the middle of camp
-  c.fillStyle=XMAS?'#cfdcec':'#e3cf9e';rr(c,ox+1.75*T,oy+2.75*T,2.5*T,2.5*T,T*.4);c.fill();
+  c.fillStyle=XMAS?'#cfdcec':'#c9c2b4';rr(c,ox+1.75*T,oy+2.75*T,2.5*T,2.5*T,T*.4);c.fill();
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(!cellClear(x,y))continue;const px=ox+x*T+T/2,py=oy+y*T+T/2,k=bAt(x,y);
     if(k){building(c,k,S.b[k],px,py,T,t);continue}
-    if(x===3&&y===4){if(XMAS)deco(c,'xtree',px,py,T*.8,t);else{c.fillStyle='#8a5a2b';c.fillRect(px-T*.2,py+T*.1,T*.4,T*.07);c.fillStyle='#ff9f1c';ell(c,px,py,T*.1,T*.16+Math.sin(t*8)*T*.02);c.fill();c.fillStyle='#ffd23f';ell(c,px,py+T*.04,T*.05,T*.08);c.fill()}continue}
+    if(x===3&&y===4){if(XMAS)deco(c,'xtree',px,py,T*.8,t);else{c.fillStyle='#8f98a8';ell(c,px,py+T*.14,T*.3,T*.12);c.fill();gear(c,px-T*.08,py,T*.14,t,'#b9c2cf');gear(c,px+T*.12,py+T*.06,T*.09,-t*1.5,'#ffb81c');c.fillStyle='#e39a4a';c.fillRect(px+T*.05,py-T*.12,T*.06,T*.16)}continue}
     const lo=loot(x,y);if(!lo)continue;const ok=ready(x,y);
     if(lo.k==='wood'){if(ok){deco(c,XMAS?'xtree':'tree',px-T*.16,py-T*.02,T*.5,t);deco(c,XMAS?'xtree':'tree',px+T*.18,py+T*.08,T*.42,t)}else{c.fillStyle='#a0703f';ell(c,px,py+T*.1,T*.12,T*.06);c.fill()}}
     else if(lo.k==='iron'){c.fillStyle='#8f98a8';c.strokeStyle='#5b6474';c.lineWidth=1.5;const sc=ok?1:.5;ell(c,px-T*.08,py+T*.06,T*.2*sc,T*.15*sc);c.fill();c.stroke();if(ok){ell(c,px+T*.14,py+T*.12,T*.13,T*.1);c.fill();c.stroke();c.fillStyle='#e67e22';ell(c,px-T*.12,py+T*.03,T*.03,T*.03);c.fill();ell(c,px,py+T*.08,T*.025,T*.025);c.fill()}}
@@ -481,16 +499,15 @@ function drawCamp(now){const c=cx,t=now/1000,{T,ox,oy}=layout();
   c.globalAlpha=1;fly=fly.filter(f=>now-f.t0<900)}
 function giftBox(){const s=Math.max(40,Math.min(54,W*.12));return {x:s*.75,y:s*.75,s}}
 function drawAvatar(){const a=$('av'),c=a.getContext('2d'),s=a.width;c.clearRect(0,0,s,s);
-  // Captain Clover, facing you
-  c.fillStyle='#e63946';c.beginPath();c.moveTo(s*.28,s*.62);c.lineTo(s*.72,s*.62);c.lineTo(s*.8,s);c.lineTo(s*.2,s);c.fill();
-  c.fillStyle='#ffb81c';ell(c,s*.5,s*.92,s*.26,s*.2);c.fill();
-  c.fillStyle='#ffd9b3';ell(c,s*.5,s*.5,s*.24,s*.23);c.fill();
-  c.fillStyle='#ffd23f';c.beginPath();c.ellipse(s*.5,s*.42,s*.27,s*.2,0,Math.PI,0);c.fill();c.fillRect(s*.23,s*.4,s*.54,s*.06);
-  c.fillStyle='#fff';c.font=`800 ${s*.14}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillText('★',s*.5,s*.32);
-  c.fillStyle=INK;ell(c,s*.41,s*.53,s*.035,s*.045);c.fill();ell(c,s*.59,s*.53,s*.035,s*.045);c.fill();
-  c.fillStyle='#ff9fb3';ell(c,s*.35,s*.6,s*.04,s*.025);c.fill();ell(c,s*.65,s*.6,s*.04,s*.025);c.fill();
-  c.strokeStyle=INK;c.lineWidth=s*.025;c.beginPath();c.arc(s*.5,s*.6,s*.06,.2,Math.PI-.2);c.stroke();
-  if(HAT)hat(c,s*.5,s*.24,s*.5,HAT)}
+  // Captain Bolt, facing you
+  c.fillStyle='#ff8a1f';rr(c,s*.24,s*.66,s*.52,s*.4,s*.08);c.fill();c.fillStyle='#ffd23f';c.font=`800 ${s*.18}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillText('★',s*.5,s*.82);
+  c.strokeStyle='#8a96aa';c.lineWidth=s*.04;c.beginPath();c.moveTo(s*.5,s*.24);c.lineTo(s*.5,s*.12);c.stroke();c.fillStyle='#ffd23f';ell(c,s*.5,s*.1,s*.05,s*.05);c.fill();
+  c.fillStyle='#dfe6f0';rr(c,s*.2,s*.24,s*.6,s*.42,s*.14);c.fill();c.strokeStyle='#8a96aa';c.lineWidth=s*.03;c.stroke();
+  c.fillStyle='#24304a';rr(c,s*.27,s*.33,s*.46,s*.2,s*.08);c.fill();
+  c.fillStyle='#3ae0ff';ell(c,s*.39,s*.43,s*.05,s*.06);c.fill();ell(c,s*.61,s*.43,s*.05,s*.06);c.fill();
+  c.fillStyle='#ff9fb3';ell(c,s*.3,s*.59,s*.04,s*.025);c.fill();ell(c,s*.7,s*.59,s*.04,s*.025);c.fill();
+  c.strokeStyle='#24304a';c.lineWidth=s*.025;c.beginPath();c.arc(s*.5,s*.56,s*.05,.2,Math.PI-.2);c.stroke();
+  if(HAT)hat(c,s*.5,s*.27,s*.5,HAT)}
 
 /* ---------- screens ---------- */
 let mode='camp';   // camp | run
@@ -511,12 +528,12 @@ function openBuilding(k){const B=BLD[k],l=S.b[k],why=bBlock(k),c=bCost(k,l);
   $('xB').onclick=closeCard;if($('upB'))$('upB').onclick=()=>{if(bBlock(k))return;if(k==='mill'||k==='mine'){collect(k,true);if(!l)S.mt[k]=Date.now()}
     S.wood-=c.w;S.iron-=c.i;S.b[k]++;save();SFX.build();hud();closeCard();
     const {T,ox,oy}=layout();fly.push({txt:l?`Level ${S.b[k]}!`:'Built!',x:ox+B.cell[0]*T+T/2,y:oy+B.cell[1]*T,t0:performance.now(),col:'#17803d'});
-    if(k==='camp')toast(`Captain Clover can now reach level ${heroCap()}!`);else if(k==='hq')toast(`Headquarters level ${S.b.hq}!`)}}
+    if(k==='camp')toast(`Captain Bolt can now reach level ${heroCap()}!`);else if(k==='hq')toast(`Headquarters level ${S.b.hq}!`)}}
 function openHero(){const L=S.hero,cap=heroCap(),c=heroCost(L),max=L>=cap;
-  card(`<div class="em">🫧</div><h2>Captain Clover</h2><p>Level <b>${L}</b> of ${cap}</p>
-   <div class="how"><div>💥 Bubble power: <b>${heroDmg(L).toFixed(2)}</b>${max?'':` → <b>${heroDmg(L+1).toFixed(2)}</b>`}</div><div>👥 Squad at the start: <b>${startN(S.b.camp)}</b></div><div>⚡ Bubbles a second: <b>${fireRate(S.b.lab).toFixed(1)}</b> each</div></div>
-   ${max?`<p class="why">Upgrade the Blaster Camp to go past level ${cap}.</p>`:`<div class="cost"><span class="${S.coins>=c?'yes':'no'}">🪙 ${fmt(c)}</span></div>`}
-   <div class="row">${max?`<button class="btn ok" id="campB">⛺ Blaster Camp</button>`:`<button class="btn ok" id="upB" ${S.coins>=c?'':'disabled'}>⬆ Level up</button>`}<button class="btn alt" id="xB">Close</button></div>`);
+  card(`<div class="em">🤖</div><h2>Captain Bolt</h2><p>Level <b>${L}</b> of ${cap}</p>
+   <div class="how"><div>💥 Laser power: <b>${heroDmg(L).toFixed(2)}</b>${max?'':` → <b>${heroDmg(L+1).toFixed(2)}</b>`}</div><div>👥 Squad at the start: <b>${startN(S.b.camp)}</b></div><div>⚡ Shots a second: <b>${fireRate(S.b.lab).toFixed(1)}</b> each</div></div>
+   ${max?`<p class="why">Upgrade the Robot Factory to go past level ${cap}.</p>`:`<div class="cost"><span class="${S.coins>=c?'yes':'no'}">🪙 ${fmt(c)}</span></div>`}
+   <div class="row">${max?`<button class="btn ok" id="campB">🏭 Robot Factory</button>`:`<button class="btn ok" id="upB" ${S.coins>=c?'':'disabled'}>⬆ Level up</button>`}<button class="btn alt" id="xB">Close</button></div>`);
   $('xB').onclick=closeCard;
   if($('campB'))$('campB').onclick=()=>openBuilding('camp');
   if($('upB'))$('upB').onclick=()=>{if(S.coins<c||S.hero>=heroCap())return;S.coins-=c;S.hero++;save();SFX.build();hud();drawAvatar();openHero()}}
@@ -532,7 +549,7 @@ function collect(k,quiet){const n=stored(k);if(n<1)return 0;S[k==='mill'?'wood':
   if(!quiet){const {T,ox,oy}=layout(),[x,y]=BLD[k].cell;fly.push({txt:(k==='mill'?'🪵 +':'🔩 +')+n,x:ox+x*T+T/2,y:oy+y*T,t0:performance.now()});bump(k==='mill'?'pW':'pI');SFX.coin()}return n}
 function campTap(px,py){const g=giftBox();
   if(S.daily!==dayKey()&&Math.hypot(px-g.x,py-g.y)<g.s*.7){const c=40+8*S.stage,w=40+5*S.stage,i=20+3*S.stage;S.daily=dayKey();S.coins+=c;S.wood+=w;S.iron+=i;save();hud();SFX.win();
-    card(`<div class="em">🎁</div><h2>Daily gift!</h2><p>Thanks for visiting Camp Clover today.</p><div class="cost"><span>🪙 +${c}</span><span>🪵 +${w}</span><span>🔩 +${i}</span></div><p>Come back tomorrow for another one.</p><button class="btn ok" id="xB">Thanks!</button>`);$('xB').onclick=closeCard;return}
+    card(`<div class="em">🎁</div><h2>Daily gift!</h2><p>Thanks for visiting the Scrapyard today.</p><div class="cost"><span>🪙 +${c}</span><span>🪵 +${w}</span><span>🔩 +${i}</span></div><p>Come back tomorrow for another one.</p><button class="btn ok" id="xB">Thanks!</button>`);$('xB').onclick=closeCard;return}
   const {T,ox,oy}=layout(),x=Math.floor((px-ox)/T),y=Math.floor((py-oy)/T);if(!inG(x,y))return;
   if(!cellClear(x,y)){if(fogNear(x,y))openFog(x,y);else toast('Clear the fog closer to camp first');return}
   const k=bAt(x,y);if(k){if((k==='mill'||k==='mine')&&stored(k)>=1){collect(k);return}SFX.tap();openBuilding(k);return}
@@ -543,7 +560,7 @@ function campTap(px,py){const g=giftBox();
 function setMode(m){mode=m;$('bar').hidden=m!=='camp';$('hud').hidden=m!=='run';$('menuB').textContent=m==='run'?'❚❚':'⚙️';$('menuB').setAttribute('aria-label',m==='run'?'Pause':'Settings');requestAnimationFrame(()=>{resize()})}
 function startRun(){AC();R=newRun(S.stage);setMode('run');$('stTxt').textContent=`Stage ${R.s}`;
   const tips=S.runs<3||KIDS();
-  card(`<h2>Stage ${R.s}</h2><p><b>${R.th.n}</b></p>${tips?`<div class="how"><div>👆 <b>Hold and drag</b> to steer the squad.</div><div>🔵 Go through <b>blue gates</b> to grow your squad. Bubbles make gate numbers go up!</div><div>🛢️ Pop <b>barrels</b> for power-ups.</div><div>🌱 Pop the Gloomies before they reach you, then beat <b>Big Grumbletop</b>.</div></div>`:`<p>Squad of ${R.n} · Bubble power ${heroDmg(S.hero).toFixed(2)}</p>`}
+  card(`<h2>Stage ${R.s}</h2><p><b>${R.th.n}</b></p>${tips?`<div class="how"><div>👆 <b>Hold and drag</b> to steer the squad.</div><div>🔵 Go through <b>blue gates</b> to get more robots. Lasers make gate numbers go up!</div><div>🛢️ Zap <b>barrels</b> for power-ups.</div><div>🤖 Zap the Junkbots before they bump you, then beat <b>Mega Junker</b>.</div></div>`:`<p>Squad of ${R.n} · Bubble power ${heroDmg(S.hero).toFixed(2)}</p>`}
    <div class="row"><button class="btn go" id="goR">▶ Go!</button><button class="btn alt" id="bkR">🏕️ Camp</button></div>`);
   $('goR').onclick=()=>{closeCard();R.state='play'};$('bkR').onclick=()=>{closeCard();R=null;setMode('camp')}}
 function pause(){if(!R||R.state!=='play')return;R.state='pause';
@@ -555,19 +572,19 @@ function endRun(){const won=R.state==='won',rw=rewards(R),s=R.s;S.runs++;S.kills
   window.GRStats&&GRStats.round({score:s,won,label:`Stage ${s}${won?' cleared':''}`});
   if(won){SFX.win();if(BDAY&&window.GRBirthday)GRBirthday.confetti(2500)}else SFX.lose();
   const canHero=S.hero<heroCap()&&S.coins>=heroCost(S.hero),canB=Object.keys(BLD).some(k=>!bBlock(k));
-  card(`<div class="em">${won?'🏆':'😴'}</div><h2>${won?`Stage ${s} cleared!`:'The squad needs a nap!'}</h2>
-   <p>${won?`Big Grumbletop is all hugged out. ${R.kills} Gloomies popped!`:`You got ${Math.round(100*Math.min(1,R.d/R.L))}% of the way. ${R.kills} Gloomies popped.`}</p>
+  card(`<div class="em">${won?'🏆':'🪫'}</div><h2>${won?`Stage ${s} cleared!`:'Out of battery!'}</h2>
+   <p>${won?`Mega Junker is in pieces! ${R.kills} Junkbots zapped!`:`You got ${Math.round(100*Math.min(1,R.d/R.L))}% of the way. ${R.kills} Junkbots zapped.`}</p>
    <div class="cost"><span>🪙 +${rw.c}</span><span>🪵 +${rw.w}</span><span>🔩 +${rw.i}</span></div>
-   ${!won&&(canHero||canB)?'<p><b>Tip:</b> upgrade Captain Clover or your camp, then try again.</p>':''}
+   ${!won&&(canHero||canB)?'<p><b>Tip:</b> upgrade Captain Bolt or your camp, then try again.</p>':''}
    <div class="row">${won?`<button class="btn go" id="nx">▶ Stage ${s+1}</button>`:`<button class="btn go" id="nx">↻ Try again</button>`}<button class="btn ${won?'alt':'ok'}" id="cp">🏕️ Camp${canHero||canB?' ⬆':''}</button></div>`);
   $('nx').onclick=()=>{closeCard();startRun()};$('cp').onclick=()=>{closeCard();R=null;setMode('camp');hud()};hud()}
-function setMute(m){MUTE=m;try{localStorage.setItem('bubble-squad-mute',m?'1':'0')}catch(e){}window.GRMusic&&GRMusic.mute(m)}
+function setMute(m){MUTE=m;try{localStorage.setItem('robo-rush-mute',m?'1':'0')}catch(e){}window.GRMusic&&GRMusic.mute(m)}
 function pickWho(first){
-  card(`${first?'<div class="em">🫧</div><h2>Bubble Squad</h2><p>Run with Captain Clover’s squad, pop the sleepy Gloomies, then build up your camp.</p>':'<h2>Settings</h2>'}
+  card(`${first?'<div class="em">🤖</div><h2>Robo Rush</h2><p>Lead Captain Bolt’s robot squad, zap the Junkbots, then build up your scrapyard.</p>':'<h2>Settings</h2>'}
    <p><b>Who’s playing?</b></p><div class="who"><button data-w="kids" class="${WHO==='kids'?'on':''}">🧸 Kids<br><small>Gentler, can’t lose</small></button><button data-w="grown" class="${WHO==='grown'?'on':''}">🎯 Grown-up<br><small>The full challenge</small></button></div>
    <p style="font-size:13px">Each has its own camp and progress.</p>
    ${first?'':`<div class="row"><button class="btn alt small" id="snd">${MUTE?'🔇 Sound off':'🔊 Sound on'}</button><button class="btn alt small" id="thm">${window.GRTheme?GRTheme.label():'Theme'}</button></div><div class="row"><button class="btn ok" id="xB">Done</button></div>`}`);
-  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{WHO=b.dataset.w;try{localStorage.setItem('bubble-squad-who',WHO)}catch(e){}load();hud();drawAvatar();
+  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{WHO=b.dataset.w;try{localStorage.setItem('robo-rush-who',WHO)}catch(e){}load();hud();drawAvatar();
     if(first){closeCard();if(!S.runs)toast('Tap the fog next to camp to explore, or press ▶ Stage 1!',3500)}else pickWho(false)});
   if($('xB'))$('xB').onclick=closeCard;
   if($('snd'))$('snd').onclick=e=>{setMute(!MUTE);e.target.textContent=MUTE?'🔇 Sound off':'🔊 Sound on'};
@@ -603,7 +620,7 @@ function endRunSoon(){if(ending)return;ending=true;const st=R.state;R.state='end
 resize();hud();drawAvatar();setMode('camp');requestAnimationFrame(loop);
 if(!WHO)pickWho(true);
 
-/* music: calm in camp, marching on the road, big for Big Grumbletop */
+/* music: calm at the scrapyard, busier on the road, big for Mega Junker */
 window.GRMusic&&GRMusic.mute(MUTE);window.GRMusic&&GRMusic.watch(()=>mode!=='run'||!R||R.state!=='play'?'calm':R.bossSeen?'hype':'play');
 
 /* test hooks: __bs.sim(stage) plays a stage on autopilot with the current camp */
@@ -612,6 +629,6 @@ window.__bs={get S(){return S},get R(){return R},makeStage,newRun,stepRun,reward
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script>GRHelp.add({"title":"How to play Bubble Squad","cls":"ib","before":"#menuB","body":"<p>Lead Captain Clover’s squad down the road. Pop the sleepy Gloomies with bubbles, grow your squad, and build up Camp Clover.</p><h3>On the road</h3><ul><li><b>Hold and drag</b> anywhere to steer. Your squad blows bubbles by itself.</li><li>Go through <b>blue gates</b> to get more buddies. Red gates take buddies away.</li><li>Bubbles that hit a <b>+ or − gate</b> make its number go up.</li><li>Pop <b>barrels</b> for power-ups. Bumping into one costs buddies.</li><li>A Gloomie that reaches you takes a buddy for a hug. Beat <b>Big Grumbletop</b> at the end to win.</li></ul><h3>At camp</h3><ul><li>Tap the <b>fog</b> to explore. Tap trees, rocks and chests to gather wood, iron and coins.</li><li>The Lumber Mill and Iron Works make wood and iron while you’re away. Tap them to collect.</li><li>Tap a building to upgrade it. The <b>Headquarters</b> lets other buildings go higher. The <b>Blaster Camp</b> raises Captain Clover’s top level.</li><li>Tap Captain Clover at the bottom to level up with coins.</li></ul><p>🧸 Kids mode is gentler and the squad always gets back up once. Kids and Grown-up each have their own camp (⚙️).</p>"});</script>
+<script>GRHelp.add({"title":"How to play Robo Rush","cls":"ib","before":"#menuB","body":"<p>Lead Captain Bolt’s squad of little robots down the road. Zap the clanky Junkbots, grow your squad, and build up your Scrapyard.</p><h3>On the road</h3><ul><li><b>Hold and drag</b> anywhere to steer. Your robots fire lasers by themselves.</li><li>Go through <b>blue gates</b> to get more robots. Red gates take robots away.</li><li>Lasers that hit a <b>+ or − gate</b> make its number go up.</li><li>Zap <b>barrels</b> for power-ups. Bumping into one costs robots.</li><li>A Junkbot that reaches you knocks out a robot. Beat <b>Mega Junker</b> at the end to win.</li></ul><h3>At the Scrapyard</h3><ul><li>Tap the <b>fog</b> to explore. Tap trees, scrap piles and chests to gather wood, iron and coins.</li><li>The Lumber Mill and Iron Works make wood and iron while you’re away. Tap them to collect.</li><li>Tap a building to upgrade it. The <b>Headquarters</b> lets other buildings go higher. The <b>Robot Factory</b> raises Captain Bolt’s top level.</li><li>Tap Captain Bolt at the bottom to level up with coins.</li></ul><p>🧸 Kids mode is gentler and the squad reboots once per run. Kids and Grown-up each have their own scrapyard (⚙️).</p>"});</script>
 </body>
 </html>
