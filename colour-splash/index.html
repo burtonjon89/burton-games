@@ -568,16 +568,22 @@ async function joinGame(code){code=(code||'').toUpperCase().replace(/[^A-Z]/g,''
 function busy(t){panel(`<h2>🌐</h2><p>${t}</p>`)}
 function msgBox(t){panel(`<h2>Hmm…</h2><p>${t}</p><div class="row2"><button class="btn go" id="okB">OK</button></div>`);$('#okB').onclick=()=>{$('#ov').hidden=true}}
 function netFail(e){closeRoom();msgBox(e==='nolib'?'Online play needs the internet the first time. Connect and try again.':'Couldn’t reach the online room service. Check the internet and try again.')}
-function drawLobby(){if(!NET||NET.started)return;const ps=people(),host=isHost();
+function drawLobby(){if(!NET||NET.started)return;const ps=people(),host=isHost(),humans=Math.min(ps.length,4);
+  /* the host can fill empty seats with computer friends, up to 4 players in all */
+  const maxB=4-humans;if(NET.bots==null)NET.bots=0;NET.bots=Math.min(NET.bots,maxB);const total=humans+NET.bots;
+  const bots=FRIENDS.slice(0,NET.bots);
   panel(`<h2>${host?'Your room':'Joined!'}</h2><p>${host?'Ask everyone to open Colour Splash, tap <b>🌐 Online</b>, then type this code and tap <b>Join</b>:':'Room code'}</p>
     <div class="code">${NET.code}</div>
-    <div class="tally">${ps.slice(0,4).map(p=>`<div>${p.e} ${esc(p.n)}${p.id===MYID?' (you)':''}<b style="font-size:14px">${p.host?'Host':'Ready'}</b></div>`).join('')}</div>
+    <div class="tally">${ps.slice(0,4).map(p=>`<div>${p.e} ${esc(p.n)}${p.id===MYID?' (you)':''}<b style="font-size:14px">${p.host?'Host':'Ready'}</b></div>`).join('')}${host?bots.map(f=>`<div>${f.e} ${f.n}<b style="font-size:14px">Computer</b></div>`).join(''):''}</div>
     ${ps.length>4?`<p>Only the first 4 can play.</p>`:''}
-    ${host?`<p>${ps.length<2?'Waiting for someone to join…':`${Math.min(ps.length,4)} players. Deal when everyone’s in!`}</p><div class="row2"><button class="btn go" id="startB" ${ps.length<2?'disabled style="opacity:.5"':''}>Deal! ▶</button><button class="btn" id="leaveB">Cancel</button></div>`
+    ${host?`${maxB?`<span class="lbl">Add computer friends</span><div class="seg" id="lbS">${Array.from({length:maxB+1},(_,n)=>`<button data-v="${n}" class="${NET.bots===n?'on':''}">${n?FRIENDS.slice(0,n).map(f=>f.e).join(''):'None'}</button>`).join('')}</div>`:''}
+      <p>${total<2?'Waiting for someone to join, or add a computer friend…':`${total} players. Deal when everyone’s in!`}</p><div class="row2"><button class="btn go" id="startB" ${total<2?'disabled style="opacity:.5"':''}>Deal! ▶</button><button class="btn" id="leaveB">Cancel</button></div>`
       :`<p>Waiting for the host to deal…</p><div class="row2"><button class="btn" id="leaveB">Leave</button></div>`}`);
   $('#leaveB').onclick=()=>leaveGame();
-  $('#startB')&&($('#startB').onclick=()=>{const list=people().slice(0,4);if(list.length<2)return;
-    const seats=list.map(p=>({n:p.n,e:p.e,id:p.id,kind:p.id===MYID?'me':'remote'}));NET.started=true;GAME='online';MY=0;
+  document.querySelectorAll('#lbS button').forEach(b=>b.onclick=()=>{NET.bots=+b.dataset.v;drawLobby()});
+  $('#startB')&&($('#startB').onclick=()=>{const list=people().slice(0,4),nb=Math.min(NET.bots||0,4-list.length);if(list.length+nb<2)return;
+    const seats=[...list.map(p=>({n:p.n,e:p.e,id:p.id,kind:p.id===MYID?'me':'remote'})),...FRIENDS.slice(0,nb).map((f,k)=>({n:f.n,e:f.e,id:'cpu'+k,kind:'bot'}))];
+    NET.started=true;GAME='online';MY=0;
     send({k:'start',seats:seats.map(s=>({id:s.id,n:s.n,e:s.e}))});S=null;newRound(false,seats)})}
 async function leaveGame(){GEN++;if(NET)await closeRoom();S=null;ASK=null;MY=0;V=0;GAME='solo';showMenu()}
 
