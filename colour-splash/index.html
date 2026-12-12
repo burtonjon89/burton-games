@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Colour Splash">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f7d74" data-dark="#0a2b2a">
+<title>Colour Splash</title>
+<script src="../birthday.js"></script>
+<script src="../xmas.js" data-game="colour-splash"></script>
+<script src="../music.js" data-style="cards"></script>
+<script src="../theme.js"></script>
+<script src="../help.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Colour Splash: a match-the-colour-or-number card game against friendly computer players.
+   Get rid of all your cards first. Original cards and art, all drawn in code. */
+:root{--felt:#0f7d74;--felt2:#0a5e58;--ink:#22203a;--r:#ef476f;--y:#ffb703;--g:#16a865;--b:#3a86ff;--w:#2b2540}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:#08403c;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app{height:var(--app-h,100dvh);max-width:1100px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;
+ background:radial-gradient(120% 80% at 50% 45%,var(--felt),var(--felt2));padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+ --cw:clamp(54px,min(19vw,12.5vh),100px)}
+.top{display:flex;align-items:center;gap:6px;padding:8px;color:#fff;z-index:16;position:relative}
+.top h1{flex:1;margin:0;font:800 22px/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0004;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:44px;height:44px;border-radius:12px;border:0;background:#fff3;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none;flex:none}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+/* ---------- cards ---------- */
+.card{--c:var(--w);position:relative;width:var(--cw);height:calc(var(--cw)*1.5);border-radius:calc(var(--cw)*.14);background:#fff;padding:calc(var(--cw)*.06);
+ box-shadow:0 2px 0 #0002,0 3px 8px #0003;border:0;font:inherit;color:inherit;display:block;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card .in{position:absolute;inset:calc(var(--cw)*.06);border-radius:calc(var(--cw)*.1);background:var(--c);overflow:hidden}
+.card .in::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 25% 15%,#fff5,transparent 45%),repeating-linear-gradient(135deg,#ffffff10 0 6px,transparent 6px 12px)}
+.card svg.sp{position:absolute;left:8%;top:18%;width:84%;height:64%;filter:drop-shadow(0 2px 0 #0002)}
+.card .big{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:800 calc(var(--cw)*.56)/1 'Baloo 2',sans-serif;color:var(--c);
+ -webkit-text-stroke:calc(var(--cw)*.012) #0003;letter-spacing:-.02em}
+.card u{text-decoration:none;border-bottom:.07em solid currentColor;line-height:.9;display:inline-block}
+.card .big.sm{font-size:calc(var(--cw)*.42)}
+.card .cn{position:absolute;font:800 calc(var(--cw)*.2)/1 'Baloo 2',sans-serif;color:#fff;text-shadow:0 1px 0 #0005;text-align:center;width:calc(var(--cw)*.3)}
+.card .cn small{display:block;font-size:.62em;line-height:1.1}
+.card .tl{left:calc(var(--cw)*.02);top:calc(var(--cw)*.05)}
+.card .br{right:calc(var(--cw)*.02);bottom:calc(var(--cw)*.05);transform:rotate(180deg)}
+.card.c-r{--c:var(--r)}.card.c-y{--c:var(--y)}.card.c-g{--c:var(--g)}.card.c-b{--c:var(--b)}
+.card.c-w .big{color:#fff;-webkit-text-stroke:calc(var(--cw)*.02) #0008;text-shadow:0 2px 0 #0006}
+.card.back .in{background:linear-gradient(145deg,#5b3fc4,#2b1d6e)}
+.card.back .in::after{content:'';position:absolute;inset:12%;border-radius:40%;border:calc(var(--cw)*.025) dashed #ffffff40}
+.card.back svg.sp{left:14%;top:26%;width:72%;height:48%}
+.xmas .card.back .in{background:linear-gradient(145deg,#1f9d55,#0d5c33)}
+.xmas .card.back .in::after{border-color:#ffffff70;border-style:dotted}
+.card.no{filter:brightness(.62) saturate(.7)}
+.card.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* ---------- seats ---------- */
+.seats{display:flex;justify-content:space-around;gap:6px;padding:2px 8px 0;min-height:calc(var(--cw)*.6 + 70px)}
+.seat{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;color:#fff;transition:transform .2s}
+.ava{width:clamp(46px,12vw,64px);height:clamp(46px,12vw,64px);border-radius:50%;display:grid;place-items:center;font-size:clamp(28px,7vw,40px);background:#fff;box-shadow:0 3px 0 #0003;border:4px solid #ffffff55;transition:border-color .2s,box-shadow .2s;position:relative}
+.seat.on .ava{border-color:#ffd166;box-shadow:0 0 0 4px #ffd16677,0 3px 0 #0003;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.seat .nm{font:800 15px/1 'Baloo 2',sans-serif;text-shadow:0 1px 0 #0005}
+.minis{display:flex;align-items:center;height:34px}
+.mini{width:20px;height:30px;border-radius:4px;background:linear-gradient(145deg,#5b3fc4,#2b1d6e);border:2px solid #fff;margin-left:-11px;box-shadow:0 1px 2px #0005}
+.xmas .mini{background:linear-gradient(145deg,#1f9d55,#0d5c33)}
+.mini:first-child{margin-left:0}
+.cnt{margin-left:6px;background:#0005;border-radius:99px;padding:1px 8px;font:800 14px Nunito}
+.cnt.one{background:#ef476f;animation:pulse 1s ease-in-out infinite}
+.bub{position:absolute;top:-4px;left:50%;transform:translate(-50%,-100%) scale(.6);opacity:0;background:#fff;color:var(--ink);border-radius:14px;padding:4px 10px;font:800 14px/1.2 Nunito;white-space:nowrap;box-shadow:0 3px 8px #0004;pointer-events:none;transition:.18s;z-index:6}
+.seat .bub{top:auto;bottom:-6px;transform:translate(-50%,100%) scale(.6)}
+.bub.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+.seat .bub.on{transform:translate(-50%,100%) scale(1)}
+.catch{position:absolute;right:-4px;top:0;z-index:7;border:0;border-radius:99px;background:#ffd166;color:#5a2a00;font:800 14px Nunito;padding:6px 10px;box-shadow:0 3px 0 #c98a00;cursor:pointer;animation:pulse .6s ease-in-out infinite}
+/* ---------- middle of the table ---------- */
+.mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative}
+.piles{position:relative;display:flex;align-items:center;gap:clamp(18px,6vw,48px);--cw:calc(var(--cwp))}
+.app{--cwp:clamp(64px,min(24vw,14.5vh),124px)}
+.pilebox{z-index:1;position:relative;width:var(--cwp);height:calc(var(--cwp)*1.5)}
+.pilebox .card{position:absolute;left:0;top:0;--cw:var(--cwp)}
+#deck{cursor:pointer}
+#deck .card:nth-child(1){transform:translate(4px,4px)}#deck .card:nth-child(2){transform:translate(2px,2px)}
+#deck.glow .card:last-child{box-shadow:0 0 0 4px #ffd166,0 0 18px #ffd166}
+#pile .card{cursor:default}
+.ring{position:absolute;inset:-10px;border-radius:calc(var(--cwp)*.22);border:5px solid var(--cur,#fff);box-shadow:0 0 18px var(--cur,#fff);transition:border-color .3s,box-shadow .3s;pointer-events:none}
+.dir{position:absolute;left:50%;top:50%;width:calc(var(--cwp)*3.3);height:calc(var(--cwp)*2.1);transform:translate(-50%,-50%);pointer-events:none;opacity:.35;transition:transform .4s}
+.dir.ccw{transform:translate(-50%,-50%) scaleX(-1)}
+.now{display:flex;align-items:center;gap:8px;background:#0003;color:#fff;border-radius:99px;padding:4px 12px 4px 6px;font:800 14px Nunito}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--cur,#fff);border:2px solid #fff;display:grid;place-items:center;font-size:12px;color:#fff}
+.msg{min-height:26px;text-align:center;color:#fff;font:800 17px/1.2 'Baloo 2',sans-serif;text-shadow:0 1px 0 #0005;padding:0 10px}
+/* ---------- your side ---------- */
+.mine{position:relative;padding:0 0 max(env(safe-area-inset-bottom),8px);transition:background .25s}
+.mine.on{background:linear-gradient(transparent,#ffd16626 40%)}
+.acts{display:flex;justify-content:center;gap:10px;padding:4px 10px 6px;min-height:58px;position:relative}
+.btn{min-height:48px;border:0;border-radius:16px;padding:0 18px;font:800 18px/1 'Baloo 2',sans-serif;cursor:pointer;box-shadow:0 4px 0 #0004;background:#fff;color:var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0004}
+.btn.go{background:linear-gradient(#ffd75e,#ffa41b);color:#5a2a00;box-shadow:0 4px 0 #c46d00}
+.btn.last{background:linear-gradient(#ff7aa2,#ef476f);color:#fff;box-shadow:0 4px 0 #a8264a}
+.btn.bounce{animation:bounce .9s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-6px)}}
+.mine .bub{left:50%;top:0}
+.hand{position:relative;height:calc(var(--cw)*1.5 + 22px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hand::-webkit-scrollbar{display:none}
+.hand .row{position:relative;height:100%}
+.hand .card{position:absolute;top:14px;transition:transform .16s,left .25s,filter .2s}
+.hand .card.ok{transform:translateY(-10px)}
+.hand .card.ok::after{content:'';position:absolute;inset:-3px;border-radius:calc(var(--cw)*.16);border:3px solid #ffd166;pointer-events:none}
+.hand .card.fresh{transform:translateY(-14px)}
+/* ---------- overlays ---------- */
+.ov{position:absolute;inset:0;z-index:20;background:#0009;display:grid;place-items:center;padding:16px}
+.panel{background:#fff;border-radius:24px;padding:18px;width:min(420px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 20px 50px #0007}
+.panel h2{margin:0 0 4px;font:800 28px/1.1 'Baloo 2',sans-serif}
+.panel p{margin:4px 0 10px;color:#5d5870;font-weight:700}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 4px}
+.pick{min-height:84px;border:0;border-radius:20px;color:#fff;font:800 22px 'Baloo 2',sans-serif;cursor:pointer;box-shadow:0 5px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pick span{font-size:28px;line-height:1}
+.pick small{font:800 12px Nunito;opacity:.9}
+.pick:active{transform:translateY(3px)}
+.tally{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.tally div{background:#f1f4f2;border-radius:14px;padding:6px 10px;font-weight:800;min-width:64px}
+.tally div b{display:block;font:800 22px 'Baloo 2',sans-serif}
+.tally div.win{background:#fff2c2}
+.row2{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+/* ---------- menu ---------- */
+.menu{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 60px) 16px 24px;background:radial-gradient(120% 80% at 50% 30%,var(--felt),var(--felt2))}
+.logo{position:relative;height:150px;width:260px;flex:none}
+.logo .card{position:absolute;bottom:0;left:50%;--cw:84px;transform-origin:50% 120%}
+.logo h1{margin:10px 0 0;text-align:center;color:#fff;font:800 40px/1 'Baloo 2',sans-serif;text-shadow:0 3px 0 #0004}
+.menu .panel{margin-top:14px}
+.seg{display:flex;gap:6px;background:#eef2f1;border-radius:16px;padding:4px;margin:6px 0 12px}
+.seg button{flex:1;min-height:46px;border:0;border-radius:12px;background:transparent;font:800 16px Nunito;color:#4a5a57;cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 #0002}
+.lbl{display:block;text-align:left;font-weight:800;font-size:14px;color:#5d5870;margin-top:2px}
+.tog{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;background:#f4f6f5;border-radius:14px;padding:6px 12px;margin:6px 0;font:700 15px Nunito;color:var(--ink);text-align:left;cursor:pointer}
+.tog i{margin-left:auto;width:46px;height:28px;border-radius:99px;background:#c9d1cf;position:relative;flex:none;transition:.2s}
+.tog i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px #0004}
+.tog.on i{background:#16a865}.tog.on i::after{left:21px}
+.tog small{display:block;color:#6f7a78;font-weight:700;font-size:12px}
+.big-go{width:100%;min-height:60px;font-size:26px;margin-top:10px}
+.rec{margin:10px 0 0;font-weight:800;color:#5d5870;font-size:14px}
+.who{display:flex;justify-content:center;gap:8px;margin:2px 0 8px}
+.who span{font-size:30px}
+/* flying card */
+.fly{position:fixed;z-index:30;pointer-events:none;margin:0}
+/* dark mode */
+html[data-theme=dark]{--felt:#0d4a45;--felt2:#072a28}
+html[data-theme=dark] body{background:#041816}
+html[data-theme=dark] .panel{background:#1d2a29;color:#e8f2f0}
+html[data-theme=dark] .panel p,html[data-theme=dark] .lbl,html[data-theme=dark] .rec{color:#a9bfbb}
+html[data-theme=dark] .seg{background:#263735}html[data-theme=dark] .seg button{color:#a9bfbb}html[data-theme=dark] .seg button.on{background:#34504c;color:#fff}
+html[data-theme=dark] .tog{background:#263735;color:#e8f2f0}html[data-theme=dark] .tog small{color:#93aaa6}
+html[data-theme=dark] .tally div{background:#263735}html[data-theme=dark] .tally div.win{background:#4a4020}
+html[data-theme=dark] .card:not(.back){background:#f2efe6}
+html[data-theme=dark] .btn:not(.go):not(.last){background:#263735;color:#fff}
+/* tablets and wide screens: bigger seats, roomier table */
+@media (min-width:700px){.seat .nm{font-size:18px}.msg{font-size:21px}.now{font-size:16px}.btn{font-size:21px;min-height:54px;padding:0 26px}}
+@media (prefers-reduced-motion: reduce){.seat.on .ava,.cnt.one,.btn.bounce,.catch{animation:none}}
+</style>
+<script>
+/* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
+(function(){const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--app-h',Math.round(h)+'px')};set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));window.visualViewport&&visualViewport.addEventListener('resize',set)})();
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <path id="splat" d="M50 6c7 0 9 8 15 8s8-7 14-4 2 10 6 14 12 2 13 9-7 8-6 14 8 9 4 15-10 1-13 6 2 12-5 15-10-3-15 0-5 11-13 11-8-10-14-10-9 7-15 3-1-10-6-13-13 0-14-7 7-9 5-15-9-8-5-14 11-2 13-8-4-12 2-16 10 3 15-1 2-12 10-12z"/>
+  <clipPath id="spc"><use href="#splat"/></clipPath>
+ </defs>
+</svg>
+<div class="app" id="app">
+  <div class="top" id="top"><button class="ib" id="menuB" aria-label="Menu">☰</button><h1 id="ttl">Colour Splash</h1><button class="ib" id="muteB" aria-label="Sound on or off">🔊</button></div>
+  <div class="seats" id="seats"></div>
+  <div class="mid">
+    <div class="piles">
+      <button class="pilebox" id="deck" aria-label="Draw a card" style="border:0;background:none;padding:0"></button>
+      <div class="pilebox" id="pile"><div class="ring" id="ring"></div></div>
+      <svg class="dir" id="dir" viewBox="0 0 290 220" aria-hidden="true"><path d="M40 70 A120 80 0 0 1 250 70" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/><path d="M250 150 A120 80 0 0 1 40 150" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/><path d="M238 52 l18 20 -26 4z M52 168 l-18 -20 26 -4z" fill="#fff"/></svg>
+    </div>
+    <div class="now" id="now"><span class="dot" id="dot"></span><span id="nowTxt"></span></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+  <div class="mine" id="mine">
+    <div class="bub" id="myBub"></div>
+    <div class="acts" id="acts"></div>
+    <div class="hand" id="hand"><div class="row" id="row"></div></div>
+  </div>
+  <div class="menu" id="menu"></div>
+  <div class="ov" id="ov" hidden><div class="panel" id="panel"></div></div>
+</div>
+<script src="../stats.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const XMAS=(()=>{try{return !!(window.GRXmas&&GRXmas.isOn())}catch(e){return false}})();
+if(XMAS)document.documentElement.classList.add('xmas');
+const COLS=['r','y','g','b'],CN={r:'Red',y:'Yellow',g:'Green',b:'Blue'},SH={r:'●',y:'★',g:'▲',b:'◆'},HEX={r:'#ef476f',y:'#ffb703',g:'#16a865',b:'#3a86ff'};
+const FRIENDS=[{n:'Kobi',e:'🐨'},{n:'Roo',e:'🦘'},{n:'Pip',e:'🐧'}];
+const KEY='colour-splash';
+const DEF={mode:'grown',bots:2,stack:false,call:true,played:0,won:0,pts:0,streak:0,bestStreak:0,kids:{played:0,won:0},best:0};
+let SAVE=(()=>{try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return Object.assign({},DEF)}})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
+let MUTE=(()=>{try{return localStorage.getItem(KEY+'-mute')==='1'}catch(e){return false}})();
+let GEN=0;/* bumps when a round is thrown away, so its leftover timers stop */
+const SPD=/[?&]fast=1/.test(location.search)?.15:1;/* ?fast=1 speeds the computer up, for testing */
+const wait=ms=>{const g=GEN;return new Promise((r,j)=>setTimeout(()=>g===GEN?r():j('stop'),ms*SPD))};
+const quiet=e=>{if(e!=='stop')console.error(e)};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- sound effects (tiny synth blips) ---------- */
+let AC=null;
+function tone(f,t,d,type='triangle',v=.12,f2){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);
+  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)}catch(e){}}
+function sfx(k){if(MUTE)return;
+  if(k==='play'){tone(520,0,.09,'triangle',.14,780);tone(1040,.03,.06,'sine',.05)}
+  else if(k==='draw'){tone(900,0,.08,'sine',.05,500)}
+  else if(k==='plus'){tone(330,0,.12,'square',.06,500);tone(440,.12,.14,'square',.06,660)}
+  else if(k==='nap'){tone(500,0,.25,'sine',.1,250)}
+  else if(k==='turn'){tone(400,0,.1,'triangle',.1,700);tone(700,.1,.1,'triangle',.1,400)}
+  else if(k==='wild'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.06,.14,'triangle',.1))}
+  else if(k==='last'){tone(880,0,.1,'square',.06);tone(1175,.1,.18,'square',.06)}
+  else if(k==='bad'){tone(300,0,.18,'sawtooth',.06,180)}
+  else if(k==='win'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.13))}
+  else if(k==='lose'){[392,349,311].forEach((f,i)=>tone(f,i*.16,.3,'triangle',.1))}}
+
+/* ---------- cards ---------- */
+const kidsMode=()=>SAVE.mode==='kids';
+function newDeck(){const d=[];let id=0;const kids=kidsMode();
+  for(const c of COLS){d.push({id:id++,c,v:0});for(let k=0;k<2;k++){for(let v=1;v<=9;v++)d.push({id:id++,c,v});d.push({id:id++,c,v:'nap'},{id:id++,c,v:'turn'},{id:id++,c,v:'+2'})}}
+  for(let k=0;k<4;k++){d.push({id:id++,c:'w',v:'wild'},{id:id++,c:'w',v:kids?'wild':'+4'})}
+  return shuffle(d)}
+const GLY={nap:'Zz',turn:'⇄','+2':'+2','+4':'+4',wild:''};
+const cardName=c=>c.c==='w'?(c.v==='+4'?'Rainbow +4':'Rainbow'):`${CN[c.c]} ${c.v==='nap'?'Nap':c.v==='turn'?'Turnabout':c.v}`;
+const splat=c=>c.c==='w'||c.back?`<svg class="sp" viewBox="0 0 100 100"><g clip-path="url(#spc)"><rect width="50" height="50" fill="${HEX.r}"/><rect x="50" width="50" height="50" fill="${HEX.y}"/><rect y="50" width="50" height="50" fill="${HEX.b}"/><rect x="50" y="50" width="50" height="50" fill="${HEX.g}"/></g></svg>`
+  :`<svg class="sp" viewBox="0 0 100 100"><use href="#splat" fill="#fff"/></svg>`;
+function cardHTML(c,cls=''){if(!c||c.back)return `<div class="card back ${cls}"><div class="in">${splat({back:1})}</div></div>`;
+  const g=typeof c.v==='number'?(c.v===6||c.v===9?`<u>${c.v}</u>`:String(c.v)):GLY[c.v],sm=c.c==='w'?'':`<small>${SH[c.c]}</small>`,corner=c.c==='w'&&!g?'★':g;
+  return `<div class="card c-${c.c} ${cls}" data-id="${c.id}" aria-label="${cardName(c)}"><div class="in">${splat(c)}<b class="big${typeof c.v!=='number'&&g.length>1?' sm':''}">${g}</b><i class="cn tl">${corner}${sm}</i><i class="cn br">${corner}${sm}</i></div></div>`}
+const pts=c=>typeof c.v==='number'?c.v:c.c==='w'?50:20;
+
+/* ---------- the round ---------- */
+let S=null,ASK=null;
+const topCard=()=>S.pile[S.pile.length-1];
+const nextIdx=(k=1)=>((S.turn+S.dir*k)%S.players.length+S.players.length)%S.players.length;
+const match=c=>c.c==='w'||c.c===S.colour||c.v===topCard().v;
+function legal(c){if(S.pending)return c.v==='+4'||(c.v==='+2'&&topCard().v==='+2');if(S.drew)return c===S.drew&&match(c);return match(c)}
+function newRound(keepTally){
+  const n=+SAVE.bots+1,tally=keepTally&&S&&S.tally&&S.tally.length===n?S.tally:new Array(n).fill(0);
+  S={players:[{n:'You',e:'🙂',hand:[],me:1},...FRIENDS.slice(0,SAVE.bots).map(f=>({n:f.n,e:f.e,hand:[]}))],deck:newDeck(),pile:[],dir:1,turn:0,colour:'r',pending:0,drew:null,
+    phase:'deal',tok:++GEN,tally,round:keepTally&&S?S.round+1:1,called:false,kids:kidsMode()};
+  S.turn=S.kids?0:(S.round-1)%n;
+  menuEl.hidden=true;$('#menuB').textContent='☰';$('#ov').hidden=true;$('#seats').innerHTML='';render();deal().catch(quiet)}
+async function deal(){const tok=S.tok,n=S.kids?5:7;
+  for(let k=0;k<n;k++)for(let i=0;i<S.players.length;i++){if(S.tok!==tok)return;await drawCards(i,1,true)}
+  let c;do{c=S.deck.pop();if(typeof c.v!=='number'){S.deck.unshift(c);c=null}}while(!c);
+  await fly(rect($('#deck')),rect($('#pile')),cardHTML(c),260);S.pile.push(c);S.colour=c.c;S.phase='play';sfx('play');render();loop(tok).catch(quiet)}
+function refill(){if(S.deck.length)return true;if(S.pile.length<2)return false;const t=S.pile.pop();S.deck=shuffle(S.pile);S.pile=[t];say(-1,'Shuffling the pile…');return true}
+async function drawCards(i,k,quick){const got=[];
+  for(let j=0;j<k;j++){if(!refill())break;const c=S.deck.pop();sfx('draw');
+    await fly(rect($('#deck')),i===0?handSpot():seatSpot(i),cardHTML(i===0?c:null),quick?150:240);
+    S.players[i].hand.push(c);got.push(c);if(i===0)S.called=false;render()}
+  return got}
+function advance(k=1){S.turn=nextIdx(k)}
+async function loop(tok){
+  while(S&&S.tok===tok&&S.phase==='play'){
+    S.drew=null;render();
+    const p=S.players[S.turn];
+    if(p.me)await myTurn();else await botTurn(S.turn);
+    if(!S||S.tok!==tok)return;
+    if(S.phase!=='play')return;
+  }}
+async function take(i){const k=S.pending;S.pending=0;say(i,`+${k} 😮`);await drawCards(i,k);advance(1)}
+
+/* the player: waits for a tap on a card or a button */
+function myTurn(){return new Promise(res=>{
+  const go=a=>{ASK=null;run(a).then(res,quiet)};
+  const run=async a=>{
+    if(a.t==='play')return playCard(0,a.card,a.col);
+    if(a.t==='take')return take(0);
+    if(a.t==='pass')return advance(1);
+    if(a.t==='draw'){const [c]=await drawCards(0,1);S.drew=c||{};render();
+      if(!c||!legal(c)){msg(c?'No match. Over to the next player.':'No cards left to draw.');await wait(700);return advance(1)}
+      msg('You drew one that fits! Play it, or keep it.');return new Promise((r2,j2)=>{ASK=a2=>{ASK=null;run(a2).then(r2,j2)};render()})}};
+  ASK=go;render()})}
+async function playCard(i,c,col){
+  const p=S.players[i],from=i===0?rect($(`#row [data-id="${c.id}"]`)):seatSpot(i);
+  p.hand.splice(p.hand.indexOf(c),1);S.drew=null;render();
+  await fly(from,rect($('#pile')),cardHTML(c),280);
+  S.pile.push(c);S.colour=c.c==='w'?col:c.c;
+  sfx(c.c==='w'?'wild':c.v==='+2'?'plus':c.v==='nap'?'nap':c.v==='turn'?'turn':'play');
+  if(c.c==='w')say(i,`${SH[col]} ${CN[col]}!`);render();
+  if(!p.hand.length){return roundOver(i)}
+  if(p.hand.length===1)await lastCard(i);
+  if(c.v==='turn'){if(S.players.length===2){say(nextIdx(),'💤');advance(2);return}S.dir*=-1;render();advance(1);return}
+  if(c.v==='nap'){say(nextIdx(),'💤 Skipped');await wait(350);advance(2);return}
+  if(c.v==='+2'||c.v==='+4'){const k=c.v==='+2'?2:4;
+    if(SAVE.stack&&!S.kids){S.pending+=k;advance(1);return}
+    const v=nextIdx();say(v,`+${k} 😮`);await drawCards(v,k);advance(2);return}
+  advance(1)}
+/* "Last card!": grown-ups must say it, or someone catches you and you pick up 2 */
+async function lastCard(i){
+  const rule=SAVE.call&&!S.kids;
+  if(i===0){if(!rule){say(0,'Last card! 🎉');return}
+    if(S.called){say(0,'Last card! 📣');sfx('last');return}
+    S.window=true;render();msg('Quick! Say “Last card!”');
+    const t0=Date.now();while(Date.now()-t0<2300&&!S.called&&S.phase==='play')await wait(60);
+    S.window=false;
+    if(S.called){say(0,'Last card! 📣');sfx('last');render();return}
+    const who=1+(Math.random()*(S.players.length-1)|0);say(who,'Caught you! +2 🫵');sfx('bad');await drawCards(0,2);return}
+  if(!rule||Math.random()<.8){say(i,'Last card! 📣');sfx('last');return}
+  S.catchable=i;render();const t0=Date.now();
+  while(Date.now()-t0<2300&&S.catchable===i)await wait(60);
+  if(S.catchable==='got'){S.catchable=null;say(i,'Oops! +2 😅');sfx('bad');await drawCards(i,2)}
+  else{S.catchable=null;say(i,'Phew… last card!');render()}}
+
+/* ---------- computer players ---------- */
+function botColour(p){const n={r:0,y:0,g:0,b:0};p.hand.forEach(c=>{if(c.c!=='w')n[c.c]++});const best=Math.max(...Object.values(n));
+  const top=COLS.filter(c=>n[c]===best);return top[Math.random()*top.length|0]}
+function botPick(i,opts){
+  if(S.kids)return opts.filter(c=>c.c!=='w')[0]&&Math.random()<.85?shuffle(opts.filter(c=>c.c!=='w'))[0]:shuffle(opts)[0];
+  const nx=S.players[nextIdx()].hand.length,score=c=>{let s=0;
+    if(c.c==='w')s-=c.v==='+4'?(nx<=2?-30:40):30;
+    if(nx<=2&&(c.v==='+2'||c.v==='nap'||c.v==='+4'))s-=50;
+    if(c.c===S.colour)s-=5;if(typeof c.v==='number')s-=c.v;else s-=8;
+    return s+Math.random()*4};
+  return opts.slice().sort((a,b)=>score(a)-score(b))[0]}
+async function botTurn(i){const p=S.players[i];
+  await wait(S.kids?1100:750);if(S.phase!=='play')return;
+  if(S.pending){const st=p.hand.filter(legal);if(st.length){const c=st[0];return playCard(i,c,botColour(p))}return take(i)}
+  const opts=p.hand.filter(legal);
+  if(!opts.length){const [c]=await drawCards(i,1);S.drew=c||{};if(c&&legal(c)){await wait(450);return playCard(i,c,botColour(p))}S.drew=null;advance(1);return}
+  const c=botPick(i,opts);return playCard(i,c,botColour(p))}
+
+/* ---------- end of a round ---------- */
+function roundOver(w){S.phase='over';S.tally[w]++;render();
+  const score=S.players.reduce((a,p)=>a+p.hand.reduce((b,c)=>b+pts(c),0),0),me=w===0;
+  if(S.kids){SAVE.kids.played++;if(me)SAVE.kids.won++}else{SAVE.played++;if(me){SAVE.won++;SAVE.pts+=score;SAVE.best=Math.max(SAVE.best,score)}}
+  if(me){SAVE.streak++;SAVE.bestStreak=Math.max(SAVE.bestStreak,SAVE.streak)}else SAVE.streak=0;save();
+  window.GRStats&&GRStats.round({score:me?score:0,won:me,label:me?`Won the round (+${score})`:`${S.players[w].n} won`,unit:'points'});
+  if(me){sfx('win');window.GRBirthday&&GRBirthday.confetti(1600,110)}else sfx('lose');
+  say(w,me?'🎉':'I win! 🎉');
+  setTimeout(()=>{if(!S||S.phase!=='over')return;const p=S.players[w];
+    panel(`<div class="who"><span>${me?'🏆':p.e}</span></div><h2>${me?'You win!':`${p.n} wins!`}</h2>
+      <p>${me?`You scored ${score} points from everyone’s leftover cards.${SAVE.streak>1?` 🔥 ${SAVE.streak} wins in a row!`:''}`:`So close! ${S.players[0].hand.length} card${S.players[0].hand.length===1?'':'s'} left in your hand.`}</p>
+      <div class="tally">${S.players.map((q,j)=>`<div class="${j===w?'win':''}">${q.e} ${q.n}<b>${S.tally[j]}</b></div>`).join('')}</div>
+      <div class="row2"><button class="btn go" id="again">Play again</button><button class="btn" id="toMenu">Menu</button></div>`);
+    $('#again').onclick=()=>newRound(true);$('#toMenu').onclick=showMenu},1100)}
+
+/* ---------- drawing the table ---------- */
+const menuEl=$('#menu');
+const rect=el=>el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:60,height:90};
+function seatSpot(i){const r=rect($(`#seat${i} .minis`));return {left:r.left+r.width/2-14,top:r.top-4,width:28,height:42}}
+/* card width in px: matches the --cw rule in the CSS */
+const cwPx=()=>Math.max(54,Math.min(innerWidth*.19,innerHeight*.125,100));
+function handSpot(){const r=rect($('#hand')),cw=cwPx();return {left:r.left+r.width/2-cw/2,top:r.top+14,width:cw,height:cw*1.5}}
+function fly(a,b,html,ms){const g=GEN;ms*=SPD;return new Promise((res,rej)=>{const done=()=>g===GEN?res():rej('stop');const d=document.createElement('div');d.className='fly';d.innerHTML=html;const c=d.firstChild;
+  const w=b.width||60;c.style.setProperty('--cw',w+'px');d.style.left=b.left+'px';d.style.top=b.top+'px';document.body.appendChild(d);
+  const sx=(a.width||w)/w,dx=a.left-b.left,dy=a.top-b.top,rot=(Math.random()*16-8)|0;
+  const an=d.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx})`},{transform:`translate(0,0) rotate(${rot/3}deg) scale(1)`}],{duration:ms,easing:'cubic-bezier(.3,.7,.3,1)'});
+  an.onfinish=()=>{d.remove();done()};setTimeout(()=>{if(d.isConnected){d.remove();done()}},ms+300)})}
+const bubT={};
+function say(i,t){const el=i===0?$('#myBub'):i>0?$(`#seat${i} .bub`):null;if(!el){msg(t);return}el.textContent=t;el.classList.add('on');clearTimeout(bubT[i]);bubT[i]=setTimeout(()=>el.classList.remove('on'),1500)}
+let msgLock=0;function msg(t){$('#msg').textContent=t;msgLock=Date.now()}
+function render(){if(!S)return;
+  const me=S.players[0],myGo=S.phase==='play'&&S.turn===0&&!!ASK;
+  /* seats */
+  const seats=$('#seats');if(seats.children.length!==S.players.length-1){seats.innerHTML=S.players.slice(1).map((p,j)=>`<div class="seat" id="seat${j+1}"><div class="ava">${p.e}</div><div class="nm">${p.n}</div><div class="minis"></div><div class="bub"></div></div>`).join('')}
+  S.players.forEach((p,i)=>{if(!i)return;const s=$(`#seat${i}`);s.classList.toggle('on',S.phase==='play'&&S.turn===i);
+    const n=p.hand.length;s.querySelector('.minis').innerHTML=Array.from({length:Math.min(n,8)},()=>'<i class="mini"></i>').join('')+`<span class="cnt${n===1?' one':''}">${n}</span>`;
+    let cb=s.querySelector('.catch');if(S.catchable===i&&!cb){cb=document.createElement('button');cb.className='catch';cb.textContent='Catch! 🫵';cb.onclick=()=>{if(S.catchable===i)S.catchable='got'};s.appendChild(cb)}else if(S.catchable!==i&&cb)cb.remove()});
+  /* piles */
+  const deck=$('#deck');if(!deck.children.length)deck.innerHTML=cardHTML(null)+cardHTML(null)+cardHTML(null);
+  deck.style.visibility=S.deck.length?'':'hidden';
+  const t=S.pile.length?topCard():null,pile=$('#pile');pile.querySelectorAll('.card').forEach(e=>e.remove());
+  if(S.pile.length>1){const u=document.createElement('div');u.innerHTML=cardHTML(S.pile[S.pile.length-2]);u.firstChild.style.transform='rotate(-8deg)';pile.prepend(u.firstChild)}
+  if(t){const u=document.createElement('div');u.innerHTML=cardHTML(t);u.firstChild.style.transform=`rotate(${(t.id*37%11)-5}deg)`;pile.prepend(u.firstChild);pile.appendChild($('#ring'))}
+  const cur=t?HEX[S.colour]:'#fff';$('#app').style.setProperty('--cur',cur);$('#ring').style.visibility=t?'':'hidden';
+  $('#dot').textContent=t?SH[S.colour]:'';$('#nowTxt').textContent=t?`${CN[S.colour]}${t.c==='w'?'':` or ${typeof t.v==='number'?t.v:GLY[t.v]}`}`:'Dealing…';
+  $('#dir').classList.toggle('ccw',S.dir<0);
+  /* message */
+  if(Date.now()-msgLock>1400){const p=S.players[S.turn];
+    $('#msg').textContent=S.phase==='deal'?'Dealing the cards…':S.phase==='over'?'':S.turn===0?(S.pending?`+${S.pending} coming your way! Stack one, or take them.`:S.kids?'Your turn! Tap a glowing card.':'Your turn!'):`${p.n} is thinking…`}
+  /* my buttons */
+  const acts=$('#acts'),hasMove=myGo&&me.hand.some(legal);let h='';
+  if(myGo){if(S.pending)h+=`<button class="btn go" id="takeB">Take +${S.pending}</button>`;
+    else if(S.drew&&S.drew.id!=null)h+=`<button class="btn" id="passB">Keep it</button>`;
+    else h+=`<button class="btn ${hasMove?'':'go bounce'}" id="drawB">Draw a card</button>`;
+    if(SAVE.call&&!S.kids&&me.hand.length===2&&hasMove&&!S.called)h+=`<button class="btn last" id="lastB">Last card!</button>`}
+  if(S.window)h+=`<button class="btn last bounce" id="lastB">Last card!</button>`;
+  acts.innerHTML=h;
+  const A=a=>{if(ASK)ASK(a)};
+  $('#takeB')&&($('#takeB').onclick=()=>A({t:'take'}));$('#passB')&&($('#passB').onclick=()=>A({t:'pass'}));$('#drawB')&&($('#drawB').onclick=()=>A({t:'draw'}));
+  $('#lastB')&&($('#lastB').onclick=()=>{S.called=true;sfx('last');say(0,'Last card! 📣');render()});
+  deck.classList.toggle('glow',myGo&&!S.pending&&!S.drew&&!hasMove);
+  $('#mine').classList.toggle('on',myGo);
+  /* my hand */
+  const order=c=>(c.c==='w'?4:COLS.indexOf(c.c))*100+(typeof c.v==='number'?c.v:c.v==='nap'?10:c.v==='turn'?11:c.v==='+2'?12:c.v==='+4'?14:13);
+  const hand=me.hand.slice().sort((a,b)=>order(a)-order(b)),row=$('#row'),box=$('#hand');
+  const cw=cwPx(),W=box.clientWidth-16,n=hand.length;
+  let step=n>1?Math.min(cw*1.06,(W-cw)/(n-1)):0;step=Math.max(step,cw*.4);const total=cw+(n-1)*step;
+  row.style.width=Math.max(W+16,total+16)+'px';const off=8+Math.max(0,(W-total)/2);
+  row.innerHTML=hand.map((c,k)=>{const ok=myGo&&legal(c),hint=ok;
+    return cardHTML(c,(myGo&&!ok?'no ':'')+(hint?'ok ':'')+(S.drew===c?'fresh':'')).replace('class="card','style="left:'+(off+k*step)+'px" class="card')}).join('');
+  row.querySelectorAll('.card').forEach(el=>{el.setAttribute('role','button');el.onclick=()=>tapCard(+el.dataset.id,el)})}
+function tapCard(id,el){if(!S||S.turn!==0||!ASK)return;const c=S.players[0].hand.find(x=>x.id===id);if(!c)return;
+  if(!legal(c)){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');sfx('bad');
+    msg(S.pending?`You can only stack a ${topCard().v==='+2'?'+2 or ':''}Rainbow +4 now.`:S.drew?'You can only play the card you just drew.':`That doesn’t match. Find ${CN[S.colour].toLowerCase()} ${SH[S.colour]}${topCard().c==='w'?'':` or a ${typeof topCard().v==='number'?topCard().v:GLY[topCard().v]}`}.`);return}
+  if(c.c==='w'){pickColour(col=>{if(ASK)ASK({t:'play',card:c,col})});return}
+  ASK({t:'play',card:c})}
+function panel(h){$('#panel').innerHTML=h;$('#ov').hidden=false}
+function pickColour(cb){const n={r:0,y:0,g:0,b:0};S.players[0].hand.forEach(c=>{if(c.c!=='w')n[c.c]++});
+  panel(`<h2>Pick a colour</h2><p>Everyone has to match this colour next.</p><div class="picks">${COLS.map(c=>`<button class="pick" data-c="${c}" style="background:${HEX[c]}"><span>${SH[c]}</span>${CN[c]}<small>${n[c]} in your hand</small></button>`).join('')}</div>`);
+  $('#panel').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{$('#ov').hidden=true;cb(b.dataset.c)})}
+
+/* ---------- menu ---------- */
+function showMenu(){GEN++;if(S){S.tok=null;S.phase='menu'}ASK=null;S&&(S.window=false,S.catchable=null);$('#menuB').textContent='🏠';$('#ov').hidden=true;
+  const k=kidsMode(),wins=k?`${SAVE.kids.won} win${SAVE.kids.won===1?'':'s'} in Kids mode`:SAVE.played?`${SAVE.won} wins from ${SAVE.played} rounds · best round ${SAVE.best} points`:'';
+  const fan=[{c:'r',v:7},{c:'y',v:'turn'},{c:'w',v:'wild'},{c:'g',v:'+2'},{c:'b',v:3}].map((c,i)=>cardHTML({...c,id:i}).replace('class="card','style="transform:translateX(-50%) rotate('+(i-2)*14+'deg)" class="card')).join('');
+  menuEl.innerHTML=`<div class="logo">${fan}</div><div class="logo" style="height:auto"><h1>Colour Splash${XMAS?' 🎄':''}</h1></div>
+   <div class="panel"><span class="lbl">Who’s playing?</span>
+    <div class="seg" id="modeS"><button data-v="kids" class="${k?'on':''}">🧸 Kids</button><button data-v="grown" class="${k?'':'on'}">🃏 Grown-up</button></div>
+    <span class="lbl">Play against</span>
+    <div class="seg" id="botS">${[1,2,3].map(n=>`<button data-v="${n}" class="${+SAVE.bots===n?'on':''}">${FRIENDS.slice(0,n).map(f=>f.e).join('')}</button>`).join('')}</div>
+    ${k?`<p style="margin:0 0 4px;font-size:14px">5 cards each, cards you can play light up, no +4 cards and no “Last card!” rule.</p>`:
+     `<button class="tog ${SAVE.call?'on':''}" id="callT"><span>Say “Last card!”<small>Forget, and you pick up 2</small></span><i></i></button>
+      <button class="tog ${SAVE.stack?'on':''}" id="stackT"><span>Stack +2 and +4<small>Pass the pick-up on with your own</small></span><i></i></button>`}
+    <button class="btn go big-go" id="playB">Deal! ▶</button>
+    ${wins?`<p class="rec">${wins}</p>`:''}</div>`;
+  menuEl.hidden=false;menuEl.scrollTop=0;
+  menuEl.querySelectorAll('#modeS button').forEach(b=>b.onclick=()=>{SAVE.mode=b.dataset.v;save();showMenu()});
+  menuEl.querySelectorAll('#botS button').forEach(b=>b.onclick=()=>{SAVE.bots=+b.dataset.v;save();showMenu()});
+  $('#callT')&&($('#callT').onclick=()=>{SAVE.call=!SAVE.call;save();showMenu()});
+  $('#stackT')&&($('#stackT').onclick=()=>{SAVE.stack=!SAVE.stack;save();showMenu()});
+  $('#playB').onclick=()=>{S=null;newRound(false)};
+  $('#seats').innerHTML=''}
+$('#menuB').onclick=()=>{if(menuEl.hidden)showMenu();else location.href='../'};
+function setMute(m){MUTE=m;try{localStorage.setItem(KEY+'-mute',m?'1':'0')}catch(e){}$('#muteB').textContent=m?'🔇':'🔊';window.GRMusic&&GRMusic.mute(m)}
+$('#muteB').onclick=()=>setMute(!MUTE);setMute(MUTE);
+window.GRMusic&&GRMusic.watch(()=>!S||S.phase!=='play'?'calm':S.players.some(p=>p.hand.length===1)?'hype':'play');
+addEventListener('resize',()=>render());
+showMenu();
+window.__cs={get S(){return S},newRound,showMenu,legal};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>GRHelp.add({"title":"How to play Colour Splash","cls":"ib","before":"#muteB","body":"<p>Be the first to get rid of all your cards!</p><h3>Your turn</h3><ul><li>Play a card that matches the <b>colour</b> or the <b>number</b> on the pile. Each colour has its own shape too: ● red, ★ yellow, ▲ green, ◆ blue.</li><li>No match? Tap <b>Draw a card</b>. If the new card fits you can play it straight away.</li></ul><h3>Special cards</h3><ul><li><b>Zz Nap</b>: the next player misses a turn.</li><li><b>⇄ Turnabout</b>: play goes the other way.</li><li><b>+2</b>: the next player picks up 2 and misses a turn.</li><li><b>Rainbow</b>: play it any time and pick the new colour.</li><li><b>Rainbow +4</b>: pick the colour, and the next player picks up 4 (Grown-up mode).</li></ul><h3>Last card!</h3><p>In Grown-up mode, tap <b>Last card!</b> when you’re down to one. Forget, and you pick up 2. If a friend forgets, tap <b>Catch!</b> quickly.</p><h3>Kids mode</h3><p>5 cards each, cards you can play light up, and no +4s.</p>"});</script>
+</body>
+</html>
