@@ -90,6 +90,7 @@ html[data-theme=dark] .statsb{background:#ffffff14}
     <a class="game" href="little-lookout/"><img src="little-lookout/icon-192.png" alt=""><div><h2>Little Lookout</h2><p>Explore busy places and spot everything on the list.</p><span class="tag new" id="p-look">New</span></div><span class="go">▶</span></a>
     <a class="game" href="woodshop-words/"><img src="woodshop-words/icon-192.png" alt=""><div><h2>Woodshop Words</h2><p>Unscrew the letters to spell words. Panels swing and drop!</p><span class="tag new" id="p-wood">New</span></div><span class="go">▶</span></a>
     <a class="game" href="picture-pieces/"><img src="picture-pieces/icon-192.png" alt=""><div><h2>Picture Pieces</h2><p>Jigsaw puzzles from 36 to 900 pieces. Earn coins for new pictures.</p><span class="tag new" id="p-pp">New</span></div><span class="go">▶</span></a>
+    <a class="game" href="bubble-squad/"><img src="bubble-squad/icon-192.png" alt=""><div><h2>Bubble Squad</h2><p>Grow your squad, pop the sleepy Gloomies and build up your camp.</p><span class="tag new" id="p-bsq">New</span></div><span class="go">▶</span></a>
   </div>
   <details class="inst" id="inst"><summary>📲 Save Game Room to your phone</summary>
     <button id="instBtn" hidden>Install Game Room</button>
@@ -120,6 +121,7 @@ try{const b=JSON.parse(localStorage.getItem('beat-hop')||'null'),e=document.getE
 try{const g=JSON.parse(localStorage.getItem('little-lookout')||'null'),e=document.getElementById('p-look');if(g&&g.m){const n=Object.values(g.m).reduce((a,m)=>a+(m.f||[]).length,0),d=Object.values(g.m).filter(m=>m.done).length;if(n){e.textContent=d?`${d} map${d>1?'s':''} finished`:`${n} things found`;e.classList.remove('new')}}}catch(e){}
 try{const w=JSON.parse(localStorage.getItem('woodshop-words')||'null');if(w&&w.lvl>1){const e=document.getElementById('p-wood');e.textContent=`Level ${w.lvl}`;e.classList.remove('new')}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem('picture-pieces')||'null');if(j&&j.solved){const e=document.getElementById('p-pp');e.textContent=`${j.solved} puzzle${j.solved>1?'s':''} done · 🪙${j.coins}`;e.classList.remove('new')}}catch(e){}
+try{const q=JSON.parse(localStorage.getItem('bubble-squad')||'null')||JSON.parse(localStorage.getItem('bubble-squad-kids')||'null');if(q&&q.stage>1){const e=document.getElementById('p-bsq');e.textContent=`Stage ${q.stage} · HQ ${q.b.hq}`;e.classList.remove('new')}}catch(e){}
 try{const S=GRStats.read(),k=GRStats.streaks(S),w=[];let t=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);t+=((S.d[GRStats.dayKey(d)]||{}).t||0)}
  if(k.cur>1)w.push(`🔥 ${k.cur} day streak`);if(t>=60)w.push(`${t<3600?Math.round(t/60)+'m':Math.floor(t/3600)+'h '+Math.round(t%3600/60)+'m'} this week`);if(w.length)document.getElementById('p-stats').textContent=w.join(' · ')}catch(e){}
 if(window.GRXmas&&GRXmas.elfOn()){const b=document.getElementById('elfB'),t=document.getElementById('elfTxt'),g=GRXmas.todays(),nm=GRXmas.names[g];let clue=false;

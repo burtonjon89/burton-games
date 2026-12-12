@@ -108,6 +108,13 @@ const STYLES={
   comp:{inst:'pizz',pat:'..x...x...x...x.',len:1,vol:.08},
   lead:{inst:'bell',mask:'x.x.x...x.xx....',vol:.10,oct:12},
   fx:{delay:.75,fb:.2,wet:.12,rev:.18},norm:0.77},
+ /* Bubble Squad: a bouncy little march with snare rolls, brass and a bright pluck tune */
+ march:{bpm:120,swing:0,root:62,scale:'major',sev:0,prog:[0,3,4,0],progB:[5,3,1,4],seed:131,kit:'punch',
+  drums:{k:'x.......x.......',s:'....x.......x.xx',h:'x.x.x.x.x.x.x.x.'},
+  bass:{inst:'pluckbass',pat:'x...5...x...5.x.',vol:.24},
+  comp:{inst:'brass',pat:'x...x.x.....x...',len:1,vol:.05},
+  lead:{inst:'pluck',mask:'x.x.x.xxx...x.x.',vol:.11,oct:0},
+  fx:{delay:.75,fb:.2,wet:.1,rev:.15},norm:0.52},
 };
 
 /* ---------- the tune writer: 4-bar phrases that walk round the chord notes ---------- */
