@@ -970,12 +970,12 @@ function onlineSetup(kind){teamLeave();show('team');TVIEW='online';const join=ki
     catch(err){$('goOn').disabled=false;const w=String(err&&err.message||err);$('onMsg').textContent=w.includes('notfound')?'No room with that code. Check the letters and try again.':w.includes('nolib')?'Couldn’t reach the internet. Check your Wi-Fi and try again.':'That didn’t work. Try again in a moment.'}}}
 function netStart(room,kind){TEAM={mode:kind,room,me:room.role==='host'?0:1,players:[{name:TS.me,kids:TS.meKids}],res:{},pics:{},people:[]};const t=TEAM;
   room.on(m=>{if(TEAM!==t)return;netMsg(m)});
-  room.onPeople(ps=>{if(TEAM!==t)return;const old=t.people;t.people=ps;t.players=ps.slice(0,2).map(p=>({name:p.n,kids:p.e==='🧸',id:p.id}));
-    if(t.me===0&&ps.length>=2&&(old.length<2||old[1].id!==ps[1].id)){room.send({t:'hello',mode:t.mode,feast:t.feast,board:t.board,pics:t.pics,go:t.go});if(ps.length>2)ps.slice(2).forEach(p=>room.send({t:'full',to:p.id}))}
+  const onP=ps=>{if(TEAM!==t)return;const old=t.people;t.people=ps;t.players=ps.slice(0,2).map(p=>({name:p.n,kids:p.e==='🧸',id:p.id}));
+    if(t.me===0&&ps.length>2)ps.slice(2).filter(p=>!old.some(q=>q.id===p.id)).forEach(p=>room.send({t:'full',to:p.id}))
     const gone=old.find(p=>!ps.some(q=>q.id===p.id));if(gone)toast(`${nm({name:gone.n,kids:gone.e==='🧸'})} left the room`);
-    refreshNet()});
+    refreshNet()};room.onPeople(onP);
   room.onStatus&&room.onStatus(s=>{if(TEAM!==t)return;t.down=s==='down';refreshNet()});
-  t.me===0?waitRoom():guestWait()}
+  t.me===0?waitRoom():guestWait();onP(room.people());if(t.me===1)room.send({t:'ready'})}
 const other=()=>{const t=TEAM;return t.players[t.me^1]};
 const peerLine=()=>{const t=TEAM;if(t.down)return '📶 Reconnecting…';const o=other();return o?`${nm(o)} is here`:'⏳ Waiting for your friend to join…'};
 function refreshNet(){const t=TEAM;if(!t)return;if($('tPeer'))$('tPeer').innerHTML=peerLine();
@@ -992,6 +992,7 @@ function guestWait(msg){const t=TEAM;show('team');TVIEW='gwait';$('ttl').textCon
 function netMsg(m){const t=TEAM;
   if(m.t==='cheer'){fly(m.e||'👏');SFX.good();return}
   if(m.t==='full'){teamLeave();showTeam();card(`<h2>Room is full</h2><p>Two cooks are already in that room.</p><button class="big" data-k="close">OK</button>`);return}
+  if(m.t==='ready'&&t.me===0){t.room.send({t:'hello',to:m.from,mode:t.mode,feast:t.feast,board:t.board,pics:t.pics});return}
   if(m.t==='hello'&&t.me===1){t.mode=m.mode;if(m.mode==='kitchen'&&m.feast){t.feast=m.feast;t.board=m.board;t.pics=m.pics||{};if(screen!=='play')showBoard()}else guestWait();return}
   if(t.mode==='cookoff')return coMsg(m);
   if(t.mode==='kitchen')return kMsg(m)}
@@ -1573,7 +1574,7 @@ $('fsB').onclick=()=>{SFX.click();
   $('fsUp').onclick=()=>goFS(false);$('fsSide').onclick=()=>goFS(true);if($('fsOff'))$('fsOff').onclick=exitFS};
 addEventListener('themechange',()=>applyKitchen());
 showHome();
-window.__gb=GB;window.__dish=dishSVG;window.__ca={howTo,GAMES,R,anita,P,setV:v=>{ANV=v},party:v=>{PARTY=v},get RUN(){return RUN},cook,demo:(g,st,ri)=>{RUN={r:R[ri],i:ri,lvl:0,tops:[],scores:[]};show("play");return GAMES[g](st,R[ri])}};
+window.__gb=GB;window.__dish=dishSVG;window.__ca={team:()=>TEAM,howTo,GAMES,R,anita,P,setV:v=>{ANV=v},party:v=>{PARTY=v},get RUN(){return RUN},cook,demo:(g,st,ri)=>{RUN={r:R[ri],i:ri,lvl:0,tops:[],scores:[]};show("play");return GAMES[g](st,R[ri])}};
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
