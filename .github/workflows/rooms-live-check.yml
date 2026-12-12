@@ -1,0 +1,16 @@
+# Manual live check of online rooms (Playwright, real site + real Supabase). Runs on this branch's pushes only.
+name: Rooms live check
+on:
+  push:
+    branches: [claude/project-thread-8u7wre]
+    paths: ['tools/livetest/**', '.github/workflows/rooms-live-check.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node tools/livetest/rooms-live.js
