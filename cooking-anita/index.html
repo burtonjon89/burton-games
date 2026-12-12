@@ -580,7 +580,7 @@ function showHome(){RUN&&RUN.stop&&RUN.stop();RUN=null;PARTY=isBday();show('home
   $('app').dataset.who=who;$('home').querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>setWho(b.dataset.who));
   $('toEdit').onclick=()=>{SFX.click();showEdit()};$('toHelp').onclick=()=>{SFX.click();showHelp()};if(!P.helped){P.helped=1;save();showHelp()}}
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;AC();const i=+b.dataset.r;if(!unlocked(i)){SFX.miss();return}SFX.click();
-  if(cooked(R[i].id)&&!KID())card(`<h2>${R[i].name}</h2><p>How do you want to cook?</p><button class="big" data-k="cookN" data-i="${i}">🍳 Cook with Anita</button><br><br><button class="big alt" data-k="cookC" data-i="${i}">🔥 Challenge</button><p style="font-size:14px;margin-top:8px">Challenge: no tips, faster timers, and Anita can’t rescue you. Finish every step to win a 🏆 trophy (worth 2 points).</p>${(P.trophies||{})[R[i].id]?'<p>🏆 You already have this trophy!</p>':''}<button class="big alt" data-k="close">Back</button>`);
+  if(cooked(R[i].id)&&!KID())card(`<h2>${R[i].name}</h2><p>How do you want to cook?</p><button class="big" data-k="cookN" data-i="${i}">🍳 Cook with Anita</button><br><br><button class="big alt" data-k="cookC" data-i="${i}">🔥 Challenge</button><p style="font-size:14px;margin-top:8px">Challenge: no tips, faster timers, and one bad step ends it. Finish every step to win a 🏆 trophy (worth 2 points).</p>${(P.trophies||{})[R[i].id]?'<p>🏆 You already have this trophy!</p>':''}<button class="big alt" data-k="close">Back</button>`);
   else cook(i)});
 
 /* ---------- avatar editor ---------- */
@@ -611,7 +611,7 @@ function applyKitchen(){const dk=window.GRTheme&&GRTheme.isDark(),k=dk&&(P.look.
 function showHelp(){card(`<div class="help"><h2>How to play</h2>
 <p>👩‍🍳 <b>Pick a recipe</b> and cook it with Anita, one step at a time.</p>
 <p>👆 <b>Each step is a quick game.</b> Anita shows you how first. Tap <b>Start</b> when you’re ready.</p>
-<p>⏱️ <b>The bar at the top is your time.</b> No rush: if a step goes wrong, Anita fixes it and you carry on.</p>
+<p>⏱️ <b>The bar at the top is your time.</b> In Kids mode, if a step goes wrong, Anita fixes it. Grown-ups keep the low score and carry on.</p>
 <p>🏅 <b>Do well to earn a medal.</b> Medals open new recipes, outfits and kitchens for dressing up Anita.</p>
 <p>🧸 <b>Kids</b> mode is slower and easier, with its own hands-on recipes. 🍳 <b>Grown-up</b> mode gets faster as you get better. Each has its own save.</p>
 <p>✨ <b>Extras:</b> try the secret ingredients, cook ⭐ Today’s special for a bonus point, and in Grown-up mode tap a cooked recipe again for a 🔥 Challenge.</p></div>
@@ -649,8 +649,9 @@ async function cook(i,ch=false){AC();const r=R[i];PARTY=!!r.birthday||isBday();s
     if(KID())sc=sc*1.2+12;sc=Math.round(clamp(sc,0,100));ctl('');hint('');
     if(sc<35){
       if(ch){d.className='';d.style.background='#e0453a';SFX.oops();RUN.done=true;setCoach('oops','Oh no! That step didn’t work out.');await sleep(900);
-        card(`<h2>Challenge over</h2><svg class="anita" viewBox="0 0 200 240">${anita('oops')}</svg><p>One step went wrong, so no trophy this time. In Challenge mode Anita can’t step in to help.</p><button class="big" data-k="cookC" data-i="${RUN.i}">🔥 Try again</button><br><br><button class="big alt" data-k="home">Recipes</button>`);return}
-      RUN.helped++;SFX.oops();await rescue(st);sc=35}
+        card(`<h2>Challenge over</h2><svg class="anita" viewBox="0 0 200 240">${anita('oops')}</svg><p>One step went wrong, so no trophy this time. In Challenge mode every step has to go well.</p><button class="big" data-k="cookC" data-i="${RUN.i}">🔥 Try again</button><br><br><button class="big alt" data-k="home">Recipes</button>`);return}
+      if(KID()){RUN.helped++;SFX.oops();await rescue(st);sc=35}
+      else{SFX.oops();setCoach('oops',['Oh no, that one went wrong! On to the next step.','Oops! Let’s keep going and do better next time.'][Math.floor(Math.random()*2)])}}/* Anita only rescues bad steps in Kids mode; grown-ups keep their low score and carry on */
     else{const [,word,mood]=PRAISE.find(p=>sc>=p[0]);if(!ch)setCoach(mood,`${word} ${sc>=90?'You’re a natural!':sc>=70?'Nicely done.':'We can do even better next time.'}`);sc>=70?SFX.good():SFX.plop()}
     await stepGrade(sc);
     RUN.scores.push(sc);d.className='ok';await sleep(ch?300:700)}
