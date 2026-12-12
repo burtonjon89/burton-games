@@ -134,8 +134,8 @@ const HL={
      list:Object.entries(S.best||{}).sort((a,b)=>b[0].split(':')[1]-a[0].split(':')[1]).slice(0,12).map(([k,v])=>[`${k.startsWith('photo:')?'My photo':nm(k)} · ${k.split(':').pop()} pieces`,tm(v)]),listTitle:'Best times'}},
  'robo-rush'(){const S=load('robo-rush'),K=load('robo-rush-kids');if(!S&&!K)return null;const A=S||{stage:1,hero:1,b:{hq:1},wins:0,kills:0},B=K||{stage:1,wins:0};
    return {head:A.stage>1||B.stage>1?`Stage ${Math.max(A.stage,B.stage)} reached`:null,items:[[A.stage-1,'Stages cleared'],[A.hero,'Captain Bolt level'],[A.b.hq,'Headquarters'],[n(A.kills),'Junkbots zapped']],list:K?[['🧸 Kids scrapyard',`Stage ${B.stage} · ${B.wins} wins`]]:null,listTitle:'Kids mode'}},
- 'colour-splash'(){const S=load('colour-splash');if(!S||!(S.played||(S.kids&&S.kids.played)))return null;
-   return {head:`${S.won+S.kids.won} round${S.won+S.kids.won===1?'':'s'} won`,items:[[S.won,'Grown-up wins'],[S.played,'Grown-up rounds'],[S.best||'—','Best round (points)'],[S.bestStreak||0,'Longest win streak']],list:S.kids.played?[['🧸 Kids mode',`${S.kids.won} wins from ${S.kids.played}`]]:null,listTitle:'Kids mode'}},
+ 'colour-splash'(){const S=load('colour-splash');if(!S||!S.played)return null;const M=S.mercy||{played:0,won:0};
+   return {head:`${S.won} round${S.won===1?'':'s'} won`,items:[[S.won,'Rounds won'],[S.played,'Rounds played'],[S.best||'—','Best round (points)'],[S.bestStreak||0,'Longest win streak']],list:M.played?[['😈 No Mercy',`${M.won} wins from ${M.played}`]]:null,listTitle:'No Mercy'}},
  'locked-study'(){const s=load('locked-study');if(!s)return null;return {head:s.won?`Escaped in ${mmss(s.t)}`:'Still locked in…',items:[[s.won?'Yes 🔓':'Not yet','Escaped'],[mmss(s.t||0),s.won?'Escape time':'Time so far']]}}
 };
 const hl=id=>{try{return HL[id]()}catch(e){return null}};

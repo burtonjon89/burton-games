@@ -201,8 +201,9 @@ if(XMAS)document.documentElement.classList.add('xmas');
 const COLS=['r','y','g','b'],CN={r:'Red',y:'Yellow',g:'Green',b:'Blue'},SH={r:'●',y:'★',g:'▲',b:'◆'},HEX={r:'#ef476f',y:'#ffb703',g:'#16a865',b:'#3a86ff'};
 const FRIENDS=[{n:'Kobi',e:'🐨'},{n:'Roo',e:'🦘'},{n:'Pip',e:'🐧'}];
 const KEY='colour-splash';
-const DEF={mode:'grown',bots:2,stack:false,call:true,played:0,won:0,pts:0,streak:0,bestStreak:0,kids:{played:0,won:0},best:0};
+const DEF={mode:'classic',bots:2,stack:false,call:true,zero:false,seven:false,mercy:{played:0,won:0},played:0,won:0,pts:0,streak:0,bestStreak:0,kids:{played:0,won:0},best:0};
 let SAVE=(()=>{try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return Object.assign({},DEF)}})();
+if(SAVE.mode!=='mercy')SAVE.mode='classic';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
 let MUTE=(()=>{try{return localStorage.getItem(KEY+'-mute')==='1'}catch(e){return false}})();
 let GEN=0;/* bumps when a round is thrown away, so its leftover timers stop */
@@ -229,13 +230,15 @@ function sfx(k){if(MUTE)return;
   else if(k==='lose'){[392,349,311].forEach((f,i)=>tone(f,i*.16,.3,'triangle',.1))}}
 
 /* ---------- cards ---------- */
-const kidsMode=()=>SAVE.mode==='kids';
-function newDeck(){const d=[];let id=0;const kids=kidsMode();
-  for(const c of COLS){d.push({id:id++,c,v:0});for(let k=0;k<2;k++){for(let v=1;v<=9;v++)d.push({id:id++,c,v});d.push({id:id++,c,v:'nap'},{id:id++,c,v:'turn'},{id:id++,c,v:'+2'})}}
-  for(let k=0;k<4;k++){d.push({id:id++,c:'w',v:'wild'},{id:id++,c:'w',v:kids?'wild':'+4'})}
+const mercyMode=()=>SAVE.mode==='mercy';
+/* No Mercy adds coloured +4s and Rainbow +10s, and draw cards always stack */
+function newDeck(){const d=[];let id=0;const mercy=mercyMode();
+  for(const c of COLS){d.push({id:id++,c,v:0});for(let k=0;k<2;k++){for(let v=1;v<=9;v++)d.push({id:id++,c,v});d.push({id:id++,c,v:'nap'},{id:id++,c,v:'turn'},{id:id++,c,v:'+2'});if(mercy)d.push({id:id++,c,v:'+4'})}}
+  for(let k=0;k<4;k++){d.push({id:id++,c:'w',v:'wild'},{id:id++,c:'w',v:'+4'});if(mercy)d.push({id:id++,c:'w',v:'+10'})}
   return shuffle(d)}
-const GLY={nap:'Zz',turn:'⇄','+2':'+2','+4':'+4',wild:''};
-const cardName=c=>c.c==='w'?(c.v==='+4'?'Rainbow +4':'Rainbow'):`${CN[c.c]} ${c.v==='nap'?'Nap':c.v==='turn'?'Turnabout':c.v}`;
+const GLY={nap:'Zz',turn:'⇄','+2':'+2','+4':'+4','+10':'+10',wild:''};
+const DRAW={'+2':2,'+4':4,'+10':10};
+const cardName=c=>c.c==='w'?(c.v==='wild'?'Rainbow':'Rainbow '+c.v):`${CN[c.c]} ${c.v==='nap'?'Nap':c.v==='turn'?'Turnabout':c.v}`;
 const splat=c=>c.c==='w'||c.back?`<svg class="sp" viewBox="0 0 100 100"><g clip-path="url(#spc)"><rect width="50" height="50" fill="${HEX.r}"/><rect x="50" width="50" height="50" fill="${HEX.y}"/><rect y="50" width="50" height="50" fill="${HEX.b}"/><rect x="50" y="50" width="50" height="50" fill="${HEX.g}"/></g></svg>`
   :`<svg class="sp" viewBox="0 0 100 100"><use href="#splat" fill="#fff"/></svg>`;
 function cardHTML(c,cls=''){if(!c||c.back)return `<div class="card back ${cls}"><div class="in">${splat({back:1})}</div></div>`;
@@ -246,16 +249,18 @@ const pts=c=>typeof c.v==='number'?c.v:c.c==='w'?50:20;
 /* ---------- the round ---------- */
 let S=null,ASK=null;
 const topCard=()=>S.pile[S.pile.length-1];
-const nextIdx=(k=1)=>((S.turn+S.dir*k)%S.players.length+S.players.length)%S.players.length;
-const match=c=>c.c==='w'||c.c===S.colour||c.v===topCard().v;
-function legal(c){if(S.pending)return c.v==='+4'||(c.v==='+2'&&topCard().v==='+2');if(S.drew)return c===S.drew&&match(c);return match(c)}
+const nextIdx=(k=1,from=S.turn,dir=S.dir)=>{const n=S.players.length;let t=from;for(let j=0;j<k;j++){let g=0;do{t=((t+dir)%n+n)%n}while(S.players[t].out&&++g<n)}return t};
+const alive=()=>S.players.filter(p=>!p.out).length;
+const stacking=()=>S.mercy||SAVE.stack;
+const match=c=>c.c==='w'||c.c===S.colour||(topCard().c!=='w'&&c.v===topCard().v);
+function legal(c){if(S.pending)return S.mercy?(DRAW[c.v]||0)>=(DRAW[topCard().v]||0):(c.v==='+4'&&c.c==='w')||(c.v==='+2'&&topCard().v==='+2');if(S.drew)return c===S.drew&&match(c);return match(c)}
 function newRound(keepTally){
   const n=+SAVE.bots+1,tally=keepTally&&S&&S.tally&&S.tally.length===n?S.tally:new Array(n).fill(0);
   S={players:[{n:'You',e:'🙂',hand:[],me:1},...FRIENDS.slice(0,SAVE.bots).map(f=>({n:f.n,e:f.e,hand:[]}))],deck:newDeck(),pile:[],dir:1,turn:0,colour:'r',pending:0,drew:null,
-    phase:'deal',tok:++GEN,tally,round:keepTally&&S?S.round+1:1,called:false,kids:kidsMode()};
-  S.turn=S.kids?0:(S.round-1)%n;
+    phase:'deal',tok:++GEN,tally,round:keepTally&&S?S.round+1:1,called:false,mercy:mercyMode()};
+  S.turn=(S.round-1)%n;
   menuEl.hidden=true;$('#menuB').textContent='☰';$('#ov').hidden=true;$('#seats').innerHTML='';render();deal().catch(quiet)}
-async function deal(){const tok=S.tok,n=S.kids?5:7;
+async function deal(){const tok=S.tok,n=7;
   for(let k=0;k<n;k++)for(let i=0;i<S.players.length;i++){if(S.tok!==tok)return;await drawCards(i,1,true)}
   let c;do{c=S.deck.pop();if(typeof c.v!=='number'){S.deck.unshift(c);c=null}}while(!c);
   await fly(rect($('#deck')),rect($('#pile')),cardHTML(c),260);S.pile.push(c);S.colour=c.c;S.phase='play';sfx('play');render();loop(tok).catch(quiet)}
@@ -264,7 +269,12 @@ async function drawCards(i,k,quick){const got=[];
   for(let j=0;j<k;j++){if(!refill())break;const c=S.deck.pop();sfx('draw');
     await fly(rect($('#deck')),i===0?handSpot():seatSpot(i),cardHTML(i===0?c:null),quick?150:240);
     S.players[i].hand.push(c);got.push(c);if(i===0)S.called=false;render()}
+  if(S.mercy&&S.phase==='play'&&S.players[i].hand.length>=25)knockOut(i);
   return got}
+/* No Mercy: 25 or more cards and you're out of the round */
+function knockOut(i){const p=S.players[i];p.out=true;S.deck.unshift(...shuffle(p.hand.splice(0)));say(i,'Too many cards! Out 😵');sfx('lose');render();
+  if(i===0){const best=S.players.map((q,j)=>[q,j]).filter(([q])=>!q.out).sort((a,b)=>a[0].hand.length-b[0].hand.length)[0];return roundOver(best[1],'out')}
+  if(alive()===1)roundOver(0,'last')}
 function advance(k=1){S.turn=nextIdx(k)}
 async function loop(tok){
   while(S&&S.tok===tok&&S.phase==='play'){
@@ -274,7 +284,7 @@ async function loop(tok){
     if(!S||S.tok!==tok)return;
     if(S.phase!=='play')return;
   }}
-async function take(i){const k=S.pending;S.pending=0;say(i,`+${k} 😮`);await drawCards(i,k);advance(1)}
+async function take(i){const k=S.pending;S.pending=0;say(i,`+${k} 😮`);await drawCards(i,k);if(S.phase==='play')advance(1)}
 
 /* the player: waits for a tap on a card or a button */
 function myTurn(){return new Promise(res=>{
@@ -292,26 +302,39 @@ async function playCard(i,c,col){
   p.hand.splice(p.hand.indexOf(c),1);S.drew=null;render();
   await fly(from,rect($('#pile')),cardHTML(c),280);
   S.pile.push(c);S.colour=c.c==='w'?col:c.c;
-  sfx(c.c==='w'?'wild':c.v==='+2'?'plus':c.v==='nap'?'nap':c.v==='turn'?'turn':'play');
+  sfx(c.c==='w'?'wild':DRAW[c.v]?'plus':c.v==='nap'?'nap':c.v==='turn'?'turn':'play');
   if(c.c==='w')say(i,`${SH[col]} ${CN[col]}!`);render();
   if(!p.hand.length){return roundOver(i)}
   if(p.hand.length===1)await lastCard(i);
-  if(c.v==='turn'){if(S.players.length===2){say(nextIdx(),'💤');advance(2);return}S.dir*=-1;render();advance(1);return}
+  if(c.v===0&&SAVE.zero){await passHands();return advance(1)}
+  if(c.v===7&&SAVE.seven){await swapHands(i);return advance(1)}
+  if(c.v==='turn'){if(alive()===2){say(nextIdx(),'💤');advance(2);return}S.dir*=-1;render();advance(1);return}
   if(c.v==='nap'){say(nextIdx(),'💤 Skipped');await wait(350);advance(2);return}
-  if(c.v==='+2'||c.v==='+4'){const k=c.v==='+2'?2:4;
-    if(SAVE.stack&&!S.kids){S.pending+=k;advance(1);return}
-    const v=nextIdx();say(v,`+${k} 😮`);await drawCards(v,k);advance(2);return}
+  if(DRAW[c.v]){const k=DRAW[c.v];
+    if(stacking()){S.pending+=k;advance(1);return}
+    const v=nextIdx();say(v,`+${k} 😮`);await drawCards(v,k);if(S.phase==='play')advance(2);return}
   advance(1)}
+/* House rules. 0: everyone passes their hand to the next player clockwise (round the table: you, Kobi, Roo, Pip).
+   7: swap hands with anyone you choose. */
+async function passHands(){const live=S.players.map((p,j)=>j).filter(j=>!S.players[j].out),hands=live.map(j=>S.players[j].hand);
+  live.forEach((j,k)=>{S.players[live[(k+1)%live.length]].hand=hands[k]});S.called=false;sfx('turn');msg('0! Everyone passes their hand on ↻');live.forEach(j=>say(j,'🔄'));render();await wait(900)}
+async function swapHands(i){const others=S.players.map((p,j)=>j).filter(j=>j!==i&&!S.players[j].out);let t;
+  if(i===0)t=await new Promise(r=>pickPlayer(others,r));
+  else{const ranked=others.slice().sort((a,b)=>S.players[a].hand.length-S.players[b].hand.length);t=ranked[0];if(S.players[t].hand.length>=S.players[i].hand.length)return say(i,'I’ll keep mine')}
+  const a=S.players[i],b=S.players[t];[a.hand,b.hand]=[b.hand,a.hand];S.called=false;sfx('turn');
+  say(i,`Swap with ${t===0?'you':b.n}! 🔁`);if(t!==i)say(t,'🔁');msg(i===0?`You swapped hands with ${b.n}.`:`${a.n} swapped hands with ${t===0?'you':b.n}!`);render();await wait(900)}
+function pickPlayer(list,cb){panel(`<h2>Swap hands with…</h2><p>You have ${S.players[0].hand.length} card${S.players[0].hand.length===1?'':'s'}. Pick who to swap with.</p><div class="picks">${list.map(j=>{const q=S.players[j];return `<button class="pick" data-j="${j}" style="background:#5b3fc4"><span>${q.e}</span>${q.n}<small>${q.hand.length} card${q.hand.length===1?'':'s'}</small></button>`}).join('')}</div>`);
+  $('#panel').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{$('#ov').hidden=true;cb(+b.dataset.j)})}
 /* "Last card!": grown-ups must say it, or someone catches you and you pick up 2 */
 async function lastCard(i){
-  const rule=SAVE.call&&!S.kids;
+  const rule=SAVE.call;
   if(i===0){if(!rule){say(0,'Last card! 🎉');return}
     if(S.called){say(0,'Last card! 📣');sfx('last');return}
     S.window=true;render();msg('Quick! Say “Last card!”');
     const t0=Date.now();while(Date.now()-t0<2300&&!S.called&&S.phase==='play')await wait(60);
     S.window=false;
     if(S.called){say(0,'Last card! 📣');sfx('last');render();return}
-    const who=1+(Math.random()*(S.players.length-1)|0);say(who,'Caught you! +2 🫵');sfx('bad');await drawCards(0,2);return}
+    const ws=S.players.map((q,j)=>j).filter(j=>j&&!S.players[j].out),who=ws[Math.random()*ws.length|0];say(who,'Caught you! +2 🫵');sfx('bad');await drawCards(0,2);return}
   if(!rule||Math.random()<.8){say(i,'Last card! 📣');sfx('last');return}
   S.catchable=i;render();const t0=Date.now();
   while(Date.now()-t0<2300&&S.catchable===i)await wait(60);
@@ -322,31 +345,31 @@ async function lastCard(i){
 function botColour(p){const n={r:0,y:0,g:0,b:0};p.hand.forEach(c=>{if(c.c!=='w')n[c.c]++});const best=Math.max(...Object.values(n));
   const top=COLS.filter(c=>n[c]===best);return top[Math.random()*top.length|0]}
 function botPick(i,opts){
-  if(S.kids)return opts.filter(c=>c.c!=='w')[0]&&Math.random()<.85?shuffle(opts.filter(c=>c.c!=='w'))[0]:shuffle(opts)[0];
   const nx=S.players[nextIdx()].hand.length,score=c=>{let s=0;
-    if(c.c==='w')s-=c.v==='+4'?(nx<=2?-30:40):30;
-    if(nx<=2&&(c.v==='+2'||c.v==='nap'||c.v==='+4'))s-=50;
+    if(c.c==='w')s-=DRAW[c.v]?(nx<=2?-30:40):30;
+    if(nx<=2&&(DRAW[c.v]||c.v==='nap'))s-=50;
+    if(S.mercy&&DRAW[c.v])s-=15;
     if(c.c===S.colour)s-=5;if(typeof c.v==='number')s-=c.v;else s-=8;
     return s+Math.random()*4};
   return opts.slice().sort((a,b)=>score(a)-score(b))[0]}
 async function botTurn(i){const p=S.players[i];
-  await wait(S.kids?1100:750);if(S.phase!=='play')return;
-  if(S.pending){const st=p.hand.filter(legal);if(st.length){const c=st[0];return playCard(i,c,botColour(p))}return take(i)}
+  await wait(750);if(S.phase!=='play')return;
+  if(S.pending){const st=p.hand.filter(legal).sort((a,b)=>DRAW[a.v]-DRAW[b.v]);if(st.length){const c=st[0];return playCard(i,c,botColour(p))}return take(i)}
   const opts=p.hand.filter(legal);
   if(!opts.length){const [c]=await drawCards(i,1);S.drew=c||{};if(c&&legal(c)){await wait(450);return playCard(i,c,botColour(p))}S.drew=null;advance(1);return}
   const c=botPick(i,opts);return playCard(i,c,botColour(p))}
 
 /* ---------- end of a round ---------- */
-function roundOver(w){S.phase='over';S.tally[w]++;render();
+function roundOver(w,why){if(S.phase==='over')return;S.phase='over';S.tally[w]++;render();
   const score=S.players.reduce((a,p)=>a+p.hand.reduce((b,c)=>b+pts(c),0),0),me=w===0;
-  if(S.kids){SAVE.kids.played++;if(me)SAVE.kids.won++}else{SAVE.played++;if(me){SAVE.won++;SAVE.pts+=score;SAVE.best=Math.max(SAVE.best,score)}}
+  SAVE.played++;if(S.mercy){SAVE.mercy.played++;if(me)SAVE.mercy.won++}if(me){SAVE.won++;SAVE.pts+=score;SAVE.best=Math.max(SAVE.best,score)}
   if(me){SAVE.streak++;SAVE.bestStreak=Math.max(SAVE.bestStreak,SAVE.streak)}else SAVE.streak=0;save();
   window.GRStats&&GRStats.round({score:me?score:0,won:me,label:me?`Won the round (+${score})`:`${S.players[w].n} won`,unit:'points'});
   if(me){sfx('win');window.GRBirthday&&GRBirthday.confetti(1600,110)}else sfx('lose');
   say(w,me?'🎉':'I win! 🎉');
   setTimeout(()=>{if(!S||S.phase!=='over')return;const p=S.players[w];
     panel(`<div class="who"><span>${me?'🏆':p.e}</span></div><h2>${me?'You win!':`${p.n} wins!`}</h2>
-      <p>${me?`You scored ${score} points from everyone’s leftover cards.${SAVE.streak>1?` 🔥 ${SAVE.streak} wins in a row!`:''}`:`So close! ${S.players[0].hand.length} card${S.players[0].hand.length===1?'':'s'} left in your hand.`}</p>
+      <p>${why==='out'?`You picked up 25 cards, so you’re out! ${p.n} had the fewest cards left.`:why==='last'?`Everyone else got knocked out! You scored ${score} points.`:me?`You scored ${score} points from everyone’s leftover cards.${SAVE.streak>1?` 🔥 ${SAVE.streak} wins in a row!`:''}`:`So close! ${S.players[0].hand.length} card${S.players[0].hand.length===1?'':'s'} left in your hand.`}</p>
       <div class="tally">${S.players.map((q,j)=>`<div class="${j===w?'win':''}">${q.e} ${q.n}<b>${S.tally[j]}</b></div>`).join('')}</div>
       <div class="row2"><button class="btn go" id="again">Play again</button><button class="btn" id="toMenu">Menu</button></div>`);
     $('#again').onclick=()=>newRound(true);$('#toMenu').onclick=showMenu},1100)}
@@ -370,8 +393,8 @@ function render(){if(!S)return;
   const me=S.players[0],myGo=S.phase==='play'&&S.turn===0&&!!ASK;
   /* seats */
   const seats=$('#seats');if(seats.children.length!==S.players.length-1){seats.innerHTML=S.players.slice(1).map((p,j)=>`<div class="seat" id="seat${j+1}"><div class="ava">${p.e}</div><div class="nm">${p.n}</div><div class="minis"></div><div class="bub"></div></div>`).join('')}
-  S.players.forEach((p,i)=>{if(!i)return;const s=$(`#seat${i}`);s.classList.toggle('on',S.phase==='play'&&S.turn===i);
-    const n=p.hand.length;s.querySelector('.minis').innerHTML=Array.from({length:Math.min(n,8)},()=>'<i class="mini"></i>').join('')+`<span class="cnt${n===1?' one':''}">${n}</span>`;
+  S.players.forEach((p,i)=>{if(!i)return;const s=$(`#seat${i}`);s.classList.toggle('on',S.phase==='play'&&S.turn===i);s.style.opacity=p.out?.4:'';
+    const n=p.hand.length;s.querySelector('.minis').innerHTML=Array.from({length:Math.min(n,8)},()=>'<i class="mini"></i>').join('')+`<span class="cnt${n===1?' one':''}">${p.out?'Out':n}</span>`;
     let cb=s.querySelector('.catch');if(S.catchable===i&&!cb){cb=document.createElement('button');cb.className='catch';cb.textContent='Catch! 🫵';cb.onclick=()=>{if(S.catchable===i)S.catchable='got'};s.appendChild(cb)}else if(S.catchable!==i&&cb)cb.remove()});
   /* piles */
   const deck=$('#deck');if(!deck.children.length)deck.innerHTML=cardHTML(null)+cardHTML(null)+cardHTML(null);
@@ -384,13 +407,13 @@ function render(){if(!S)return;
   $('#dir').classList.toggle('ccw',S.dir<0);
   /* message */
   if(Date.now()-msgLock>1400){const p=S.players[S.turn];
-    $('#msg').textContent=S.phase==='deal'?'Dealing the cards…':S.phase==='over'?'':S.turn===0?(S.pending?`+${S.pending} coming your way! Stack one, or take them.`:S.kids?'Your turn! Tap a glowing card.':'Your turn!'):`${p.n} is thinking…`}
+    $('#msg').textContent=S.phase==='deal'?'Dealing the cards…':S.phase==='over'?'':S.turn===0?(S.pending?`+${S.pending} coming your way! Stack one, or take them.`:S.mercy&&me.hand.length>=18?`Your turn! Careful, ${me.hand.length} cards (25 and you’re out)`:'Your turn!'):`${p.n} is thinking…`}
   /* my buttons */
   const acts=$('#acts'),hasMove=myGo&&me.hand.some(legal);let h='';
   if(myGo){if(S.pending)h+=`<button class="btn go" id="takeB">Take +${S.pending}</button>`;
     else if(S.drew&&S.drew.id!=null)h+=`<button class="btn" id="passB">Keep it</button>`;
     else h+=`<button class="btn ${hasMove?'':'go bounce'}" id="drawB">Draw a card</button>`;
-    if(SAVE.call&&!S.kids&&me.hand.length===2&&hasMove&&!S.called)h+=`<button class="btn last" id="lastB">Last card!</button>`}
+    if(SAVE.call&&me.hand.length===2&&hasMove&&!S.called)h+=`<button class="btn last" id="lastB">Last card!</button>`}
   if(S.window)h+=`<button class="btn last bounce" id="lastB">Last card!</button>`;
   acts.innerHTML=h;
   const A=a=>{if(ASK)ASK(a)};
@@ -419,21 +442,25 @@ function pickColour(cb){const n={r:0,y:0,g:0,b:0};S.players[0].hand.forEach(c=>{
 
 /* ---------- menu ---------- */
 function showMenu(){GEN++;if(S){S.tok=null;S.phase='menu'}ASK=null;S&&(S.window=false,S.catchable=null);$('#menuB').textContent='🏠';$('#ov').hidden=true;
-  const k=kidsMode(),wins=k?`${SAVE.kids.won} win${SAVE.kids.won===1?'':'s'} in Kids mode`:SAVE.played?`${SAVE.won} wins from ${SAVE.played} rounds · best round ${SAVE.best} points`:'';
+  const k=mercyMode(),wins=SAVE.played?`${SAVE.won} wins from ${SAVE.played} rounds · best round ${SAVE.best} points`:'';
   const fan=[{c:'r',v:7},{c:'y',v:'turn'},{c:'w',v:'wild'},{c:'g',v:'+2'},{c:'b',v:3}].map((c,i)=>cardHTML({...c,id:i}).replace('class="card','style="transform:translateX(-50%) rotate('+(i-2)*14+'deg)" class="card')).join('');
   menuEl.innerHTML=`<div class="logo">${fan}</div><div class="logo" style="height:auto"><h1>Colour Splash${XMAS?' 🎄':''}</h1></div>
-   <div class="panel"><span class="lbl">Who’s playing?</span>
-    <div class="seg" id="modeS"><button data-v="kids" class="${k?'on':''}">🧸 Kids</button><button data-v="grown" class="${k?'':'on'}">🃏 Grown-up</button></div>
+   <div class="panel"><span class="lbl">Game</span>
+    <div class="seg" id="modeS"><button data-v="classic" class="${k?'':'on'}">🃏 Classic</button><button data-v="mercy" class="${k?'on':''}">😈 No Mercy</button></div>
+    ${k?`<p style="margin:-4px 0 8px;font-size:14px">Extra +4s and Rainbow +10s. Draw cards always stack (same or bigger). Get to 25 cards and you’re out!</p>`:''}
     <span class="lbl">Play against</span>
     <div class="seg" id="botS">${[1,2,3].map(n=>`<button data-v="${n}" class="${+SAVE.bots===n?'on':''}">${FRIENDS.slice(0,n).map(f=>f.e).join('')}</button>`).join('')}</div>
-    ${k?`<p style="margin:0 0 4px;font-size:14px">5 cards each, cards you can play light up, no +4 cards and no “Last card!” rule.</p>`:
-     `<button class="tog ${SAVE.call?'on':''}" id="callT"><span>Say “Last card!”<small>Forget, and you pick up 2</small></span><i></i></button>
-      <button class="tog ${SAVE.stack?'on':''}" id="stackT"><span>Stack +2 and +4<small>Pass the pick-up on with your own</small></span><i></i></button>`}
+    <span class="lbl">House rules</span>
+    <button class="tog ${SAVE.zero?'on':''}" id="zeroT"><span>0 passes hands<small>Play a 0 and everyone passes their cards on, clockwise</small></span><i></i></button>
+    <button class="tog ${SAVE.seven?'on':''}" id="sevenT"><span>7 swaps hands<small>Play a 7 and swap cards with anyone you choose</small></span><i></i></button>
+    <button class="tog ${SAVE.call?'on':''}" id="callT"><span>Say “Last card!”<small>Forget, and you pick up 2</small></span><i></i></button>
+    ${k?'':`<button class="tog ${SAVE.stack?'on':''}" id="stackT"><span>Stack +2 and +4<small>Pass the pick-up on with your own</small></span><i></i></button>`}
     <button class="btn go big-go" id="playB">Deal! ▶</button>
     ${wins?`<p class="rec">${wins}</p>`:''}</div>`;
   menuEl.hidden=false;menuEl.scrollTop=0;
   menuEl.querySelectorAll('#modeS button').forEach(b=>b.onclick=()=>{SAVE.mode=b.dataset.v;save();showMenu()});
   menuEl.querySelectorAll('#botS button').forEach(b=>b.onclick=()=>{SAVE.bots=+b.dataset.v;save();showMenu()});
+  $('#zeroT').onclick=()=>{SAVE.zero=!SAVE.zero;save();showMenu()};$('#sevenT').onclick=()=>{SAVE.seven=!SAVE.seven;save();showMenu()};
   $('#callT')&&($('#callT').onclick=()=>{SAVE.call=!SAVE.call;save();showMenu()});
   $('#stackT')&&($('#stackT').onclick=()=>{SAVE.stack=!SAVE.stack;save();showMenu()});
   $('#playB').onclick=()=>{S=null;newRound(false)};
@@ -447,6 +474,6 @@ showMenu();
 window.__cs={get S(){return S},newRound,showMenu,legal};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script>GRHelp.add({"title":"How to play Colour Splash","cls":"ib","before":"#muteB","body":"<p>Be the first to get rid of all your cards!</p><h3>Your turn</h3><ul><li>Play a card that matches the <b>colour</b> or the <b>number</b> on the pile. Each colour has its own shape too: ● red, ★ yellow, ▲ green, ◆ blue.</li><li>No match? Tap <b>Draw a card</b>. If the new card fits you can play it straight away.</li></ul><h3>Special cards</h3><ul><li><b>Zz Nap</b>: the next player misses a turn.</li><li><b>⇄ Turnabout</b>: play goes the other way.</li><li><b>+2</b>: the next player picks up 2 and misses a turn.</li><li><b>Rainbow</b>: play it any time and pick the new colour.</li><li><b>Rainbow +4</b>: pick the colour, and the next player picks up 4 (Grown-up mode).</li></ul><h3>Last card!</h3><p>In Grown-up mode, tap <b>Last card!</b> when you’re down to one. Forget, and you pick up 2. If a friend forgets, tap <b>Catch!</b> quickly.</p><h3>Kids mode</h3><p>5 cards each, cards you can play light up, and no +4s.</p>"});</script>
+<script>GRHelp.add({"title":"How to play Colour Splash","cls":"ib","before":"#muteB","body":"<p>Be the first to get rid of all your cards!</p><h3>Your turn</h3><ul><li>Play a card that matches the <b>colour</b> or the <b>number</b> on the pile. Each colour has its own shape too: ● red, ★ yellow, ▲ green, ◆ blue.</li><li>No match? Tap <b>Draw a card</b>. If the new card fits you can play it straight away.</li></ul><h3>Special cards</h3><ul><li><b>Zz Nap</b>: the next player misses a turn.</li><li><b>⇄ Turnabout</b>: play goes the other way.</li><li><b>+2</b>: the next player picks up 2 and misses a turn.</li><li><b>Rainbow</b>: play it any time and pick the new colour.</li><li><b>Rainbow +4</b>: pick the colour, and the next player picks up 4.</li></ul><h3>😈 No Mercy</h3><p>Adds coloured +4s and <b>Rainbow +10</b>. A pick-up can always be passed on with a draw card that’s the same or bigger. Get to 25 cards and you’re out!</p><h3>House rules (on the menu)</h3><ul><li><b>0 passes hands</b>: everyone passes their cards to the next player clockwise.</li><li><b>7 swaps hands</b>: swap cards with anyone you choose.</li></ul><h3>Last card!</h3><p>When it’s on, tap <b>Last card!</b> when you’re down to one. Forget, and you pick up 2. If a friend forgets, tap <b>Catch!</b> quickly.</p>"});</script>
 </body>
 </html>
