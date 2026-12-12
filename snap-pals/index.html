@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snap Pals">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6c4ee0" data-dark="#1d1640">
+<title>Snap Pals</title>
+<script src="../birthday.js"></script>
+<script src="../xmas.js"></script>
+<script src="../music.js" data-style="snap"></script>
+<script src="../theme.js"></script>
+<script src="../help.js"></script>
+<script src="../rooms.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Snap Pals: flip cards in turn, and when two the same land on top of each other, be first to tap SNAP!
+   Themed decks (animals, numbers, shapes, colours, fruit, things that go, Christmas), all drawn in code or emoji.
+   Play the computer, two people on one tablet, or online with a 4-letter room code. */
+:root{--bg1:#7b5cf0;--bg2:#5536c8;--ink:#2a2140;--snap:#ff4d6d;--snap2:#c9184a}
+html[data-theme=dark]{--bg1:#2d2266;--bg2:#17113a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg2);font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app{height:var(--app-h,100dvh);max-width:760px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;
+ background:radial-gradient(130% 90% at 50% 50%,var(--bg1),var(--bg2));padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ --cw:clamp(66px,min(27vw,15.5vh),150px)}
+.app.duo{--cw:clamp(60px,min(25vw,12.5vh),140px)}
+.app::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.12;
+ background-image:radial-gradient(circle at 20px 20px,#fff 3px,transparent 4px),radial-gradient(circle at 60px 60px,#fff 2px,transparent 3px);background-size:80px 80px}
+.top{display:flex;align-items:center;gap:6px;padding:8px;color:#fff;z-index:16;position:relative}
+.top h1{flex:1;margin:0;font:800 22px/1 'Baloo 2',sans-serif;text-shadow:0 2px 0 #0004;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:44px;height:44px;border-radius:12px;border:0;background:#fff3;color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none;flex:none}
+button{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+
+/* ---------- cards ---------- */
+.card{position:relative;width:var(--cw);height:calc(var(--cw)*1.38);border-radius:calc(var(--cw)*.13);background:#fff;flex:none;
+ box-shadow:0 2px 0 #0002,0 4px 10px #0003;padding:calc(var(--cw)*.06)}
+.card .in{position:absolute;inset:calc(var(--cw)*.06);border-radius:calc(var(--cw)*.09);background:var(--bg,#fff);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card .emo{font-size:calc(var(--cw)*.56);line-height:1.1;filter:drop-shadow(0 2px 0 #0002)}
+.card .lab{font:800 calc(var(--cw)*.13)/1.1 Nunito,sans-serif;color:#3b2f56;margin-top:calc(var(--cw)*.03);text-align:center;padding:0 4px}
+.card svg{width:72%;height:auto;filter:drop-shadow(0 2px 0 #0002)}
+.card .num{font:800 calc(var(--cw)*.6)/.95 'Baloo 2',sans-serif;-webkit-text-stroke:calc(var(--cw)*.012) #0002}
+.card .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--cw)*.025);width:78%;margin-top:calc(var(--cw)*.02)}
+.card .dots i{width:calc(var(--cw)*.085);height:calc(var(--cw)*.085);border-radius:50%;background:currentColor}
+.card.back .in{background:linear-gradient(145deg,#ff7aa2,#c9184a)}
+.card.back .in::before{content:'';position:absolute;inset:10%;border-radius:22%;border:calc(var(--cw)*.025) dashed #ffffff70}
+.card.back .in::after{content:'🐾';font-size:calc(var(--cw)*.36);opacity:.85;filter:grayscale(1) brightness(3)}
+.xmas .card.back .in{background:linear-gradient(145deg,#2fbf71,#0d6b3c)}
+.xmas .card.back .in::after{content:'❄️';filter:none}
+
+/* ---------- table ---------- */
+.field{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:4px 10px 10px;position:relative;z-index:2;min-height:0}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.side.t{transform:none}
+.duo .side.t{transform:rotate(180deg)}
+.who{display:flex;align-items:center;gap:8px;color:#fff;font:800 17px/1 Nunito,sans-serif;background:#0002;padding:6px 12px;border-radius:99px;max-width:100%}
+.who .av{font-size:24px;line-height:1}
+.who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .tn{font-size:13px;background:#ffd166;color:#4a3500;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.row{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,26px);width:100%}
+.stack{position:relative;width:calc(var(--cw)*.86);height:calc(var(--cw)*1.19);border:0;background:none;padding:0;flex:none;cursor:default;font:inherit}
+.stack .card{position:absolute;left:0;top:0;width:calc(var(--cw)*.86);height:calc(var(--cw)*1.19);--cw2:1}
+.stack .card .in{inset:calc(var(--cw)*.05)}
+.stack .card:nth-child(1){transform:translate(-3px,4px) rotate(-3deg)}
+.stack .card:nth-child(2){transform:translate(2px,2px) rotate(2deg)}
+.stack .cnt{position:absolute;right:-8px;bottom:-8px;z-index:5;min-width:34px;height:34px;border-radius:17px;background:#fff;color:var(--ink);font:800 17px/34px Nunito,sans-serif;text-align:center;padding:0 6px;box-shadow:0 2px 6px #0004}
+.stack.empty .card{opacity:0}
+.stack.empty::before{content:'';position:absolute;inset:0;border-radius:12px;border:3px dashed #ffffff55}
+button.stack.go{cursor:pointer}
+button.stack.go .card:last-of-type{animation:nudge 1.1s ease-in-out infinite}
+button.stack.go::after{content:'Tap!';position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:6;background:#ffd166;color:#4a3500;font:800 15px/1 Nunito,sans-serif;padding:5px 10px;border-radius:99px;box-shadow:0 2px 0 #0003;white-space:nowrap}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.won .card{opacity:1}
+.won .cnt{background:#ffd166}
+.won.empty::before{border-color:#ffffff30}
+.snap{width:clamp(96px,30vw,150px);height:clamp(96px,30vw,150px);border-radius:50%;border:0;cursor:pointer;flex:none;position:relative;
+ background:radial-gradient(circle at 35% 30%,#ff8fa3,var(--snap) 55%,var(--snap2));color:#fff;font:800 clamp(26px,8vw,40px)/1 'Baloo 2',sans-serif;
+ box-shadow:0 7px 0 #8c0f33,0 10px 18px #0005;text-shadow:0 3px 0 #0003;touch-action:manipulation;transition:transform .06s,box-shadow .06s}
+.snap:active,.snap.down{transform:translateY(5px);box-shadow:0 2px 0 #8c0f33,0 4px 8px #0005}
+.snap.lock{filter:grayscale(.7) brightness(.85)}
+.snap.shake{animation:shake .4s}
+.duo .snap{width:clamp(84px,24vw,130px);height:clamp(84px,24vw,130px)}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+.toast{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%) scale(.8);opacity:0;pointer-events:none;background:#fff;color:var(--ink);border-radius:14px;padding:8px 14px;
+ font:800 17px/1.2 Nunito,sans-serif;white-space:nowrap;box-shadow:0 6px 16px #0004;transition:opacity .2s,transform .2s;z-index:20}
+.side.t .toast{top:auto;bottom:-6px;transform:translate(-50%,100%) scale(.8)}
+.toast.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+.side.t .toast.on{transform:translate(-50%,100%) scale(1)}
+.toast.bad{background:#ffe0e6;color:#8c0f33}.toast.good{background:#d9fbe6;color:#0b6b3a}
+
+.centre{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:calc(var(--cw)*1.5);position:relative}
+.pile{position:relative;width:calc(var(--cw)*2.05);height:calc(var(--cw)*1.55)}
+.pile .card{position:absolute;top:calc(var(--cw)*.08);left:calc(50% - var(--cw)/2)}
+.pile .card.under{transform:translateX(calc(var(--cw)*-.08)) rotate(-4deg)}
+.pile .card.prev{transform:translateX(calc(var(--cw)*-.5)) rotate(-9deg)}
+.pile .card.top{transform:translateX(calc(var(--cw)*.5)) rotate(7deg)}
+.pile .ghost{position:absolute;inset:calc(var(--cw)*.08) calc(var(--cw)*.5);border:3px dashed #ffffff55;border-radius:14px}
+.pile.hint .card.prev,.pile.hint .card.top{animation:wig .6s ease-in-out infinite;box-shadow:0 0 0 4px #ffd166,0 0 24px #ffd166}
+@keyframes wig{0%,100%{rotate:0deg}50%{rotate:4deg}}
+.status{color:#fff;font:800 17px/1.25 Nunito,sans-serif;text-align:center;text-shadow:0 2px 0 #0003;min-height:22px;padding:0 10px}
+.duo .status{display:none}
+.burst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0;pointer-events:none;z-index:30;
+ font:800 clamp(44px,14vw,84px)/1 'Baloo 2',sans-serif;color:#ffd166;-webkit-text-stroke:3px #8c0f33;text-shadow:0 6px 0 #8c0f33,0 10px 24px #0006;white-space:nowrap}
+.burst.on{animation:pop 1s ease-out forwards}
+.burst small{display:block;font-size:.34em;-webkit-text-stroke:0;color:#fff;text-shadow:0 2px 0 #0005;text-align:center;margin-top:4px}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-4deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-5deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1) rotate(-5deg)}}
+.fly{position:fixed;z-index:40;pointer-events:none}
+.score{display:flex;gap:10px;justify-content:center}
+
+/* ---------- menu & panels ---------- */
+.menu{position:absolute;inset:0;z-index:15;overflow:auto;padding:calc(64px + env(safe-area-inset-top)) 14px 24px;background:radial-gradient(130% 90% at 50% 30%,var(--bg1),var(--bg2))}
+.logo{display:flex;justify-content:center;align-items:flex-start;gap:0;height:178px;position:relative}
+.logo .card{--cw:84px;position:absolute;top:0}
+.logo .a{transform:translateX(-46px) rotate(-12deg)}.logo .b{transform:translateX(46px) rotate(10deg)}
+.logo h1{position:absolute;bottom:0;z-index:3;margin:0;font:800 50px/1 'Baloo 2',sans-serif;color:#ffd166;-webkit-text-stroke:2px #8c0f33;text-shadow:0 5px 0 #8c0f33,0 8px 18px #0006;transform:rotate(-5deg);white-space:nowrap}
+.panel{background:#fff;border-radius:22px;padding:14px;max-width:520px;margin:10px auto 0;box-shadow:0 10px 30px #0004}
+html[data-theme=dark] .panel{background:#251f3d;color:#eee8ff}
+.lbl{display:block;font:800 14px/1.2 Nunito,sans-serif;color:#7a6c99;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+html[data-theme=dark] .lbl{color:#a99ccc}
+.seg{display:flex;gap:6px;background:#f0ecfb;border-radius:16px;padding:5px}
+html[data-theme=dark] .seg{background:#ffffff12}
+.seg button{flex:1;min-height:48px;border:0;border-radius:12px;background:none;font:800 15px/1.15 Nunito,sans-serif;color:inherit;cursor:pointer;padding:4px}
+.seg button small{display:block;font-size:12px;opacity:.75}
+.seg button.on{background:#6c4ee0;color:#fff;box-shadow:0 2px 0 #3f2a9c}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.decks button{border:3px solid transparent;border-radius:16px;background:#f6f3ff;min-height:84px;cursor:pointer;font:800 14px/1.1 Nunito,sans-serif;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px}
+html[data-theme=dark] .decks button{background:#ffffff10}
+.decks button span{font-size:34px;line-height:1}
+.decks button.on{border-color:#6c4ee0;background:#e9e2ff}
+html[data-theme=dark] .decks button.on{background:#6c4ee044}
+.tog{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#f6f3ff;border-radius:14px;padding:10px 12px;margin-top:8px;font:800 15px/1.2 Nunito,sans-serif;color:inherit;cursor:pointer;text-align:left}
+html[data-theme=dark] .tog{background:#ffffff10}
+.tog span{flex:1}.tog small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.tog i{width:46px;height:28px;border-radius:14px;background:#c9c1dd;position:relative;flex:none;transition:background .2s}
+.tog i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.tog.on i{background:#16a865}.tog.on i::after{left:21px}
+.btn{min-height:50px;border:0;border-radius:16px;padding:0 18px;background:#eee8ff;color:#3f2a9c;font:800 17px Nunito,sans-serif;cursor:pointer}
+.btn.go{background:linear-gradient(#ff6b88,#e63964);color:#fff;box-shadow:0 4px 0 #a3163f}
+.btn:disabled{opacity:.5}
+.big-go{display:block;width:100%;margin-top:14px;min-height:60px;font-size:22px}
+.rec{text-align:center;font-size:14px;opacity:.8;margin:10px 0 0}
+.names{display:flex;flex-direction:column;gap:8px}
+.names label{display:flex;align-items:center;gap:8px;background:#f6f3ff;border-radius:14px;padding:6px 10px}
+html[data-theme=dark] .names label{background:#ffffff10}
+.names label>span{font-size:28px;cursor:pointer}
+.names input,.join input{flex:1;border:0;background:none;font:800 18px Nunito,sans-serif;color:inherit;padding:8px 0;outline:none}
+.join{display:flex;gap:8px}
+.join input{background:#f6f3ff;border-radius:14px;padding:0 14px;text-transform:uppercase;letter-spacing:.2em;font-size:22px;width:100%}
+html[data-theme=dark] .join input{background:#ffffff10}
+.ov{position:absolute;inset:0;z-index:50;background:#0007;display:grid;place-items:center;padding:16px}
+.ov .panel{width:100%;max-width:400px;text-align:center;margin:0;max-height:92%;overflow:auto}
+.ov h2{margin:4px 0 6px;font:800 30px/1.1 'Baloo 2',sans-serif}
+.ov p{margin:6px 0}
+.row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.row2 .btn{flex:1}
+.code{font:800 54px/1 'Baloo 2',sans-serif;letter-spacing:.18em;color:#6c4ee0;margin:8px 0}
+.tally{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.tally div{display:flex;justify-content:space-between;align-items:center;background:#f6f3ff;border-radius:12px;padding:8px 12px;font-weight:800}
+html[data-theme=dark] .tally div{background:#ffffff10}
+.big-emo{font-size:58px;line-height:1.1}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+ .app{max-width:1200px;--cw:clamp(60px,min(16vw,24vh),150px)}
+ .app.duo{--cw:clamp(56px,min(14vw,22vh),140px)}
+ /* side by side, except on one tablet where the two players sit at the top and bottom edges */
+ .app:not(.duo) .field{flex-direction:row;align-items:center;padding:4px 16px 12px}
+ .app:not(.duo) .side{flex:none;width:30%}
+ .app:not(.duo) .side .row{flex-direction:column}
+ .app:not(.duo) .side.t .toast{top:-6px;bottom:auto;transform:translate(-50%,-100%) scale(.8)}
+ .app:not(.duo) .side.t .toast.on{transform:translate(-50%,-100%) scale(1)}
+ .app.duo .centre{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){button.stack.go .card:last-of-type,.pile.hint .card{animation:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top" id="top"><button class="ib" id="menuB" aria-label="Menu">🏠</button><h1 id="ttl">Snap Pals</h1><button class="ib" id="muteB" aria-label="Sound on or off">🔊</button></div>
+  <div class="field" id="field">
+    <div class="side t" id="sideT"></div>
+    <div class="centre"><div class="pile" id="pile"></div><div class="status" id="status" aria-live="polite"></div><div class="burst" id="burst"></div></div>
+    <div class="side b" id="sideB"></div>
+  </div>
+  <div class="menu" id="menu"></div>
+  <div class="ov" id="ov" hidden><div class="panel" id="panel"></div></div>
+</div>
+<script src="../stats.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),app=$('#app'),menuEl=$('#menu');
+const qs=new URLSearchParams(location.search),FAST=qs.get('fast')==='1';
+const XMAS=(()=>{try{return !!(window.GRXmas&&GRXmas.isOn())}catch(e){return false}})();
+if(XMAS)app.classList.add('xmas');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const now=()=>performance.now(),rnd=(a,b)=>a+Math.random()*(b-a),quiet=()=>{};
+function fit(){app.style.setProperty('--app-h',innerHeight+'px')}fit();addEventListener('resize',fit);
+
+/* ---------- decks ----------
+   Easy uses the first 6 pictures. Tricky adds 4 look-alikes (tiger next to lion, 6 next to 9,
+   a blue circle next to a red one) so you have to look properly before you snap. */
+const PAL=['#ffe1a8','#cdeffd','#ffd6e5','#d7f7cf','#e6dcff','#ffe8cc','#d2f4ef','#fff4b8','#f3d9ff','#dfe9ff'];
+const COL={red:'#ef476f',blue:'#3a86ff',green:'#16a865',yellow:'#ffb703',pink:'#ff70a6',purple:'#8f5cf7',orange:'#fb8b24',brown:'#9c6644',sky:'#5cc8f2',lime:'#8fd12f'};
+const CNAME={red:'Red',blue:'Blue',green:'Green',yellow:'Yellow',pink:'Pink',purple:'Purple',orange:'Orange',brown:'Brown',sky:'Light blue',lime:'Lime'};
+const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const emo=list=>list.map(([k,n],i)=>({k,n,bg:PAL[i%PAL.length]}));
+const DECKS={
+ animals:{n:'Animals',i:'🐶',f:emo([['🐶','Dog'],['🐱','Cat'],['🐰','Bunny'],['🐸','Frog'],['🐼','Panda'],['🦁','Lion'],['🐺','Wolf'],['🐯','Tiger'],['🐻','Bear'],['🐭','Mouse']])},
+ numbers:{n:'Numbers',i:'🔢',f:[1,2,3,4,5,6,9,7,8,10].map((v,i)=>({num:v,n:WORDS[v],c:Object.values(COL)[i]}))},
+ shapes:{n:'Shapes',i:'🔷',f:[['circle','red'],['square','blue'],['triangle','green'],['star','yellow'],['heart','pink'],['diamond','purple'],['circle','blue'],['square','red'],['triangle','yellow'],['star','green']].map(([s,c])=>({sh:s,c}))},
+ colours:{n:'Colours',i:'🎨',f:['red','blue','yellow','green','orange','purple','pink','brown','sky','lime'].map(c=>({splat:c,n:CNAME[c]}))},
+ fruit:{n:'Fruit',i:'🍓',f:emo([['🍎','Apple'],['🍌','Banana'],['🍓','Strawberry'],['🍇','Grapes'],['🍊','Orange'],['🍉','Watermelon'],['🍒','Cherries'],['🍋','Lemon'],['🍐','Pear'],['🍑','Peach']])},
+ go:{n:'Things that go',i:'🚗',f:emo([['🚗','Car'],['🚌','Bus'],['🚂','Train'],['✈️','Plane'],['🚀','Rocket'],['🚲','Bike'],['🚕','Taxi'],['🚒','Fire truck'],['🚓','Police car'],['🚜','Tractor']])},
+ xmas:{n:'Christmas',i:'🎄',xmas:true,f:emo([['🎄','Tree'],['🎅','Santa'],['⛄','Snowman'],['🎁','Present'],['⭐','Star'],['🦌','Reindeer'],['🔔','Bell'],['🧦','Stocking'],['🍪','Cookie'],['🤶','Mrs Claus']])},
+};
+const deckIds=()=>Object.keys(DECKS).filter(k=>!DECKS[k].xmas||XMAS);
+function starPath(){let d='';for(let i=0;i<10;i++){const r=i%2?19:45,a=-Math.PI/2+i*Math.PI/5;d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(54+r*Math.sin(a)).toFixed(1)}return d+'Z'}
+const SHAPE={circle:'<circle cx="50" cy="50" r="40"/>',square:'<rect x="13" y="13" width="74" height="74" rx="9"/>',
+ triangle:'<path d="M50 9 L92 86 H8Z" stroke-linejoin="round" stroke-width="8"/>',star:`<path d="${starPath()}" stroke-linejoin="round" stroke-width="6"/>`,
+ heart:'<path d="M50 88 C12 62 3 38 19 22 C33 9 47 17 50 29 C53 17 67 9 81 22 C97 38 88 62 50 88Z"/>',diamond:'<path d="M50 5 L88 50 L50 95 L12 50Z" stroke-linejoin="round" stroke-width="6"/>'};
+const SPLAT='M50 6c7 0 9 8 15 8s8-7 14-4 2 10 6 14 12 2 13 9-7 8-6 14 8 9 4 15-10 1-13 6 2 12-5 15-10-3-15 0-5 11-13 11-8-10-14-10-9 7-15 3-1-10-6-13-13 0-14-7 7-9 5-15-9-8-5-14 11-2 13-8-4-12 2-16 10 3 15-1 2-12 10-12z';
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function faceHTML(deck,f,tricky){const F=DECKS[deck].f[f];if(!F)return '';
+  if(F.k)return `<div class="in" style="--bg:${F.bg}"><span class="emo">${F.k}</span><span class="lab">${F.n}</span></div>`;
+  if(F.num){const dots=Array.from({length:F.num},()=>'<i></i>').join('');
+    return `<div class="in" style="--bg:#fff;color:${F.c}"><span class="num">${F.num}</span><span class="dots" style="width:${F.num>5?'78%':'60%'}">${dots}</span><span class="lab">${F.n}</span></div>`}
+  if(F.sh){const c=COL[F.c];return `<div class="in" style="--bg:#fff"><svg viewBox="0 0 100 100" fill="${c}" stroke="${c}">${SHAPE[F.sh]}</svg><span class="lab">${tricky?CNAME[F.c]+' '+F.sh:cap(F.sh)}</span></div>`}
+  if(F.splat)return `<div class="in" style="--bg:#fff"><svg viewBox="0 0 100 100"><path d="${SPLAT}" fill="${COL[F.splat]}"/><circle cx="36" cy="34" r="8" fill="#fff6"/></svg><span class="lab">${F.n}</span></div>`;
+  return ''}
+const cardHTML=(c,cls='')=>`<div class="card ${cls}" data-id="${c.id}">${faceHTML(G.deck,c.f,G.tricky)}</div>`;
+const backHTML=(cls='')=>`<div class="card back ${cls}"><div class="in"></div></div>`;
+
+/* A shuffled deck with plenty of snaps in it: about 1 flip in 5 matches the card before.
+   Never three the same in a row. */
+function buildDeck(nf,per,p){const cnt=Array(nf).fill(per),out=[];let prev=-1,run=0;
+  for(let i=0;i<nf*per;i++){let f=-1;
+    if(prev>=0&&cnt[prev]>0&&run<2&&Math.random()<p)f=prev;
+    else{const pool=[];cnt.forEach((n,k)=>{if(n>0&&k!==prev)for(let j=0;j<n;j++)pool.push(k)});
+      f=pool.length?pool[Math.random()*pool.length|0]:prev}
+    run=f===prev?run+1:1;prev=f;cnt[f]--;out.push({f,id:i})}
+  return out}
+
+/* ---------- save ---------- */
+const KEY='snap-pals';
+const SAVE=Object.assign({mode:'solo',deck:'animals',tricky:false,bot:0,helper:true,name:'',e:'🙂',p2:['',''],played:0,won:0,best:0,streak:0,bestStreak:0,snaps:0,decks:{},online:{p:0,w:0},duo:0},
+  (()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')||{}}catch(e){return {}}})());
+if(!DECKS[SAVE.deck]||(DECKS[SAVE.deck].xmas&&!XMAS))SAVE.deck='animals';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}}
+
+/* ---------- sound ---------- */
+let MUTE=(()=>{try{return localStorage.getItem(KEY+'-mute')==='1'}catch(e){return false}})(),AC=null;
+function tone(f,t0,d,type='sine',v=.12,f2){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+function sfx(k){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
+  if(k==='flip'){tone(900,0,.05,'triangle',.07,500)}
+  else if(k==='snap'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.06,.18,'square',.06))}
+  else if(k==='lost'){tone(440,0,.15,'triangle',.08);tone(392,.12,.2,'triangle',.08)}
+  else if(k==='oops'){tone(300,0,.3,'sawtooth',.06,120)}
+  else if(k==='tap'){tone(660,0,.04,'sine',.05)}
+  else if(k==='win'){[523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.11,.22,'square',.06))}
+  else if(k==='join'){tone(660,0,.1,'sine',.08);tone(880,.1,.14,'sine',.08)}}
+
+/* ---------- the game ----------
+   G is the table everyone sees. Whoever runs the game (this phone, or the online host) keeps the real
+   piles in G.piles and decides every flip and snap; online guests get a copy with just the pile sizes.
+   Fair snaps: each phone times how long after the card landed on ITS screen the SNAP was tapped.
+   The host waits a moment for both taps and the quicker reaction wins, so a slow connection
+   doesn't lose you the snap. */
+let G=null,R=null,MY=0,MODE='solo',evSeen=0;
+const BOTS=[{n:'Shelly',e:'🐢',d:'Sleepy',miss:.3,min:1300,max:2200},{n:'Biscuit',e:'🐶',d:'Quick',miss:.1,min:750,max:1200},{n:'Zippy',e:'🐇',d:'Speedy',miss:.03,min:430,max:700}];
+const AUTH=()=>MODE!=='online'||isHost();
+const SNAP_WAIT=()=>MODE==='online'?650:0;
+const pileN=i=>Array.isArray(G.piles[i])?G.piles[i].length:G.piles[i];
+const isMatch=()=>{const c=G.centre;return c.length>=2&&c[c.length-1].f===c[c.length-2].f};
+function newRound(players){
+  const nf=SAVE.tricky?10:6,per=SAVE.tricky?4:6,deck=buildDeck(nf,per,SAVE.tricky?.19:.23);
+  const first=G&&G.first!=null?1-G.first:0;
+  const piles=[[],[]];deck.forEach((c,i)=>piles[(first+i)%2].push(c));
+  clearRuntime();
+  G={deck:SAVE.deck,tricky:!!SAVE.tricky,players,piles,won:[0,0],centre:[],centreN:0,turn:first,first,seq:0,phase:'play',ev:{n:++evSeen,t:'deal'},snaps:[0,0]};
+  R={matchAt:{},flipAt:{},claimed:0,pend:null,lock:[0,0],busy:0,t:[],flipQ:[null,null]};
+  REVEAL={};buildTable();changed();
+  if(window.GRMusic)GRMusic.mood('play')}
+let REVEAL={};
+function clearRuntime(){if(R){(R.t||[]).forEach(clearTimeout);clearTimeout(R.pendT);clearTimeout(R.endT);(R.flipQ||[]).forEach(clearTimeout)}}
+function later(fn,ms){const t=setTimeout(fn,ms);R.t.push(t);if(R.t.length>60)R.t.splice(0,30);return t}
+function doFlip(p){if(!G||G.phase!=='play'||G.turn!==p)return;
+  if(R.pend||now()<R.busy){clearTimeout(R.flipQ[p]);R.flipQ[p]=setTimeout(()=>doFlip(p),Math.max(60,R.busy-now()+20));return}
+  const c=G.piles[p].shift();if(!c)return;
+  G.centre.push(c);G.centreN=G.centre.length;G.seq++;R.matchAt[G.seq]=isMatch();R.flipAt[G.seq]=now();REVEAL[G.seq]=now();R.busy=now()+(FAST?120:420);
+  const o=1-p;G.turn=G.piles[o].length?o:G.piles[p].length?p:-1;
+  G.ev={n:++evSeen,t:'flip',p};changed();bots();
+  if(G.turn<0)endSoon()}
+function endSoon(){clearTimeout(R.endT);R.endT=setTimeout(()=>{if(!G||G.phase!=='play')return;if(R.pend){endSoon();return}finish()},
+  R.matchAt[G.seq]&&R.claimed<G.seq?(FAST?900:4500):(FAST?500:1800))}
+function doSnap(p,seq,rt){if(!G||G.phase!=='play'||!(p===0||p===1))return;
+  if(now()<R.lock[p])return;
+  seq=Math.min(seq|0,G.seq);rt=Math.max(0,Math.min(+rt||0,60000));
+  if(!(R.matchAt[seq]&&R.claimed<seq)){
+    if(R.pend&&R.pend.c.some(x=>x.p===p))return;
+    if(R.matchAt[seq]||R.pend){G.ev={n:++evSeen,t:'slow',p};changed();return} /* the pair was already won */
+    let give=0;if(G.won[p]>0){G.won[p]--;G.won[1-p]++;give=1}
+    R.lock[p]=now()+1200;G.ev={n:++evSeen,t:'oops',p,give};changed();return}
+  if(!R.pend){R.pend={c:[]};R.pendT=setTimeout(resolveSnap,SNAP_WAIT())}
+  if(R.pend.c.some(x=>x.p===p))return;
+  R.pend.c.push({p,rt});if(R.pend.c.length===2){clearTimeout(R.pendT);resolveSnap()}}
+function resolveSnap(){if(!R.pend||!G)return;const c=R.pend.c.slice().sort((a,b)=>a.rt-b.rt),w=c[0].p,n=G.centre.length;R.pend=null;
+  G.won[w]+=n;G.snaps[w]++;G.centre=[];G.centreN=0;R.claimed=G.seq;R.busy=now()+(FAST?150:1000);
+  const rts=[null,null];c.forEach(x=>rts[x.p]=Math.round(x.rt));
+  G.ev={n:++evSeen,t:'snap',p:w,cards:n,rts};changed();bots();
+  if(G.turn<0)endSoon()}
+function finish(){if(!G||G.phase!=='play')return;G.phase='over';G.ev={n:++evSeen,t:'over'};clearRuntime();changed()}
+
+/* computer players */
+function bots(){if(!G||G.phase!=='play')return;
+  G.players.forEach((pl,i)=>{if(pl.kind!=='bot')return;const B=BOTS[pl.lvl||0],seq=G.seq;
+    if(R.matchAt[seq]&&R.claimed<seq&&R.botSaw!==seq+'/'+i){R.botSaw=seq+'/'+i;
+      if(Math.random()>B.miss){const d=FAST?rnd(80,160):rnd(B.min,B.max);later(()=>{if(G&&G.seq>=seq)doSnap(i,seq,d)},d)}}
+    if(G.turn===i&&R.botFlip!==seq+'/'+i){R.botFlip=seq+'/'+i;const d=Math.max(R.busy-now(),0)+(FAST?40:rnd(450,800));
+      later(()=>{if(G&&G.turn===i&&G.seq===seq)doFlip(i)},d)}})}
+
+/* taps from the people at this screen */
+function tapFlip(p){if(!G||G.phase!=='play'||G.turn!==p)return;sfx('tap');
+  if(AUTH())doFlip(p);else send({k:'flip',seq:G.seq})}
+function tapSnap(p){if(!G||G.phase!=='play')return;const b=document.querySelector(`.snap[data-p="${p}"]`);
+  if(b){b.classList.add('down');setTimeout(()=>b.classList.remove('down'),120)}
+  const seq=G.seq,rt=now()-(REVEAL[seq]||now());
+  if(AUTH())doSnap(p,seq,rt);else{if(now()<(R.lock[p]||0))return;send({k:'snap',seq,rt:Math.round(rt)})}}
+
+/* ---------- drawing ---------- */
+const seatEl=p=>p===MY?$('#sideB'):$('#sideT');
+function sideHTML(p){const pl=G.players[p],mine=MODE==='duo'||p===MY;
+  return `<div class="toast" id="toast${p}"></div>
+   <div class="who"><span class="av">${pl.e}</span><b>${esc(pl.n)}</b><span class="tn" id="tn${p}" hidden>Your turn</span></div>
+   <div class="row">
+    <${mine?'button':'div'} class="stack" id="pile${p}" ${mine?`data-p="${p}" aria-label="Flip your card"`:''}>${backHTML()}${backHTML()}${backHTML()}<span class="cnt" id="pc${p}">0</span></${mine?'button':'div'}>
+    ${mine?`<button class="snap" data-p="${p}" aria-label="Snap">SNAP!</button>`:''}
+    <div class="stack won" id="won${p}" aria-label="Cards won"><span class="cnt" id="wc${p}">0</span></div>
+   </div>`}
+function buildTable(){app.classList.toggle('duo',MODE==='duo');$('#menuB').textContent='☰';
+  MY=MODE==='duo'?0:MY;
+  $('#sideB').innerHTML=sideHTML(MY);$('#sideT').innerHTML=sideHTML(1-MY);
+  document.querySelectorAll('button.stack').forEach(b=>b.onclick=()=>tapFlip(+b.dataset.p));
+  document.querySelectorAll('.snap').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();tapSnap(+b.dataset.p)});b.onclick=e=>{if(e.detail===0)tapSnap(+b.dataset.p)}});
+  $('#pile').dataset.k='';$('#ttl').textContent=`Snap Pals · ${DECKS[G.deck].n}`}
+let hintT=0,pileKey='';
+function render(){if(!G)return;
+  for(const p of [0,1]){const n=pileN(p),st=$('#pile'+p),pc=$('#pc'+p);if(!st)continue;
+    pc.textContent=n;st.classList.toggle('empty',!n);
+    const go=G.phase==='play'&&G.turn===p&&(MODE==='duo'||p===MY);st.classList.toggle('go',go);
+    const tn=$('#tn'+p);tn.hidden=!(G.phase==='play'&&G.turn===p);tn.textContent=(MODE==='duo'||p===MY)?'Your turn':'Their turn';
+    const w=$('#won'+p);w.classList.toggle('empty',!G.won[p]);$('#wc'+p).textContent=G.won[p];
+    if(!w.querySelector('.card')&&G.won[p])w.insertAdjacentHTML('afterbegin',backHTML());
+    if(!G.won[p])w.querySelectorAll('.card').forEach(e=>e.remove())}
+  /* centre: the last two cards side by side so you can compare them */
+  const c=G.centre,key=G.seq+':'+G.centreN+':'+G.deck;
+  if(key!==pileKey){pileKey=key;const n=c.length;
+    $('#pile').innerHTML=n?(n>2?backHTML('under'):'')+(n>=2?cardHTML(c[n-2],'prev'):'')+cardHTML(c[n-1],'top'):'<div class="ghost"></div>';
+    $('#pile').classList.remove('hint');clearTimeout(hintT);
+    if(SAVE.helper&&G.phase==='play'&&n>=2&&c[n-1].f===c[n-2].f)hintT=setTimeout(()=>{$('#pile').classList.add('hint')},FAST?50:1300)}
+  const t=G.turn,st=$('#status');
+  if(G.phase==='play'){if(t<0)st.textContent='All the cards are out!';else if(MODE==='solo'||MODE==='online')st.textContent=t===MY?'Your turn: tap your cards':`${G.players[t].n}’s turn`;}
+  else st.textContent='';
+  for(const p of [0,1]){const b=document.querySelector(`.snap[data-p="${p}"]`);b&&b.classList.toggle('lock',now()<(R.lock[p]||0))}}
+function toast(p,t,cls,ms=1400){const e=$('#toast'+p);if(!e)return;e.className='toast on '+(cls||'');e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
+function burst(h){const b=$('#burst');b.innerHTML=h;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+function flyIn(p){const top=$('#pile .card.top'),from=$('#pile'+p);if(!top||!from)return;
+  const a=from.getBoundingClientRect(),b=top.getBoundingClientRect(),rest=getComputedStyle(top).transform;
+  const dx=a.left+a.width/2-(b.left+b.width/2),dy=a.top+a.height/2-(b.top+b.height/2);
+  try{top.animate([{transform:`translate(${dx}px,${dy}px) scale(.85) rotate(${p===MY?0:180}deg)`},{transform:rest==='none'?'none':rest}],{duration:FAST?60:230,easing:'cubic-bezier(.2,.8,.3,1)'})}catch(e){}}
+function flyOut(p,els){const to=$('#won'+p);if(!to)return;const b=to.getBoundingClientRect();
+  els.forEach((el,i)=>{const a=el.getBoundingClientRect(),cl=el.cloneNode(true);cl.classList.add('fly');cl.classList.remove('prev','top','under');
+    cl.style.left=a.left+'px';cl.style.top=a.top+'px';cl.style.width=a.width+'px';cl.style.height=a.height+'px';cl.style.margin=0;document.body.appendChild(cl);
+    const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
+    const an=cl.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.6) rotate(${i?20:-20}deg)`,opacity:.3}],{duration:FAST?80:520,delay:i*60,easing:'ease-in',fill:'forwards'});
+    an.onfinish=()=>cl.remove();setTimeout(()=>cl.remove(),1500)})}
+let prevPileEls=[];
+function onEvent(ev){if(!ev)return;const p=ev.p,meSide=MODE==='duo'||p===MY,nm=G.players[p]?G.players[p].n:'';
+  if(ev.t==='flip'){sfx('flip');flyIn(p)}
+  else if(ev.t==='snap'){const mine=MODE!=='duo'&&p===MY;sfx(MODE==='duo'||mine?'snap':'lost');
+    flyOut(p,prevPileEls);
+    const r=ev.rts||[],o=1-p;let small='';
+    if(r[p]!=null&&r[o]!=null){const d=((r[o]-r[p])/1000).toFixed(2);small=MODE==='duo'?`faster by ${d}s`:mine?`You were faster by ${d}s!`:`${esc(nm)} was faster by ${d}s`}
+    burst(`SNAP!<small>${MODE==='duo'?esc(nm)+' '+(small||'got it!'):mine?(small||'You got it!'):(small||esc(nm)+' got it!')}</small>`);
+    toast(p,`+${ev.cards} cards! 🎉`,'good');
+    if(MODE!=='duo'&&!mine&&r[MY]==null)toast(MY,'Too slow! 🐢','',1200)}
+  else if(ev.t==='slow'){toast(p,'Too slow! 🐢','',1100)}
+  else if(ev.t==='oops'){sfx('oops');const b=document.querySelector(`.snap[data-p="${p}"]`);if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+    toast(p,meSide?`Oops! Not a match${ev.give?' · 1 card to '+G.players[1-p].n:''}`:`${nm}: oops, not a match!`,'bad',1600)}
+  else if(ev.t==='over'){showOver()}}
+function changed(){prevPileEls=[...document.querySelectorAll('#pile .card')];
+  const ev=G.ev,fresh=ev&&ev.n!==changed.last;changed.last=ev&&ev.n;
+  render();if(fresh)onEvent(ev);
+  if(MODE==='online'&&isHost())sync()}
+
+/* ---------- end of a round ---------- */
+function showOver(){const w=G.won,me=MODE==='duo'?-1:MY,o=1-MY;
+  const win=w[0]===w[1]?-1:w[0]>w[1]?0:1;
+  let title,emo;
+  if(win<0){title='It’s a draw!';emo='🤝'}
+  else if(MODE==='duo'){title=`${esc(G.players[win].n)} wins!`;emo='🏆'}
+  else if(win===me){title='You win!';emo='🎉'}else{title=`${esc(G.players[win].n)} wins!`;emo=G.players[win].e}
+  if(!showOver.done){showOver.done=true;record(win)}
+  sfx(win===me||MODE==='duo'?'win':'lost');if((win===me||MODE==='duo')&&window.GRBirthday&&GRBirthday.confetti)try{GRBirthday.confetti(1500)}catch(e){}
+  const rows=[0,1].map(i=>`<div><span>${G.players[i].e} ${esc(G.players[i].n)}${MODE==='online'&&i===MY?' (you)':''}</span><span>${w[i]} cards · ${G.snaps[i]} snap${G.snaps[i]===1?'':'s'}</span></div>`).join('');
+  const guest=MODE==='online'&&!isHost();
+  panel(`<div class="big-emo">${emo}</div><h2>${title}</h2><p>Most cards wins.</p><div class="tally">${rows}</div>
+    ${guest?`<p>Waiting for ${esc(G.players[0].n)} to play again…</p><div class="row2"><button class="btn" id="menuX">Leave</button></div>`
+      :`${MODE==='online'?deckPick():''}<div class="row2"><button class="btn go" id="againB">Play again ▶</button><button class="btn" id="menuX">Menu</button></div>`}`);
+  $('#menuX').onclick=()=>leaveGame();
+  wireDeckPick();
+  $('#againB')&&($('#againB').onclick=()=>{$('#ov').hidden=true;again()});
+  if(window.GRMusic)GRMusic.mood('calm')}
+function record(win){const me=MODE==='duo'?-1:MY;SAVE.played++;const d=SAVE.decks[G.deck]=SAVE.decks[G.deck]||{p:0,w:0};d.p++;
+  SAVE.snaps+=MODE==='duo'?0:G.snaps[MY];
+  if(MODE==='duo'){SAVE.duo++}
+  else{const won=win===me;if(won){SAVE.won++;d.w++;SAVE.streak++;SAVE.bestStreak=Math.max(SAVE.bestStreak,SAVE.streak)}else SAVE.streak=0;
+    SAVE.best=Math.max(SAVE.best,G.won[MY]);if(MODE==='online'){SAVE.online.p++;if(won)SAVE.online.w++}}
+  save();
+  try{window.GRStats&&GRStats.round(MODE==='duo'?{score:Math.max(...G.won),label:`${G.players[win<0?0:win].n} ${win<0?'drew':'won'} (2 on 1 tablet)`,unit:' cards'}
+    :{score:G.won[MY],won:win===me,label:win===me?`Beat ${G.players[1-MY].n}`:win<0?`Drew with ${G.players[1-MY].n}`:`${G.players[1-MY].n} won`,unit:' cards'})}catch(e){}}
+function again(){showOver.done=false;
+  if(MODE==='online'&&(!NET||!isHost()))return;
+  newRound(G.players)}
+function panel(h){$('#panel').innerHTML=h;$('#ov').hidden=false}
+
+/* ---------- online play ----------
+   Rooms come from the shared ../rooms.js (GRRooms). The host's phone runs the game and sends the table;
+   the guest sends its flips and snaps (with its own reaction time) back. */
+const MYID=window.GRRooms?GRRooms.myId:'me';
+let NET=null;
+const isHost=()=>!!(NET&&NET.role==='host'),isGuest=()=>!!(NET&&NET.role==='guest');
+function send(m){if(NET&&NET.room)NET.room.send(m)}
+function sync(){if(!G)return;send({k:'state',s:{...G,piles:[pileN(0),pileN(1)],centre:G.centre.slice(-3)}})}
+const people=()=>NET?NET.room.people():[];
+function useRoom(room){const net=NET={room,role:room.role,code:room.code,started:false,gone:{}};
+  room.on(m=>{if(NET===net)try{onNet(m)}catch(e){console.error(e)}});
+  room.onPeople(()=>{if(NET===net)onPresence()});
+  room.onStatus(st=>{if(NET!==net)return;if(st==='live'&&isGuest())send({k:'hello'});if(st==='live'&&isHost())sync();
+    $('#status').textContent=st==='down'?'Connection dropped. Reconnecting…':''})}
+async function closeRoom(){const n=NET;NET=null;if(!n)return;try{n.room.send({k:'bye'})}catch(e){}try{await n.room.close()}catch(e){}}
+function onPresence(){if(!NET)return;const ps=people(),ids=ps.map(p=>p.id);
+  if(!NET.started){drawLobby();return}
+  if(isHost()&&G){const p=G.players[1];if(p.kind!=='remote')return;
+    if(ids.includes(p.id)){clearTimeout(NET.gone.g);NET.gone.g=0;return}
+    if(!NET.gone.g)NET.gone.g=setTimeout(()=>{NET&&(NET.gone.g=0);if(!NET||!G||people().some(q=>q.id===p.id))return;botTakes('lost their connection')},9000)}
+  if(isGuest()){if(ps.some(p=>p.host)){clearTimeout(NET.gone.h);NET.gone.h=0;return}
+    if(!NET.gone.h)NET.gone.h=setTimeout(()=>{NET&&(NET.gone.h=0);if(NET&&isGuest()&&!people().some(p=>p.host))lostHost()},15000)}}
+function botTakes(why){if(!G)return;const p=G.players[1],B=BOTS[1];const n=p.n;p.kind='bot';p.lvl=1;p.n=B.n;p.e=B.e;buildTable();
+  $('#status').textContent=`${n} ${why}. ${B.n} takes over!`;changed();bots();if(G.phase==='play'&&G.turn===1)bots()}
+function lostHost(){panel(`<h2>Lost the host 😕</h2><p>${esc(G?G.players[0].n:'The host')} has left or lost their connection.</p><div class="row2"><button class="btn go" id="toMenu">Back to menu</button></div>`);$('#toMenu').onclick=()=>leaveGame()}
+function onNet(m){if(!NET)return;
+  if(isHost()){
+    if(m.k==='hello'){if(NET.started)sync();return}
+    if(!G||!NET.started)return;
+    const p=G.players.findIndex(q=>q.id===m.from&&q.kind==='remote');if(p<0)return;
+    if(m.k==='flip'){if(m.seq===G.seq)doFlip(p)}
+    else if(m.k==='snap')doSnap(p,m.seq,m.rt);
+    else if(m.k==='bye')botTakes('left the game');
+    return}
+  /* guest */
+  if(m.k==='state'){const s=m.s,seat=s.players.findIndex(p=>p.id===MYID);
+    if(seat<0){if(!NET.started){panel(`<h2>Room full</h2><p>Snap is for 2 players, and that room already has 2.</p><div class="row2"><button class="btn go" id="toMenu">OK</button></div>`);$('#toMenu').onclick=()=>leaveGame()}return}
+    const fresh=!NET.started||!G||s.ev&&s.ev.t==='deal'&&G.ev&&G.ev.n!==s.ev.n;
+    if(G&&!fresh&&s.ev&&G.ev&&s.ev.n<G.ev.n)return; /* an old copy arrived late */
+    if(!NET.started){NET.started=true}
+    if(s.seq!==(G&&G.seq)||fresh)REVEAL[s.seq]=now();
+    MY=seat;MODE='online';
+    if(fresh){$('#ov').hidden=true;menuEl.hidden=true;showOver.done=false;R={lock:[0,0],t:[]};G=s;buildTable();if(window.GRMusic)GRMusic.mood('play')}
+    else{const was=G.phase;G=s;if(was==='over'&&s.phase==='play')$('#ov').hidden=true}
+    changed();return}
+  if(m.k==='bye'&&G&&m.from===G.players[0].id&&NET.started){panel(`<h2>Game over</h2><p>${esc(G.players[0].n)} ended the game.</p><div class="row2"><button class="btn go" id="toMenu">Back to menu</button></div>`);$('#toMenu').onclick=()=>leaveGame()}}
+const who=()=>({n:SAVE.name||'Player',e:SAVE.e||'🙂'});
+async function hostGame(){busy('Opening a room…');try{useRoom(await GRRooms.host('snap-pals',who()));sfx('join');drawLobby()}catch(e){netFail(e)}}
+async function joinGame(code){code=(code||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4){msgBox('Type the 4-letter code from the other phone.');return}
+  busy('Joining '+code+'…');
+  try{useRoom(await GRRooms.join('snap-pals',code,who()));sfx('join');drawLobby()}
+  catch(e){e==='notfound'?msgBox(`Couldn’t find room ${code}. Check the code, and that the other phone still has the room open.`):netFail(e)}}
+function busy(t){panel(`<div class="big-emo">🌐</div><p>${t}</p>`)}
+function msgBox(t){panel(`<h2>Hmm…</h2><p>${t}</p><div class="row2"><button class="btn go" id="okB">OK</button></div>`);$('#okB').onclick=()=>{$('#ov').hidden=true}}
+function netFail(e){closeRoom();msgBox(e==='nolib'?'Online play needs the internet the first time. Connect and try again.':'Couldn’t reach the online rooms. Check the internet and try again.')}
+function deckPick(){return `<span class="lbl">Deck</span><div class="decks" id="deckS">${deckIds().map(k=>`<button data-v="${k}" class="${SAVE.deck===k?'on':''}"><span>${DECKS[k].i}</span>${DECKS[k].n}</button>`).join('')}</div>
+  <div class="seg" id="trS" style="margin-top:8px"><button data-v="0" class="${SAVE.tricky?'':'on'}">😊 Easy<small>6 pictures</small></button><button data-v="1" class="${SAVE.tricky?'on':''}">🤔 Tricky<small>look-alikes</small></button></div>`}
+function wireDeckPick(re){document.querySelectorAll('#deckS button').forEach(b=>b.onclick=()=>{SAVE.deck=b.dataset.v;save();document.querySelectorAll('#deckS button').forEach(x=>x.classList.toggle('on',x===b));re&&re()});
+  document.querySelectorAll('#trS button').forEach(b=>b.onclick=()=>{SAVE.tricky=b.dataset.v==='1';save();document.querySelectorAll('#trS button').forEach(x=>x.classList.toggle('on',x===b));re&&re()})}
+function drawLobby(){if(!NET||NET.started)return;const ps=people(),host=isHost();
+  panel(`<h2>${host?'Your room':'Joined!'}</h2><p>${host?'On the other phone, open Snap Pals, tap <b>🌐 Online</b>, type this code and tap <b>Join</b>:':'Room code'}</p>
+    <div class="code">${NET.code}</div>
+    <div class="tally">${ps.slice(0,2).map(p=>`<div><span>${p.e} ${esc(p.n)}${p.id===MYID?' (you)':''}</span><b style="font-size:14px">${p.host?'Host':'Ready'}</b></div>`).join('')}</div>
+    ${host?`${deckPick()}<p>${ps.length<2?'Waiting for someone to join…':'Ready! Deal when you are.'}</p><div class="row2"><button class="btn go" id="startB" ${ps.length<2?'disabled':''}>Deal! ▶</button><button class="btn" id="leaveB">Cancel</button></div>`
+      :`<p>Waiting for the host to pick a deck and deal…</p><div class="row2"><button class="btn" id="leaveB">Leave</button></div>`}`);
+  wireDeckPick();
+  $('#leaveB').onclick=()=>leaveGame();
+  $('#startB')&&($('#startB').onclick=()=>{const g=people().find(p=>p.id!==MYID);if(!g)return;
+    NET.started=true;MODE='online';MY=0;G=null;menuEl.hidden=true;$('#ov').hidden=true;showOver.done=false;
+    newRound([{n:SAVE.name||'Player',e:SAVE.e,kind:'me',id:MYID},{n:g.n,e:g.e,kind:'remote',id:g.id}])})}
+async function leaveGame(){clearRuntime();if(NET)await closeRoom();G=null;R={lock:[0,0],t:[],flipQ:[]};showMenu()}
+
+/* ---------- menu ---------- */
+const AVAS=['🙂','😎','🦊','🐶','🐱','🐼','🦄','🐸','🐯','🐵','🐨','🐧'];
+function showMenu(){clearRuntime();if(NET)closeRoom();G=null;R={lock:[0,0],t:[],flipQ:[]};MY=0;$('#ov').hidden=true;app.classList.remove('duo');
+  const m=SAVE.mode,F=DECKS[SAVE.deck];
+  const rec=SAVE.played?`${SAVE.won} win${SAVE.won===1?'':'s'} from ${SAVE.played-SAVE.duo} game${SAVE.played-SAVE.duo===1?'':'s'}${SAVE.bestStreak>1?` · best run ${SAVE.bestStreak} in a row`:''}`:'';
+  const helper=`<button class="tog ${SAVE.helper?'on':''}" id="helpT"><span>✨ Match helper<small>Matching cards wiggle after a moment</small></span><i></i></button>`;
+  let body='';
+  if(m==='solo')body=`${deckPick()}<span class="lbl">Play against</span>
+    <div class="seg" id="botS">${BOTS.map((b,i)=>`<button data-v="${i}" class="${SAVE.bot===i?'on':''}">${b.e} ${b.n}<small>${b.d}</small></button>`).join('')}</div>${helper}
+    <button class="btn go big-go" id="playB">Deal! ▶</button>${rec?`<p class="rec">${rec}</p>`:''}`;
+  else if(m==='duo')body=`${deckPick()}<span class="lbl">Who’s playing? Sit at each end of the tablet.</span>
+    <div class="names">${[0,1].map(i=>`<label><span>${i?'🐼':'🦊'}</span><input data-i="${i}" maxlength="12" value="${esc(SAVE.p2[i]||'')}" placeholder="${i?'Top':'Bottom'} player" autocomplete="off"></label>`).join('')}</div>${helper}
+    <button class="btn go big-go" id="playB">Deal! ▶</button>`;
+  else body=`<span class="lbl">Your name</span><div class="names"><label><span id="avB" role="button" tabindex="0" title="Change picture">${SAVE.e}</span><input id="nameI" maxlength="12" value="${esc(SAVE.name||'')}" placeholder="Your name" autocomplete="off"></label></div>
+    <p style="margin:6px 0 0;font-size:13px">Tap the face to change it.</p>
+    <button class="btn go big-go" id="hostB">Start a room</button>
+    <span class="lbl" style="margin-top:14px">Got a code from someone?</span>
+    <div class="join"><input id="codeI" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off"><button class="btn" id="joinB">Join</button></div>
+    ${helper}
+    <p class="rec">Each person plays on their own phone or tablet.${SAVE.online.p?` Online: ${SAVE.online.w} wins from ${SAVE.online.p}.`:''}</p>`;
+  const f1=DECKS.animals.f[0];
+  menuEl.innerHTML=`<div class="logo"><div class="card a"><div class="in" style="--bg:${f1.bg}"><span class="emo">${XMAS?'🎅':'🐶'}</span></div></div><div class="card b"><div class="in" style="--bg:${f1.bg}"><span class="emo">${XMAS?'🎅':'🐶'}</span></div></div><h1>Snap Pals!</h1></div>
+   <div class="panel"><div class="seg" id="modeS"><button data-v="solo" class="${m==='solo'?'on':''}">🤖 Computer</button><button data-v="duo" class="${m==='duo'?'on':''}">👫 Same tablet</button><button data-v="online" class="${m==='online'?'on':''}">🌐 Online</button></div>${body}</div>`;
+  menuEl.hidden=false;$('#menuB').textContent='🏠';$('#ttl').textContent='Snap Pals';$('#status').textContent='';
+  const re=()=>{const y=menuEl.scrollTop;showMenu();menuEl.scrollTop=y};
+  menuEl.querySelectorAll('#modeS button').forEach(b=>b.onclick=()=>{SAVE.mode=b.dataset.v;save();re()});
+  menuEl.querySelectorAll('#botS button').forEach(b=>b.onclick=()=>{SAVE.bot=+b.dataset.v;save();re()});
+  wireDeckPick();
+  $('#helpT').onclick=()=>{SAVE.helper=!SAVE.helper;save();re()};
+  menuEl.querySelectorAll('.names input[data-i]').forEach(inp=>inp.oninput=()=>{SAVE.p2[+inp.dataset.i]=inp.value.trim();save()});
+  $('#playB')&&($('#playB').onclick=()=>{menuEl.hidden=true;MODE=m;MY=0;G=null;showOver.done=false;$('#menuB').textContent='☰';
+    if(m==='solo'){const B=BOTS[SAVE.bot];newRound([{n:'You',e:SAVE.e||'🙂',kind:'me'},{n:B.n,e:B.e,kind:'bot',lvl:SAVE.bot}])}
+    else newRound([{n:SAVE.p2[0]||'Fox',e:'🦊',kind:'local'},{n:SAVE.p2[1]||'Panda',e:'🐼',kind:'local'}])});
+  const nm=$('#nameI');nm&&(nm.oninput=()=>{SAVE.name=nm.value.trim();save()});
+  $('#avB')&&($('#avB').onclick=()=>{SAVE.e=AVAS[(AVAS.indexOf(SAVE.e)+1)%AVAS.length];save();$('#avB').textContent=SAVE.e});
+  const needName=()=>{if(SAVE.name)return true;nm.focus();nm.placeholder='Type your name first';return false};
+  $('#hostB')&&($('#hostB').onclick=()=>{if(needName()){MODE='online';hostGame()}});
+  $('#joinB')&&($('#joinB').onclick=()=>{if(needName()){MODE='online';joinGame($('#codeI').value)}});
+  $('#codeI')&&($('#codeI').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')});
+  if(window.GRMusic)GRMusic.mood('calm')}
+$('#menuB').onclick=()=>{if(!menuEl.hidden){location.href='../';return}
+  if(G&&G.phase==='play'){panel(`<h2>Leave this game?</h2><p>${MODE==='online'?(isHost()?'This ends the game for everyone.':'The computer will finish it for you.'):'This game will be lost.'}</p><div class="row2"><button class="btn go" id="stayB">Keep playing</button><button class="btn" id="goB">Leave</button></div>`);
+    $('#stayB').onclick=()=>{$('#ov').hidden=true};$('#goB').onclick=()=>leaveGame();return}
+  leaveGame()};
+function setMute(m){MUTE=m;try{localStorage.setItem(KEY+'-mute',m?'1':'0')}catch(e){}$('#muteB').textContent=m?'🔇':'🔊';window.GRMusic&&GRMusic.mute(m)}
+$('#muteB').onclick=()=>setMute(!MUTE);setMute(MUTE);
+addEventListener('keydown',e=>{if(!G||G.phase!=='play'||!menuEl.hidden||!$('#ov').hidden)return;
+  if(e.code==='Space'){e.preventDefault();tapSnap(MY)}else if(e.code==='Enter'){e.preventDefault();tapFlip(MY)}});
+showMenu();
+window.__sp={get G(){return G},get R(){return R},get MY(){return MY},get NET(){return NET},doFlip,doSnap,tapFlip,tapSnap,buildDeck,DECKS};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>GRHelp.add({"title":"How to play Snap Pals","cls":"ib","before":"#muteB","body":"<p>Take turns flipping a card onto the middle pile.</p><p>When the top card <b>matches the one under it</b>, be first to tap <b>SNAP!</b> You win all the cards in the middle.</p><p>Snap when they <b>don’t</b> match and you give one of your cards away. Oops!</p><p>When all the cards are flipped, <b>most cards wins</b>.</p><h3>Ways to play</h3><ul><li><b>🤖 Computer</b>: Shelly is sleepy, Biscuit is quick, Zippy is very fast.</li><li><b>👫 Same tablet</b>: sit at each end, each with your own SNAP button.</li><li><b>🌐 Online</b>: one phone taps <b>Start a room</b>, the other types the 4-letter code. The quickest tap wins, even on a slow connection.</li></ul><p><b>Tricky</b> decks have look-alikes, so check before you snap!</p>"});</script>
+</body>
+</html>
