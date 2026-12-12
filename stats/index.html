@@ -85,7 +85,7 @@ const $=s=>document.querySelector(s),ST=GRStats;
 const GAMES={
  'tidy-house':{n:'Tidy House'},'car-jam':{n:'Car Park Jam'},'cooking-anita':{n:'Cooking Anita'},'daily-word':{n:'Daily Word'},
  'cosmic-jellies':{n:'Cosmic Jellies'},'wriggle':{n:'Wriggle'},'mossling':{n:'Mossling'},'gummy-drop':{n:'Gummy Drop'},
- 'burrow-dash':{n:'Burrow Dash'},'beat-hop':{n:'Beat Hop'},'little-lookout':{n:'Little Lookout'},'woodshop-words':{n:'Woodshop Words'},'picture-pieces':{n:'Picture Pieces'},'robo-rush':{n:'Robo Rush'},'locked-study':{n:'The Locked Study',emoji:'🔐'}};
+ 'burrow-dash':{n:'Burrow Dash'},'beat-hop':{n:'Beat Hop'},'little-lookout':{n:'Little Lookout'},'woodshop-words':{n:'Woodshop Words'},'picture-pieces':{n:'Picture Pieces'},'robo-rush':{n:'Robo Rush'},'colour-splash':{n:'Colour Splash'},'locked-study':{n:'The Locked Study',emoji:'🔐'}};
 const icon=(id,big)=>GAMES[id].emoji?`<span class="ico" aria-hidden="true">${GAMES[id].emoji}</span>`:`<img src="../${id}/icon-192.png" alt="">`;
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -134,6 +134,8 @@ const HL={
      list:Object.entries(S.best||{}).sort((a,b)=>b[0].split(':')[1]-a[0].split(':')[1]).slice(0,12).map(([k,v])=>[`${k.startsWith('photo:')?'My photo':nm(k)} · ${k.split(':').pop()} pieces`,tm(v)]),listTitle:'Best times'}},
  'robo-rush'(){const S=load('robo-rush'),K=load('robo-rush-kids');if(!S&&!K)return null;const A=S||{stage:1,hero:1,b:{hq:1},wins:0,kills:0},B=K||{stage:1,wins:0};
    return {head:A.stage>1||B.stage>1?`Stage ${Math.max(A.stage,B.stage)} reached`:null,items:[[A.stage-1,'Stages cleared'],[A.hero,'Captain Bolt level'],[A.b.hq,'Headquarters'],[n(A.kills),'Junkbots zapped']],list:K?[['🧸 Kids scrapyard',`Stage ${B.stage} · ${B.wins} wins`]]:null,listTitle:'Kids mode'}},
+ 'colour-splash'(){const S=load('colour-splash');if(!S||!S.played)return null;const M=S.mercy||{played:0,won:0};
+   return {head:`${S.won} round${S.won===1?'':'s'} won`,items:[[S.won,'Rounds won'],[S.played,'Rounds played'],[S.best||'—','Best round (points)'],[S.bestStreak||0,'Longest win streak']],list:M.played?[['😈 No Mercy',`${M.won} wins from ${M.played}`]]:null,listTitle:'No Mercy'}},
  'locked-study'(){const s=load('locked-study');if(!s)return null;return {head:s.won?`Escaped in ${mmss(s.t)}`:'Still locked in…',items:[[s.won?'Yes 🔓':'Not yet','Escaped'],[mmss(s.t||0),s.won?'Escape time':'Time so far']]}}
 };
 const hl=id=>{try{return HL[id]()}catch(e){return null}};
@@ -173,7 +175,7 @@ function overview(){const S=ST.read(),sk=ST.streaks(S),ids=Object.keys(GAMES);
 
 function detail(id){const S=ST.read(),g=S.g[id]||{t:0,vis:0,n:0,w:0,rec:[],last:0},h=hl(id),G=GAMES[id];
   const sc=(g.rec||[]).filter(r=>typeof r.s==='number'),lowWins=id==='daily-word'||id==='locked-study';
-  const winWord={'daily-word':'Words solved','locked-study':'Escapes','car-jam':'Levels cleared','tidy-house':'Rooms finished','beat-hop':'Levels beaten','little-lookout':'Maps finished','woodshop-words':'Levels beaten','picture-pieces':'Puzzles done','robo-rush':'Stages cleared','cooking-anita':'Recipes finished'}[id];
+  const winWord={'daily-word':'Words solved','locked-study':'Escapes','car-jam':'Levels cleared','tidy-house':'Rooms finished','beat-hop':'Levels beaten','little-lookout':'Maps finished','woodshop-words':'Levels beaten','picture-pieces':'Puzzles done','robo-rush':'Stages cleared','colour-splash':'Rounds won','cooking-anita':'Recipes finished'}[id];
   const recent=sc.slice(-12).map((r,i,a)=>({v:r.s,x:'',now:i===a.length-1,lab:i===a.length-1,tip:r.l||''}));
   const unit=sc.length&&sc[sc.length-1].u||'';const fmt=v=>n(v)+unit;
   const best=[...sc].sort((a,b)=>lowWins?a.s-b.s:b.s-a.s).slice(0,5);

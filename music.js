@@ -115,6 +115,13 @@ const STYLES={
   comp:{inst:'clav',pat:'x...x.x.....x...',len:1,vol:.06},
   lead:{inst:'chip25',mask:'x.x.x.xxx...x.x.',vol:.04,oct:0},
   fx:{delay:.75,fb:.2,wet:.1,rev:.15},norm:0.52},
+ /* Colour Splash: a relaxed card-table lounge tune with walking bass, electric piano and kalimba */
+ cards:{bpm:96,swing:.16,root:63,scale:'major',sev:1,prog:[0,5,1,4],progB:[2,5,1,4],seed:137,kit:'soft',
+  drums:{k:'x.......x.......',r:'....x.......x...',sh:'x-x-x-x-x-x-x-x-'},
+  bass:{inst:'upright',pat:'x...x...x...x.5.',vol:.28},
+  comp:{inst:'ep',pat:'..x....x..x.....',len:2,vol:.06},
+  lead:{inst:'kalimba',mask:'x.x...x.x..x....',vol:.13,oct:0},
+  fx:{delay:.75,fb:.22,wet:.14,rev:.2},norm:0.55},
 };
 
 /* ---------- the tune writer: 4-bar phrases that walk round the chord notes ---------- */

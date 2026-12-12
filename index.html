@@ -91,6 +91,7 @@ html[data-theme=dark] .statsb{background:#ffffff14}
     <a class="game" href="woodshop-words/"><img src="woodshop-words/icon-192.png" alt=""><div><h2>Woodshop Words</h2><p>Unscrew the letters to spell words. Panels swing and drop!</p><span class="tag new" id="p-wood">New</span></div><span class="go">▶</span></a>
     <a class="game" href="picture-pieces/"><img src="picture-pieces/icon-192.png" alt=""><div><h2>Picture Pieces</h2><p>Jigsaw puzzles from 36 to 900 pieces. Earn coins for new pictures.</p><span class="tag new" id="p-pp">New</span></div><span class="go">▶</span></a>
     <a class="game" href="robo-rush/"><img src="robo-rush/icon-192.png" alt=""><div><h2>Robo Rush</h2><p>Grow your robot squad, zap the Junkbots and build up your scrapyard.</p><span class="tag new" id="p-bsq">New</span></div><span class="go">▶</span></a>
+    <a class="game" href="colour-splash/"><img src="colour-splash/icon-192.png" alt=""><div><h2>Colour Splash</h2><p>Match the colour or number and be first to empty your hand. Play online with family!</p><span class="tag new" id="p-cs">New</span></div><span class="go">▶</span></a>
   </div>
   <details class="inst" id="inst"><summary>📲 Save Game Room to your phone</summary>
     <button id="instBtn" hidden>Install Game Room</button>
@@ -122,6 +123,7 @@ try{const g=JSON.parse(localStorage.getItem('little-lookout')||'null'),e=documen
 try{const w=JSON.parse(localStorage.getItem('woodshop-words')||'null');if(w&&w.lvl>1){const e=document.getElementById('p-wood');e.textContent=`Level ${w.lvl}`;e.classList.remove('new')}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem('picture-pieces')||'null');if(j&&j.solved){const e=document.getElementById('p-pp');e.textContent=`${j.solved} puzzle${j.solved>1?'s':''} done · 🪙${j.coins}`;e.classList.remove('new')}}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('robo-rush')||'null')||JSON.parse(localStorage.getItem('robo-rush-kids')||'null');if(q&&q.stage>1){const e=document.getElementById('p-bsq');e.textContent=`Stage ${q.stage} · HQ ${q.b.hq}`;e.classList.remove('new')}}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('colour-splash')||'null');if(g&&g.played){const e=document.getElementById('p-cs'),w=g.won||0;e.textContent=`${w} win${w===1?'':'s'}`+(g.streak>1?` · 🔥 ${g.streak} in a row`:'');e.classList.remove('new')}}catch(e){}
 try{const S=GRStats.read(),k=GRStats.streaks(S),w=[];let t=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);t+=((S.d[GRStats.dayKey(d)]||{}).t||0)}
  if(k.cur>1)w.push(`🔥 ${k.cur} day streak`);if(t>=60)w.push(`${t<3600?Math.round(t/60)+'m':Math.floor(t/3600)+'h '+Math.round(t%3600/60)+'m'} this week`);if(w.length)document.getElementById('p-stats').textContent=w.join(' · ')}catch(e){}
 if(window.GRXmas&&GRXmas.elfOn()){const b=document.getElementById('elfB'),t=document.getElementById('elfTxt'),g=GRXmas.todays(),nm=GRXmas.names[g];let clue=false;
