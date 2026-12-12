@@ -19,49 +19,58 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* The family game picker: one big friendly card per game, progress shown on each. */
+/* The family game picker: every game fits on one screen as an icon grid (sized by fitGrid() below), no scrolling. */
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:#2c1f63;font:16px/1.4 Nunito,system-ui,sans-serif;color:#22203a}
-.app{min-height:var(--app-h,100dvh);max-width:560px;margin:0 auto;background:linear-gradient(#8a6cf0,#5b3fc4 60%);padding:calc(env(safe-area-inset-top) + 18px) 16px calc(max(env(safe-area-inset-bottom),12px) + 24px)}
-h1{margin:0;color:#fff;font:800 34px/1 'Baloo 2',sans-serif;text-shadow:0 3px 0 #0003}
-.sub{margin:4px 0 18px;color:#e9e3ff;font-weight:700}
-.list{display:grid;gap:14px}
-.game{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:12px;text-decoration:none;color:inherit;box-shadow:0 6px 0 #0003;transition:transform .12s}
-.game:active{transform:translateY(3px);box-shadow:0 3px 0 #0003}
-.game img,.game .art{width:92px;height:92px;border-radius:20px;flex:none;display:block}
-.game h2{margin:0;font:800 22px/1.05 'Baloo 2',sans-serif}
-.game p{margin:3px 0 6px;font-size:14px;color:#5d5870}
-.tag{display:inline-block;background:#f1edff;color:#5b3fc4;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800}
-.go{margin-left:auto;width:44px;height:44px;border-radius:50%;background:#ffd166;display:grid;place-items:center;font-size:20px;flex:none;box-shadow:0 3px 0 #d9a22b}
-.new{background:#ff7a6b;color:#fff}
-.foot{color:#d9d0ff;text-align:center;font-size:13px;margin-top:22px}
-.inst{margin-top:18px;background:#ffffff1f;border-radius:20px;padding:12px 14px;color:#fff}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:#2c1f63;font:16px/1.4 Nunito,system-ui,sans-serif;color:#22203a;overflow:hidden}
+.app{position:relative;height:var(--app-h,100dvh);max-width:1180px;margin:0 auto;background:linear-gradient(#8a6cf0,#5b3fc4 60%);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.top{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+h1{margin:0;color:#fff;font:800 30px/1 'Baloo 2',sans-serif;text-shadow:0 3px 0 #0003;white-space:nowrap}
+.sub{margin:0;color:#e9e3ff;font-weight:700;font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:8px;order:3;width:100%;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+@media (min-width:700px){.chips{order:2;width:auto}.sub{order:1}.themeb{order:3;margin-left:0}}
+@media (max-width:520px){.sub{display:none}.chips{gap:6px}.chip{padding:0 10px;gap:5px;font-size:13px}.chip .i{font-size:16px}}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;border:0;border-radius:99px;background:#ffffff2a;color:#fff;font:800 14px Nunito,sans-serif;padding:0 14px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.chip .i{font-size:18px}.chip small{font-size:12px;color:#e9e3ff;font-weight:700}.chip small:empty{display:none}
+.themeb{margin-left:auto;flex:none}.chip{flex:none}
+.chip:active{transform:translateY(2px)}
+/* Christmas hide and seek: Jingle hides in one game each day in December */
+.elfb{display:flex;align-items:center;gap:10px;width:100%;margin:0;background:linear-gradient(90deg,#2f9e5b,#1f7a45);border:0;border-radius:16px;padding:4px 12px;color:#fff;text-align:left;font:inherit;font-weight:800;box-shadow:0 4px 0 #0003;cursor:pointer;flex:none}
+.elfb .elf{width:30px;height:40px;flex:none;animation:elfPeek 2.4s ease-in-out infinite}.elfb .elf svg{width:100%;height:100%}.elfb b{font:800 16px/1.1 'Baloo 2',sans-serif;white-space:nowrap}.elfb small{font-size:12.5px;line-height:1.25;color:#e4ffe9}
+.elfb>span:last-child{display:flex;flex-direction:column;min-width:0}
+@keyframes elfPeek{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-3px)}}
+@media (prefers-reduced-motion: reduce){.elfb .elf{animation:none}}
+/* the game grid */
+.list{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-auto-rows:var(--rowh,auto);gap:var(--gap,8px);align-content:center}
+.list.scroll{overflow-y:auto;align-content:start}
+.game{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;background:#fff;border-radius:18px;padding:6px 4px;text-decoration:none;color:inherit;box-shadow:0 4px 0 #0003;transition:transform .12s;text-align:center;-webkit-tap-highlight-color:transparent}
+.game:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+.game img{width:var(--ic,64px);height:var(--ic,64px);border-radius:22%;flex:none;display:block}
+.game>div{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%}
+.game h2{margin:0;font:800 var(--fs,14px)/1.05 'Baloo 2',sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.game p,.game .go{display:none}
+.tag{display:block;max-width:100%;margin-top:2px;color:#5b3fc4;font-size:var(--ts,11px);font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.new{position:absolute;top:4px;right:4px;margin:0;background:#ff7a6b;color:#fff;border-radius:99px;padding:1px 7px;font-size:10px;box-shadow:0 2px 0 #0002}
+.tag.bt{position:absolute;top:3px;left:5px;margin:0;padding:0;background:none;font-size:15px;line-height:1;overflow:visible}
+/* install help opens as a sheet from the 📲 chip */
+.inst{display:none;position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:560px;margin:0 auto;max-height:80%;overflow:auto;z-index:20;background:#4a33a8;border-radius:20px;padding:12px 14px;color:#fff;box-shadow:0 10px 40px #0008}
+.inst[open]{display:block}
 .inst summary{font:800 18px 'Baloo 2',sans-serif;cursor:pointer;list-style:none}
+.inst summary::after{content:'✕';float:right}
 .inst summary::-webkit-details-marker{display:none}
 .inst h3{margin:12px 0 4px;font:800 16px Nunito,sans-serif}
 .inst ol{margin:0;padding-left:22px;font-size:15px}.inst li{margin:3px 0}
 .inst button{min-height:48px;border-radius:14px;border:0;background:#ffd166;color:#22203a;font:800 16px Nunito,sans-serif;padding:0 18px;margin-top:8px;box-shadow:0 3px 0 #d9a22b;cursor:pointer}
+.foot{display:none}
 /* dark mode */
 html[data-theme=dark] body{background:#0d0b1a}
 html[data-theme=dark] .app{background:linear-gradient(#2a2150,#16122e 60%)}
-html[data-theme=dark] .game{background:#1f1b33;color:#ece8ff;box-shadow:0 6px 0 #0008}
-html[data-theme=dark] .game p{color:#b3abd6}
-html[data-theme=dark] .tag{background:#2e2752;color:#c9bcff}
-html[data-theme=dark] .new{background:#ff7a6b;color:#fff}
-html[data-theme=dark] .inst{background:#ffffff12}
-.themeb{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 18px);min-height:40px;border-radius:99px;border:0;background:#ffffff2a;color:#fff;font:800 14px Nunito,sans-serif;padding:0 14px;cursor:pointer}
-.app{position:relative}
-.statsb{display:flex;align-items:center;gap:12px;margin:0 0 14px;background:#ffffff26;border-radius:20px;padding:10px 14px;color:#fff;text-decoration:none;font-weight:800}
-.statsb .i{font-size:26px}.statsb b{display:block;font:800 19px/1.1 'Baloo 2',sans-serif}.statsb small{font-size:13px;color:#e9e3ff}
-.statsb .go{margin-left:auto;width:36px;height:36px;font-size:16px}
-/* Christmas hide and seek: Jingle hides in one game each day in December */
-.elfb{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;background:linear-gradient(90deg,#2f9e5b,#1f7a45);border:0;border-radius:20px;padding:10px 14px;color:#fff;text-align:left;font:inherit;font-weight:800;box-shadow:0 5px 0 #0003;cursor:pointer}
-.elfb .elf{width:44px;height:58px;flex:none;animation:elfPeek 2.4s ease-in-out infinite}.elfb b{display:block;font:800 19px/1.1 'Baloo 2',sans-serif}.elfb small{font-size:13px;color:#e4ffe9}
-@keyframes elfPeek{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-3px)}}
-@media (prefers-reduced-motion: reduce){.elfb .elf{animation:none}}
-html[data-theme=dark] .statsb{background:#ffffff14}
-.musb{width:100%;border:0;font:inherit;font-weight:800;text-align:left;cursor:pointer}.musb .go{width:auto;padding:0 12px;border-radius:99px;font-size:14px;display:grid;place-items:center;color:#4a2c00;white-space:nowrap}
+html[data-theme=dark] .game{background:#1f1b33;color:#ece8ff;box-shadow:0 4px 0 #0008}
+html[data-theme=dark] .tag{color:#c9bcff}
+html[data-theme=dark] .tag.new{color:#fff}
+html[data-theme=dark] .chip{background:#ffffff14}
+html[data-theme=dark] .inst{background:#2a2150}
 </style>
 <script>
 /* Size the game to the screen that's actually visible (works round phone toolbars and gesture bars). */
@@ -70,11 +79,12 @@ html[data-theme=dark] .statsb{background:#ffffff14}
 </head>
 <body>
 <div class="app">
-  <button class="themeb" id="themeB" aria-label="Light or dark mode"></button>
-  <h1>Game Room</h1>
-  <p class="sub">What do you want to play?</p>
-  <a class="statsb" href="stats/"><span class="i">📊</span><span><b>My Stats</b><small id="p-stats">Time played, best scores and streaks</small></span><span class="go">▶</span></a>
-  <button class="statsb musb" id="musB" aria-label="Game music setting"><span class="i">🎵</span><span><b>Game music</b><small id="musTxt"></small></span><span class="go" id="musGo"></span></button>
+  <div class="top"><h1>Game Room</h1><p class="sub">What do you want to play?</p><button class="chip themeb" id="themeB" aria-label="Light or dark mode"></button>
+  <div class="chips">
+    <a class="chip statsb" href="stats/"><span class="i">📊</span><b>My Stats</b><small id="p-stats"></small></a>
+    <button class="chip musb" id="musB" aria-label="Game music setting"><span class="i">🎵</span><b id="musGo"></b><small id="musTxt" hidden></small></button>
+    <button class="chip instb" id="instChip" aria-label="Save Game Room to your phone" hidden><span class="i">📲</span><b>Install</b></button>
+  </div></div>
   <button class="elfb" id="elfB" hidden><span class="elf" id="elfArt"></span><span><b>Find Jingle the elf!</b><small id="elfTxt"></small></span></button>
   <div class="list">
     <a class="game" href="tidy-house/"><img src="tidy-house/icon-192.png" alt=""><div><h2>Tidy House</h2><p>Sort the mess into crates before your tray fills up.</p><span class="tag" id="p-tidy">22 rooms</span></div><span class="go">▶</span></a>
@@ -134,25 +144,38 @@ if(window.GRXmas&&GRXmas.elfOn()){const b=document.getElementById('elfB'),t=docu
  b.hidden=false;draw();b.onclick=()=>{if(GRXmas.foundToday())return;if(clue){location.href=g+'/';return}clue=true;draw()}}
 {const b=document.getElementById('themeB'),u=()=>b.textContent=GRTheme.label();u();b.onclick=()=>{GRTheme.cycle();u()}}
 /* Game music: on, quiet nights (no music 9 PM to 7 AM) or off. Sound effects are not affected. Read by music.js. */
-{const M=['night','on','off'],L={on:['On','Music plays in every game'],night:['Quiet nights','No music from 9 PM to 7 AM'],off:['Off','No music, sound effects only']};
+{const M=['night','on','off'],L={on:['Music on','Music plays in every game'],night:['Quiet nights','No music from 9 PM to 7 AM'],off:['Music off','No music, sound effects only']};
  const get=()=>{try{const v=localStorage.getItem('gr-music');return M.includes(v)?v:'night'}catch(e){return 'night'}};
  const u=()=>{const v=get();document.getElementById('musGo').textContent=L[v][0];document.getElementById('musTxt').textContent=L[v][1]};u();
  document.getElementById('musB').onclick=()=>{try{localStorage.setItem('gr-music',M[(M.indexOf(get())+1)%3])}catch(e){}u()}}
+/* Install help: a 📲 chip opens it as a sheet (hidden once Game Room is installed). */
+{const d=document.getElementById('inst'),c=document.getElementById('instChip');if(!d.hidden){c.hidden=false;c.onclick=()=>{d.open=!d.open}}}
+/* Fit every game on one screen: try each column count and keep the one that gives the biggest icons. */
+(function(){const L=document.querySelector('.list');let busy=false;
+ function fit(){if(busy)return;busy=true;const n=L.children.length,W=L.clientWidth,H=L.clientHeight;if(!n||!W||!H){busy=false;return}
+  const g=W<500?7:10;let best=null;
+  for(let c=1;c<=n;c++){const r=Math.ceil(n/c),cw=(W-(c-1)*g)/c,ch=(H-(r-1)*g)/r,fs=Math.max(11,Math.min(19,cw*.135)),ts=Math.max(10,Math.min(13,fs*.75)),
+    txt=fs*1.05*2+ts*1.2+2+4+12,ic=Math.min(cw-14,ch-txt,132);if(!best||ic>best.ic)best={c,ch,fs,ts,ic}}
+  const sc=best.ic<44;if(sc){best.ic=52;best.c=Math.max(1,Math.floor((W+g)/(best.ic+30+g)));best.fs=13;best.ts=11;best.ch=best.ic+best.fs*2.2+30}
+  const st=document.documentElement.style;L.classList.toggle('scroll',sc);
+  L.style.cssText=`--cols:${best.c};--rowh:${Math.floor(best.ch)}px;--gap:${g}px;--ic:${Math.floor(best.ic)}px;--fs:${best.fs.toFixed(1)}px;--ts:${best.ts.toFixed(1)}px`;
+  requestAnimationFrame(()=>busy=false)}
+ window.fitGrid=fit;fit();addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);
+ if(window.ResizeObserver)new ResizeObserver(fit).observe(L);else addEventListener('resize',fit);
+ if(window.MutationObserver)new MutationObserver(fit).observe(L,{childList:true})})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <style id="bday-css">
 /* Anita's birthday party theme: only switched on when GRBirthday.isToday() (10 Dec, Sydney time; 10-13 Dec in 2026). */
 html.bday body{background:#7a1f5c}
-html.bday .app{background:linear-gradient(#ff8fb8,#c04bd6 55%,#6a3fd1);overflow:hidden;padding-top:calc(env(safe-area-inset-top) + 40px)}
-html.bday .themeb{top:calc(env(safe-area-inset-top) + 40px)}
+html.bday .app{background:linear-gradient(#ff8fb8,#c04bd6 55%,#6a3fd1);padding-top:calc(env(safe-area-inset-top) + 30px)}
 html[data-theme=dark].bday body{background:#1a0a1e}
 html[data-theme=dark].bday .app{background:linear-gradient(#5a1d4e,#2a1240 60%,#16122e)}
-.bday-banner{position:relative;margin:2px 0 16px;background:#fff;border-radius:22px;padding:14px 16px 14px 74px;box-shadow:0 6px 0 #0003;cursor:pointer;border:0;width:100%;text-align:left;font:inherit;color:#22203a}
-.bday-banner .cake{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:46px;animation:bdayBob 1.6s ease-in-out infinite}
-.bday-banner b{display:block;font:800 24px/1.05 'Baloo 2',sans-serif;background:linear-gradient(90deg,#ff4f8b,#ff9f1c,#06b98a,#4c8df0,#a45cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
-.bday-banner span{font-size:14px;color:#5d5870;font-weight:700}
+.bday-banner{position:relative;flex:none;margin:0;background:#fff;border-radius:16px;padding:6px 12px 6px 54px;box-shadow:0 4px 0 #0003;cursor:pointer;border:0;width:100%;text-align:left;font:inherit;color:#22203a}
+.bday-banner .cake{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:32px;animation:bdayBob 1.6s ease-in-out infinite}
+.bday-banner b{display:block;font:800 19px/1.05 'Baloo 2',sans-serif;background:linear-gradient(90deg,#ff4f8b,#ff9f1c,#06b98a,#4c8df0,#a45cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bday-banner span{font-size:12.5px;color:#5d5870;font-weight:700}
 html[data-theme=dark] .bday-banner{background:#1f1b33}html[data-theme=dark] .bday-banner span{color:#b3abd6}
-.tag.bt{background:linear-gradient(90deg,#ff5d8f,#ffb347);color:#fff;margin-left:4px}
 .bday-flags{position:absolute;left:0;right:0;top:0;height:34px;pointer-events:none;background:
  conic-gradient(from 135deg at 50% 0,#ff5d8f 0 90deg,transparent 0) 0 0/40px 30px repeat-x,
  conic-gradient(from 135deg at 50% 0,#ffd166 0 90deg,transparent 0) 20px 0/40px 24px repeat-x;opacity:.9}
@@ -171,12 +194,12 @@ if(window.GRBirthday&&GRBirthday.isToday()){
   document.querySelector('.sub').textContent=`Party day! Every game has a special level for ${n} 🎉`;
   const b=document.createElement('button');b.className='bday-banner';b.innerHTML=`<i class="cake">🎂</i><b>Happy Birthday, ${n}!</b><span>Tap for more confetti 🎉</span>`;
   b.onclick=()=>{GRBirthday.confetti(1800,120);balloons(4)};list.before(b);
-  ['p-tidy','p-car','p-jelly','p-wrig','p-moss','p-beat','p-look','p-wood','p-pp'].forEach(id=>{const t=document.getElementById(id);if(t){const s=document.createElement('span');s.className='tag bt';s.textContent='🎂 Birthday level';t.after(s)}});
+  ['p-tidy','p-car','p-jelly','p-wrig','p-moss','p-beat','p-look','p-wood','p-pp'].forEach(id=>{const t=document.getElementById(id);if(t){const s=document.createElement('span');s.className='tag bt';s.textContent='🎂';s.title='Birthday level';t.after(s)}});
   const COL=['#ff5d8f','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ff9f1c'];
   function balloons(k){for(let i=0;i<k;i++)setTimeout(()=>{const e=document.createElement('i');e.className='balloon';
     e.style.left=(5+Math.random()*85)+'vw';e.style.background=COL[Math.random()*COL.length|0];e.style.animationDuration=(7+Math.random()*5)+'s';
     document.body.appendChild(e);e.addEventListener('animationend',()=>e.remove())},i*700)}
-  addEventListener('load',()=>{GRBirthday.confetti(3500,160);balloons(6)});
+  window.fitGrid&&fitGrid();addEventListener('load',()=>{GRBirthday.confetti(3500,160);balloons(6)});
   setInterval(()=>{if(!document.hidden)balloons(1)},6000);
 }
 </script>
