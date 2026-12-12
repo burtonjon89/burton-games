@@ -89,6 +89,7 @@ html[data-theme=dark] .inst{background:#2a2150}
   <div class="chips">
     <a class="chip statsb" href="stats/"><span class="i">📊</span><b>My Stats</b><small id="p-stats"></small></a>
     <button class="chip musb" id="musB" aria-label="Game music setting"><span class="i">🎵</span><b id="musGo"></b><small id="musTxt" hidden></small></button>
+    <button class="chip updb" id="updB" aria-label="Notifications when Game Room is updated"><span class="i">🔔</span><b id="updTxt">Updates</b></button>
     <button class="chip instb" id="instChip" aria-label="Save Game Room to your phone" hidden><span class="i">📲</span><b>Install</b></button>
   </div></div>
   <button class="elfb" id="elfB" hidden><span class="elf" id="elfArt"></span><span><b>Find Jingle the elf!</b><small id="elfTxt"></small></span></button>
@@ -194,6 +195,13 @@ if(window.GRXmas&&GRXmas.elfOn()){const b=document.getElementById('elfB'),t=docu
  if(window.ResizeObserver)new ResizeObserver(fit).observe(L);else addEventListener('resize',fit);
  if(window.MutationObserver)new MutationObserver(fit).observe(L,{childList:true})})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<!-- Update notices: bump data-v with version.json and the sw.js cache name for each release. -->
+<script src="updates.js" data-app="games" data-name="Game Room" data-v="1"></script>
+<script>
+(function(){const b=document.getElementById('updB'),t=document.getElementById('updTxt');
+ b.onclick=()=>AppUpdates.panel();
+ AppUpdates.onChange(s=>{t.textContent=s==='on'?'Updates on':'Updates';b.classList.toggle('on',s==='on')});})();
 </script>
 <style id="bday-css">
 /* Anita's birthday party theme: only switched on when GRBirthday.isToday() (10 Dec, Sydney time; 10-13 Dec in 2026). */
