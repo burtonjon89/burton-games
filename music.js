@@ -108,6 +108,13 @@ const STYLES={
   comp:{inst:'pizz',pat:'..x...x...x...x.',len:1,vol:.08},
   lead:{inst:'bell',mask:'x.x.x...x.xx....',vol:.10,oct:12},
   fx:{delay:.75,fb:.2,wet:.12,rev:.18},norm:0.77},
+ /* Robo Rush: a bouncy electro tune with a bleepy lead and a pulsing synth bass */
+ robo:{bpm:122,swing:0,root:62,scale:'dorian',sev:0,prog:[0,3,4,0],progB:[5,3,1,4],seed:131,kit:'punch',
+  drums:{k:'x...x...x...x...',s:'....x.......x.xx',h:'x.x.x.x.x.x.x.x.'},
+  bass:{inst:'chipbass',pat:'x.x8x.x8x.x8x.x8',vol:.22},
+  comp:{inst:'clav',pat:'x...x.x.....x...',len:1,vol:.06},
+  lead:{inst:'chip25',mask:'x.x.x.xxx...x.x.',vol:.04,oct:0},
+  fx:{delay:.75,fb:.2,wet:.1,rev:.15},norm:0.52},
 };
 
 /* ---------- the tune writer: 4-bar phrases that walk round the chord notes ---------- */
