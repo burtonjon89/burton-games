@@ -148,6 +148,9 @@ if(window.GRXmas&&GRXmas.elfOn()){const b=document.getElementById('elfB'),t=docu
  const get=()=>{try{const v=localStorage.getItem('gr-music');return M.includes(v)?v:'night'}catch(e){return 'night'}};
  const u=()=>{const v=get();document.getElementById('musGo').textContent=L[v][0];document.getElementById('musTxt').textContent=L[v][1]};u();
  document.getElementById('musB').onclick=()=>{try{localStorage.setItem('gr-music',M[(M.indexOf(get())+1)%3])}catch(e){}u()}}
+/* Most recently played game first (from My Stats); games not played yet keep their usual order after them. */
+try{const S=GRStats.read(),L=document.querySelector('.list'),last=a=>{const g=S.g[(a.getAttribute('href')||'').replace(/\/$/,'')];return g&&g.last||0};
+ [...L.children].map((a,i)=>({a,i,t:last(a)})).sort((x,y)=>(y.t-x.t)||(x.i-y.i)).forEach(o=>L.appendChild(o.a))}catch(e){}
 /* Install help: a 📲 chip opens it as a sheet (hidden once Game Room is installed). */
 {const d=document.getElementById('inst'),c=document.getElementById('instChip');if(!d.hidden){c.hidden=false;c.onclick=()=>{d.open=!d.open}}}
 /* Fit every game on one screen: try each column count and keep the one that gives the biggest icons. */
