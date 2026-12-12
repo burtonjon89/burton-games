@@ -699,8 +699,8 @@ function showHelp(){card(`<div class="help"><h2>How to play</h2>
 function showEdit(){show('edit');$('ttl').textContent='Make Anita';drawEdit()}
 function drawEdit(){const L=P.look,pts=points();
   $('edit').innerHTML=`<div class="scroll"><div class="ed"><div class="pvw"><svg class="pv" viewBox="0 0 200 240" style="background:radial-gradient(circle,#fff 55%,transparent 70%)">${anita('smile')}</svg></div>
-   <div class="opt" style="text-align:center">⭐ <b style="display:inline">${pts} medal points</b> · win medals to unlock 🔒 extras</div>
-   ${OPTS.map(g=>`<div class="opt"><b>${g.n}</b>${g.o.map(o=>{const arr=Array.isArray(o),v=g.sw?(arr?o[0]:o):o[0],need=g.sw?(arr?o[1]:0):(o[2]||0),lock=pts<need;
+   <div class="opt" style="text-align:center">⭐ <b style="display:inline">${pts} medal points</b>${KID()?' · everything is open in Kids mode':' · win medals to unlock 🔒 extras'}</div>
+   ${OPTS.map(g=>`<div class="opt"><b>${g.n}</b>${g.o.map(o=>{const arr=Array.isArray(o),v=g.sw?(arr?o[0]:o):o[0],need=g.sw?(arr?o[1]:0):(o[2]||0),lock=!KID()&&pts<need;/* Kids: every outfit and kitchen open */
      return `<button class="sw${L[g.k]===v?' sel':''}" data-o="${g.k}" data-v='${JSON.stringify(v)}' ${lock?`data-need="${need}" style="opacity:.45"`:''}>${lock?`🔒${need}`:g.sw?`<i style="background:${v}"></i>`:o[1]}</button>`}).join('')}</div>`).join('')}
    <div class="btnrow" style="width:100%;padding:4px 0"><button class="big alt" id="reset">Reset</button><button class="big" id="doneEd">Done</button></div></div></div>`;
   $('doneEd').onclick=()=>{SFX.good();showHome()};$('reset').onclick=()=>{P.look={...DEF_LOOK};save();applyKitchen();SFX.click();drawEdit()}}
@@ -815,8 +815,8 @@ function finish(){const r=RUN.r,avg=RUN.scores.reduce((a,b)=>a+b,0)/RUN.scores.l
   let star=false;if(RUN.i===RUN.daily&&P.daily!==today()){P.daily=today();P.stars=(P.stars||0)+1;star=true}
   save();
   const pts1=points(),news=R.filter((x,j)=>!before[j]&&unlocked(j)).map(x=>x.variantOf?`✨ New variation: <b>${x.name}</b>`:`🍽️ New recipe: <b>${x.name}</b>`);if(trophy)news.unshift('🏆 <b>Challenge trophy!</b> +2 points');
-  OPTS.forEach(g=>g.o.forEach(o=>{const need=g.sw?(Array.isArray(o)?o[1]:0):(o[2]||0);if(need>pts0&&need<=pts1)news.push(`🎁 Unlocked: <b>${g.n}${g.sw?'':' · '+o[1]}</b>${g.sw?` <i style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;background:${o[0]}"></i>`:''}`)}));
-  if(pts1>=STICK&&pts0<STICK)news.push('🎁 Unlocked: <b>heart & star stickers</b> for decorating');
+  if(!KID())OPTS.forEach(g=>g.o.forEach(o=>{const need=g.sw?(Array.isArray(o)?o[1]:0):(o[2]||0);if(need>pts0&&need<=pts1)news.push(`🎁 Unlocked: <b>${g.n}${g.sw?'':' · '+o[1]}</b>${g.sw?` <i style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;background:${o[0]}"></i>`:''}`)}));
+  if(!KID()&&pts1>=STICK&&pts0<STICK)news.push('🎁 Unlocked: <b>heart & star stickers</b> for decorating');
   const nextI=R.findIndex((x,j)=>j>RUN.i&&unlocked(j)&&!cooked(x.id));
   if(r.birthday){SFX.bday();confetti();setTimeout(confetti,1400)}else{m>=1?SFX.fanfare():SFX.oops();if(m>=2)confetti()}
   const mess=m===0?`<g opacity=".75">${[...Array(9)].map((_,i)=>`<ellipse cx="${120+(i*61)%170}" cy="${160+(i*37)%110}" rx="${14+i%3*6}" ry="${9+i%2*5}" fill="#3a2418"/>`).join('')}</g>${[0,1,2].map(i=>`<path d="M${150+i*50} 120q-14-24 0-48t0-48" stroke="#8a8a8a" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/>`).join('')}`:'';
@@ -1196,7 +1196,7 @@ const GAMES={
    stage.onpointerdown=e=>{const p=pt(e);let best=-1,bd=40;xs.forEach((x,i)=>{const d=Math.hypot(p.x-x,p.y-74);if(!out[i]&&d<bd){bd=d;best=i}});if(best<0){SFX.miss();return}
      out[best]=performance.now();SFX.puff();if(out.every(Boolean)){SFX.good();setCoach('happy','Woohoo! I wished for more cooking with you!');setTimeout(end,500)}}})},
  /* place toppings */
- decorate(st,r){return new Promise(res=>{const tops=[...st.tops,...(points()>=STICK?['heart','star'].filter(k=>!st.tops.includes(k)):[])];let sel=tops[0];const placed=[],need=KID()?5:8;
+ decorate(st,r){return new Promise(res=>{const tops=[...st.tops,...(KID()||points()>=STICK?['heart','star'].filter(k=>!st.tops.includes(k)):[])];let sel=tops[0];const placed=[],need=KID()?5:8;
    setCoach('happy','Time to decorate! Pick a topping and tap the dish.');hint(`Add at least ${need} toppings`);
    const draw=()=>{stage.innerHTML=COUNTER+dishOf(r)+`<g filter="url(#ink2)">${placed.map(p=>TOP[p.k](p.x,p.y)).join('')}</g>`+`<text x="200" y="392" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#8a7466">${placed.length}/${need}</text>`};
    const bar=()=>ctl(tops.map(k=>`<button class="big ${k===sel?'':'alt'}" data-t="${k}" style="padding:0"><svg viewBox="-24 -24 48 48" width="40" height="40"><g filter="url(#ink2)">${TOP[k](0,0)}</g></svg></button>`).join('')+`<button class="big" id="dec-done" ${placed.length<need?'disabled style="opacity:.5"':''}>Done</button>`);
@@ -1368,7 +1368,7 @@ Object.assign(GAMES,{
    stage.onpointerdown=e=>{cap(e);down=true;blow(pt(e))};stage.onpointermove=e=>{if(down)blow(pt(e))};stage.onpointerup=stage.onpointercancel=()=>{down=false}})},
  /* decorate: drag toppings onto the dish; on sweet things, draw with piped icing and scatter sprinkles */
  kdecor(st,r){return new Promise(res=>{const run=RUN,need=KID()?5:8,sweet=st.pipe||st.tops.some(k=>['icing','sprinkle'].includes(k)),PIPE=['#ffffff','#ff9fc0','#9fd3ff','#fff09a','#c9b4f5','#6b3a24'];
-   const tools=[...st.tops.filter(k=>!sweet||!['icing','sprinkle'].includes(k)),...(sweet&&points()>=STICK?['heart','star'].filter(k=>!st.tops.includes(k)):[])].map(k=>({t:'top',k}));/* sugar stickers, icing and sprinkles only on sweet things */if(sweet)tools.push({t:'pipe'},{t:'spr'});
+   const tools=[...st.tops.filter(k=>!sweet||!['icing','sprinkle'].includes(k)),...(sweet&&(KID()||points()>=STICK)?['heart','star'].filter(k=>!st.tops.includes(k)):[])].map(k=>({t:'top',k}));/* sugar stickers, icing and sprinkles only on sweet things */if(sweet)tools.push({t:'pipe'},{t:'spr'});
    let sel=0,pc=0,drag=null,ghost=null,stroke=null;const placed=[];offStage();
    const inDish=(x,y)=>Math.hypot((x-200)/170,(y-215)/125)<=1;
    setCoach('happy',sweet?'Decorate time! Drag toppings on, or draw with icing and sprinkles.':'Decorate time! Drag the toppings onto the dish.');hint(`Add at least ${need} things`);
