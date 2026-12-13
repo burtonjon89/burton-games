@@ -86,8 +86,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2p
 .toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:8;background:#12306be6;color:#fff;border-radius:14px;padding:8px 14px;font-weight:800;font-size:15px;max-width:90%;text-align:center;pointer-events:none;animation:pop .2s}
 .brow{display:flex;gap:8px}
 .modes{display:flex;gap:6px}
-.modes button{flex:1;height:40px;border:0;border-radius:12px;background:#ffffff2e;color:#fff;font:800 13px/1 Nunito,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 -2px 0 #0003;position:relative;padding:0 4px}
-.modes button span{font-size:18px}
+.modes button{flex:1;height:40px;border:0;border-radius:12px;background:#ffffff2e;color:#fff;font:800 12px/1 Nunito,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 -2px 0 #0003;position:relative;padding:0 4px}
+.modes button span{font-size:17px}
+@media (max-width:380px){.modes button{font-size:0;gap:0}.modes button span{font-size:20px}}
 .modes button.lock{opacity:.55}
 .modes button i{position:absolute;top:-6px;right:-3px;background:#ff5a5a;color:#fff;border-radius:99px;font:800 11px Nunito;padding:1px 6px;border:2px solid #fff;font-style:normal}
 .pw{position:absolute;right:10px;bottom:12px;width:70px;height:70px;border-radius:50%;border:0;padding:5px;z-index:4;cursor:pointer;background:conic-gradient(#ffd23f calc(var(--p,0)*1turn),#0006 0);box-shadow:0 4px 10px #0005}
@@ -100,6 +101,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2p
 .placebar span{flex:1}
 .list{display:flex;flex-direction:column;gap:8px;margin:10px 0;text-align:left}
 .item{display:flex;align-items:center;gap:10px;background:#eef4ff;border-radius:14px;padding:8px 10px}
+.xpb{height:6px;border-radius:3px;background:#d3def0;margin:3px 0 1px;overflow:hidden}.xpb i{display:block;height:100%;background:#ffb81c}
 .item .ic{font-size:30px;width:44px;text-align:center;flex:none}
 .item canvas{width:48px;height:48px;flex:none;border-radius:12px;background:#dcecff}
 .item .tx{flex:1;font-size:14px;line-height:1.25}
@@ -159,7 +161,7 @@ html[data-theme=dark] .badges{background:#4a3a1a;color:#ffe08a}
     <div class="ov" id="ov" hidden><div class="card" id="card"></div></div>
   </div>
   <div class="bar" id="bar">
-    <div class="modes" id="modes"><button id="mArena"><span>🏟️</span>Arena</button><button id="mRaid"><span>🚨</span>Raid</button><button id="mHeroes"><span>🦸</span>Heroes</button><button id="mDef"><span>🛡️</span>Defend</button></div>
+    <div class="modes" id="modes"><button id="mArena"><span>🏟️</span>Arena</button><button id="mRaid"><span>🚨</span>Raid</button><button id="mHeroes"><span>🦸</span>Heroes</button><button id="mDef"><span>🛡️</span>Defend</button><button id="mDaily"><span>📅</span>Daily</button></div>
     <div class="brow">
     <button class="hero" id="heroB"><canvas id="av" width="92" height="92"></canvas><span><b>Captain Bolt</b><small id="heroTxt">Level 1 / 5</small></span><span class="up" id="heroUp" hidden>⬆</span></button>
     <button class="battle" id="goB"><b id="goTxt">▶ Stage 1</b><small id="goSub">Meadow Road</small></button>
@@ -180,9 +182,10 @@ let WHO='';try{WHO=localStorage.getItem('robo-rush-who')||''}catch(e){}
 const KIDS=()=>WHO==='kids';
 const KEY=()=>KIDS()?'robo-rush-kids':'robo-rush';
 const fresh=()=>({v:1,stage:1,hero:1,coins:40,wood:60,iron:30,b:{hq:1,camp:1,mill:1,mine:0,lab:0,bay:0},fog:{},got:{},mt:{mill:Date.now()-27e5,mine:Date.now()},runs:0,wins:0,daily:'',kills:0,
-  tr:{sh:0,bo:0,me:0},heroes:{sparky:0,nova:0,gizmo:0,blaze:0},duty:'',badges:0,res:{laser:0,gate:0,wall:0,turret:0,work:0,power:0,arena:0},wk:{wood:0,iron:0,fix:0},style:'classic',def:{},raid:1,arena:0,raidWins:0});
+  tr:{sh:0,bo:0,me:0},heroes:{sparky:0,nova:0,gizmo:0,blaze:0},duty:'',badges:0,res:{laser:0,gate:0,wall:0,turret:0,work:0,power:0,arena:0},wk:{wood:0,iron:0,fix:0},style:'classic',def:{},raid:1,arena:0,raidWins:0,
+  hxp:{},skins:{blue:1},skin:'blue',bossW:{},dch:'',dwins:0,trade:{d:'',n:0},lostD:'',lostB:0,found:0,xw:0});
 let S=fresh();
-function load(){S=fresh();try{const v=JSON.parse(localStorage.getItem(KEY())||'null');if(v&&v.v===1){const f=fresh();Object.assign(S,v);S.b=Object.assign(f.b,v.b);S.mt=Object.assign(f.mt,v.mt);S.fog=v.fog||{};S.got=v.got||{};S.def=v.def||{};['tr','heroes','res','wk'].forEach(k=>S[k]=Object.assign(f[k],v[k]||{}))}}catch(e){}}
+function load(){S=fresh();try{const v=JSON.parse(localStorage.getItem(KEY())||'null');if(v&&v.v===1){const f=fresh();Object.assign(S,v);S.b=Object.assign(f.b,v.b);S.mt=Object.assign(f.mt,v.mt);S.fog=v.fog||{};S.got=v.got||{};S.def=v.def||{};['tr','heroes','res','wk','hxp','skins','bossW','trade'].forEach(k=>S[k]=Object.assign(f[k],v[k]||{}))}}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(S))}catch(e){}};
 let MUTE=false;try{MUTE=localStorage.getItem('robo-rush-mute')==='1'}catch(e){}
 load();
@@ -366,9 +369,9 @@ const WTIP=['','🏜️ New world! Sand slows your squad, and some Junkbots hide
   '🏭 New world! Conveyor belts push your squad. Some Junkbots drop crates.','⛈️ New world! Lightning hits the glowing rings. Yellow Junkbots zap nearby robots.','🏰 New world! Cross the moat on the bridge that is down. Knights have shields to break.'];
 const STYPE={rescue:{e:'🔓',n:'Rescue stage',d:'Zap the cages to free trapped robots!'},chase:{e:'🚚',n:'Chase stage',d:'A Junkbot truck has stolen scrap. Zap it before it gets away!'},
   gauntlet:{e:'⚔️',n:'Gauntlet',d:'No gates, just wave after wave of Junkbots.'},gold:{e:'💰',n:'Gold rush',d:'A bonus stage full of coins. No boss!'}};
-function makeStage(s){
-  const K=KIDS(),r=rng(s*7919+(K?13:0)),E=[],gh=ghp(s),BS=isBossStage(s),w=worldOf(s),sp=SPEC[w];let pid=0;
-  const tr0=r(),type=BS||s<3||s%10===0?'':tr0<.08?'rescue':tr0<.16?'chase':tr0<.23?'gauntlet':tr0<.29?'gold':'';
+function makeStage(s,o){o=o||{};
+  const K=KIDS(),r=rng(o.seed||s*7919+(K?13:0)),E=[],gh=ghp(s),BS=o.xw?o.xw===XW:isBossStage(s),w=o.xw?5:worldOf(s),sp=SPEC[w];let pid=0;
+  const tr0=r(),type=BS||o.xw||o.plain||s<3||s%10===0?'':tr0<.08?'rescue':tr0<.16?'chase':tr0<.23?'gauntlet':tr0<.29?'gold':'';
   const L=Math.round(((BS?560:760)+35*Math.min(s,16))*(type==='gold'?.6:1));
   const add=o=>{E.push(o);return o};
   const gl=(x,y,big)=>{const o=add({k:'z',x:clamp(x,-45,45),y,hp:gh*(big?5:1),max:gh*(big?5:1),big,str:big?(K?2:4):1,hw:big?7:4.4,ph:r()*6,fl:0});
@@ -409,7 +412,7 @@ function makeStage(s){
   if(type==='chase'){const h=bh*7;add({k:'truck',x:0,y:110,hw:9,hp:h,max:h,fl:0,ph:r()*6})}
   if(type==='gold')return {E,L,boss:null,bosses:[],bo:null,type};
   if(type!=='gauntlet')gates(L-30);
-  const bo=bossOf(s),bhp=70*Math.pow(1.22,s-1)*(K?.5:1)*(BS?1.5:1),mk=(x,f)=>add({k:'boss',x,y:L+95,hp:bhp*f,max:bhp*f,hw:12,fl:0,ph:Math.random()*6,b:bo.b,n:bo.n,col:bo.col,dk:bo.dk,cd:2});
+  const bo=o.xw?(o.xw===XW?SNOWJ:BOSSES[5]):bossOf(s),bhp=70*Math.pow(1.22,s-1)*(K?.5:1)*(BS?1.5:1),mk=(x,f)=>add({k:'boss',x,y:L+95,hp:bhp*f,max:bhp*f,hw:12,fl:0,ph:Math.random()*6,b:bo.b,n:bo.n,col:bo.col,dk:bo.dk,cd:2});
   const bosses=bo.b==='twin'?[mk(-20,.6),mk(20,.6)]:bo.b==='dragon'?[0,1,2,3,4,5,6,7].map(i=>Object.assign(mk(0,i?.17:.3),{seg:i,hw:i?9:12})):[mk(0,1)];
   if(bo.b==='king'){bosses[0].hp*=1.3;bosses[0].max*=1.3}
   return {E,L,boss:bosses[0],bosses,bo,type}}
@@ -420,9 +423,9 @@ const FORM=[{x:0,y:0}];for(let i=1;i<120;i++){const a=i*2.39996,rr=3.1*Math.sqrt
 const DRAWORD=FORM.map((f,i)=>i).sort((a,b)=>FORM[a].y-FORM[b].y);
 const SHOW=70,sqR=n=>3.1*Math.sqrt(Math.min(Math.max(n,1),SHOW))+4;
 let R=null;
-function newRun(s){const st=makeStage(s),cap=bayCap(),tr={sh:0,bo:0,me:0};let room=cap;for(const k of ['sh','bo','me']){tr[k]=Math.min(S.tr[k],room);room-=tr[k]}
+function newRun(s,o){const st=makeStage(s,o),cap=bayCap(),tr={sh:0,bo:0,me:0};let room=cap;for(const k of ['sh','bo','me']){tr[k]=Math.min(S.tr[k],room);room-=tr[k]}
   const n=startN(S.b.camp)+trTotal(tr);
-  return {s,th:themeOf(s),E:st.E,L:st.L,boss:st.boss,bosses:st.bosses,bo:st.bo,type:st.type,w:worldOf(s),push:0,hop:0,intro:0,bonusC:0,won:false,d:0,n,sx:0,dmg:heroDmg(S.hero)*(1+.08*S.res.laser),rate:fireRate(S.b.lab),buffs:{},bul:[],cool:0,t:0,state:'ready',kills:0,loot:{w:0,i:0},saved:false,eat:0,bossSeen:false,P:[],F:[],shake:0,maxN:n,
+  return {s,th:o&&o.xw?XTH:themeOf(s),xw:o&&o.xw||0,E:st.E,L:st.L,boss:st.boss,bosses:st.bosses,bo:st.bo,type:st.type,w:o&&o.xw?5:worldOf(s),push:0,hop:0,intro:0,bonusC:0,won:false,d:0,n,sx:0,dmg:heroDmg(S.hero)*(1+.08*S.res.laser),rate:fireRate(S.b.lab),buffs:{},bul:[],cool:0,t:0,state:'ready',kills:0,loot:{w:0,i:0},saved:false,eat:0,bossSeen:false,P:[],F:[],shake:0,maxN:n,
     tr,tr0:Object.assign({},tr),shp:tr.sh*2,lost:0,rk:[],rkT:1,mdT:4,zl:[],zoom:0,pw:0}}
 /* trained robots are part of the squad count; if the squad shrinks below them, they go too */
 function fitTr(R){let over=trTotal(R.tr)-R.n;for(const k of ['bo','me','sh']){const d=Math.min(Math.max(0,over),R.tr[k]);R.tr[k]-=d;over-=d}R.shp=Math.min(R.shp,R.tr.sh*2)}
@@ -460,6 +463,7 @@ function confetti(R){const cols=['#ff5a8a','#ffd23f','#3aa0ff','#3ac569','#b48cf
 function stepRun(R,dt,bot){
   if(R.state!=='play')return;
   if(R.intro>0){R.intro-=dt;dt*=.4}
+  if(R.spd)dt*=R.spd;
   R.t+=dt;for(const k in R.buffs){R.buffs[k]-=dt;if(R.buffs[k]<=0)delete R.buffs[k]}
   if(R.zoom>0)R.zoom-=dt;
   if(bot)bot(R,dt);
@@ -497,6 +501,7 @@ function stepRun(R,dt,bot){
       if(e.b==='dragon'&&e.seg)continue;
       e.cd-=dt;if(e.cd<=0){const mini=!isBossStage(R.s),h=ghp(R.s);
         if(e.b==='frost'){e.cd=K?4.4:3.2;const gap=Math.floor(Math.random()*4);[-37.5,-12.5,12.5,37.5].forEach((x,j)=>{if(j!==gap)R.E.push({k:'ice',x,y:e.y-10,hw:11.5,hp:h*3,max:h*3,fl:0})});tone(1400,900,.2,'sine',.04)}
+        else if(e.b==='snowj'){e.n=(e.n||0)+1;if(e.n%2){e.cd=K?4:3;const gap=Math.floor(Math.random()*4);[-37.5,-12.5,12.5,37.5].forEach((x,j)=>{if(j!==gap)R.E.push({k:'ice',x,y:e.y-10,hw:11.5,hp:h*3,max:h*3,fl:0})})}else{e.cd=K?2.4:1.6;for(let j=0;j<(K?1:2);j++)R.E.push({k:'cog',snow:1,x:e.x+(j?12:-12),y:e.y-8,vx:clamp((R.sx-e.x)*.6,-22,22)+(j?6:-6),hp:h*1.6,max:h*1.6,hw:3.8,fl:0})}tone(1400,900,.2,'sine',.04)}
         else if(e.b==='lava'){e.cd=K?3:2.2;R.E.push({k:'pud',x:clamp(R.sx+(Math.random()-.5)*30,-40,40),y:e.y-8,hw:8,fl:0});hiss(.2,.04,600)}
         else if(e.b==='belt'){e.cd=K?3.6:2.6;R.push=(R.sx>0?-1:1)*(Math.random()<.7?1:-1)*(K?34:50);R.E.push({k:'cog',x:e.x,y:e.y-8,vx:clamp((R.sx-e.x)*.6,-22,22),hp:h*1.6,max:h*1.6,hw:3.6,fl:0});R.shake=.2;tone(120,60,.2,'square',.05)}
         else if(e.b==='storm'){e.cd=K?3:2.1;for(let j=0;j<(K?1:2);j++)R.E.push({k:'mark',boss:1,x:clamp(R.sx+(Math.random()-.5)*(j?50:16),-42,42),y:R.d+2,hw:9,t:0,warn:K?1.6:1.2,fl:0})}
@@ -623,7 +628,7 @@ function hat(c,x,y,s,kind){if(kind==='santa'){c.fillStyle='#e63946';c.beginPath(
 /* a squad robot, seen from behind as it rolls up the road */
 function buddy(c,x,y,s,lead,t,kind){const b=Math.sin(t)*s*.05;y+=b;
   c.fillStyle='#0002';ell(c,x,y+s*.48-b,s*.38,s*.12);c.fill();
-  const tk=kind&&TROOP[kind],main=lead?'#ff8a1f':tk?tk.col:'#3a8dde',dark=lead?'#c45f00':tk?tk.dk:'#2463a8';
+  const sk=S.skins&&S.skins[S.skin]&&SKINS[S.skin]||SKINS.blue,tk=kind&&TROOP[kind],main=lead?'#ff8a1f':tk?tk.col:sk.col,dark=lead?'#c45f00':tk?tk.dk:sk.dk;
   // wheels
   c.fillStyle='#39404f';rr(c,x-s*.34,y+s*.3,s*.18,s*.2,s*.06);c.fill();rr(c,x+s*.16,y+s*.3,s*.18,s*.2,s*.06);c.fill();
   c.fillStyle='#6b7488';c.fillRect(x-s*.31,y+s*.33+(t*3%1)*s*.1,s*.12,s*.03);c.fillRect(x+s*.19,y+s*.33+(t*3%1)*s*.1,s*.12,s*.03);
@@ -646,7 +651,7 @@ function buddy(c,x,y,s,lead,t,kind){const b=Math.sin(t)*s*.05;y+=b;
   if(kind==='sh'){c.fillStyle='#bff5d2';c.strokeStyle=dark;c.lineWidth=s*.04;c.beginPath();c.moveTo(x-s*.42,y-s*.06);c.lineTo(x-s*.24,y-s*.1);c.lineTo(x-s*.24,y+s*.2);c.quadraticCurveTo(x-s*.33,y+s*.32,x-s*.42,y+s*.2);c.closePath();c.fill();c.stroke()}
   else if(kind==='bo'){c.fillStyle='#ffd23f';rr(c,x-s*.42,y-s*.3,s*.14,s*.36,s*.06);c.fill();c.fillStyle=dark;c.beginPath();c.moveTo(x-s*.42,y-s*.3);c.lineTo(x-s*.35,y-s*.44);c.lineTo(x-s*.28,y-s*.3);c.fill()}
   else if(kind==='me'){c.fillStyle='#ff4d6a';c.fillRect(x-s*.04,y+s*.02,s*.08,s*.22);c.fillRect(x-s*.11,y+s*.09,s*.22,s*.08)}
-  if(HAT)hat(c,x-s*.04,y-s*.36,s*.62,HAT);
+  if(!lead&&!tk&&sk.top)topper(c,sk.top,x,y-s*.4,s*1.3,t);else if(HAT)hat(c,x-s*.04,y-s*.36,s*.62,HAT);
   if(lead){c.fillStyle=dark;c.font=`800 ${s*.24}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillText('★',x,y-s*.2)}}
 /* a Junkbot: a clanky, wobbly bucket of spare parts with mismatched eyes. Zapped, it falls apart into gears. */
 function gloomie(c,x,y,s,t,fl,big,boss,bc){const w=Math.sin(t*3)*s*.04,lean=Math.sin(t*2.2)*.07;
@@ -815,6 +820,7 @@ function drawRun(R,now){const c=cx,t=now/1000,U=W/112,Y0=H*.8,th=R.th;
     else if(e.k==='g')gate(c,x,y,e.hw*2*U,8*U,e);
     else if(e.k==='boss'&&e.b==='dragon')dragonBit(c,e,x,y,U,t);
     else if(e.k==='boss'){const sz=(e.b==='twin'?24:e.b==='king'?36:32)*U*(isBossStage(R.s)?1:.85);glow(c,x,y+4*U,sz*.95,e.col||'#ff5a5a',.35+.1*Math.sin(t*3));gloomie(c,x,y,sz,t*.7+e.ph,e.fl,false,true,e);bossHat(c,e.b,x,y,sz,t)}
+    else if(e.k==='cog'&&e.snow){c.fillStyle=e.fl>0?'#fff':'#f4f8ff';c.strokeStyle='#9fc0dd';c.lineWidth=U*.6;ell(c,x,y,4.2*U,4.2*U);c.fill();c.stroke();c.fillStyle='#dbe8f5';ell(c,x+1.2*U,y+1.2*U,1.6*U,1.2*U);c.fill()}
     else if(e.k==='cog'){gear(c,x,y,4*U,e.a||0,e.fl>0?'#fff':'#8f98a8');c.fillStyle='#ff5a5a';ell(c,x,y,1.2*U,1.2*U);c.fill()}
     else if(e.k==='pad'){c.fillStyle='#ffb81c';rr(c,x-e.hw*U,y-4*U,e.hw*2*U,8*U,2*U);c.fill();c.fillStyle='#fff';for(let j=0;j<3;j++){const yy=y+(2-j*2.6)*U;c.beginPath();c.moveTo(x-5*U,yy+1.5*U);c.lineTo(x,yy-1.5*U);c.lineTo(x+5*U,yy+1.5*U);c.lineTo(x+5*U,yy+2.8*U);c.lineTo(x,yy-.2*U);c.lineTo(x-5*U,yy+2.8*U);c.fill()}}
     else if(e.k==='wave'){const g1=X(e.gap-e.gw/2),g2=X(e.gap+e.gw/2),h=5*U;c.fillStyle='#ff7a3acc';c.fillRect(X(-50),y-h/2,g1-X(-50),h);c.fillRect(g2,y-h/2,X(50)-g2,h);c.fillStyle='#ffd23f';c.fillRect(X(-50),y-h*.15,g1-X(-50),h*.3);c.fillRect(g2,y-h*.15,X(50)-g2,h*.3);
@@ -956,6 +962,7 @@ function drawCamp(now,Q){const c=cx,t=now/1000,{T,ox,oy}=layout(),ST=campStyle()
     if(!bBlock(k)){const b=Math.sin(t*5)*2;c.fillStyle='#3ac569';c.strokeStyle='#fff';c.lineWidth=1.5;ell(c,px-T*.34,py-T*.3+b,T*.12,T*.12);c.fill();c.stroke();c.fillStyle='#fff';c.font=`800 ${T*.16}px Nunito`;c.fillText('⬆',px-T*.34,py-T*.3+b+1)}
     if((k==='mill'||k==='mine')&&stored(k)>=1){const n=stored(k),full=n>=RATE[k](l)*4,by=py-T*.5+Math.sin(t*3)*2,txt=(k==='mill'?'🪵':'🔩')+fmt(n);c.font=`800 ${T*.17}px Nunito`;const w=c.measureText(txt).width+12;
       c.fillStyle=full?'#ffe066':'#fff';c.strokeStyle='#3aa0ff';c.lineWidth=2;rr(c,px-w/2,by-T*.13,w,T*.26,T*.13);c.fill();c.stroke();c.fillStyle=INK;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,px,by+1)}}
+  if(!Q)drawVisitors(c,t);
   // daily gift
   if(S.daily!==dayKey()){const g=giftBox(),b=Math.sin(t*4)*3;c.font=`${g.s*.8}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';ell(c,g.x,g.y+b,g.s*.62,g.s*.62);c.fill();c.strokeStyle='#ffb81c';c.lineWidth=3;c.stroke();c.fillText('🎁',g.x,g.y+b+2);
     c.font="800 11px Nunito";c.fillStyle=INK;rr(c,g.x-22,g.y+g.s*.5,44,16,8);c.fillStyle='#ffb81c';c.fill();c.fillStyle='#fff';c.fillText('Daily',g.x,g.y+g.s*.5+8.5)}
@@ -1049,7 +1056,8 @@ const AMAPS=[{n:'Rusty Field',th:0,ic:'🌱',fx:'barrel',tip:'Touch an oil barre
  {n:'Thunder Peak',th:8,ic:'⛈️',fx:'storm',tip:'Lightning hits the glowing rings. Lure Junkbots in!',boss:{n:'Storm Shaker',b:'storm',col:'#8a7dff',dk:'#433aa8'}},
  {n:'Junk King’s Keep',th:9,ic:'👑',fx:'king',tip:'Watch out for Junk Throwers, and the Junk King!',boss:{n:'Junk King',b:'king',col:'#f2b632',dk:'#9c6a10'}}];
 AMAPS.push({n:'Endless',th:9,ic:'♾️',fx:'endless',tip:'How long can you last? A boss comes every 2½ minutes.'});
-const ENDLESS=10;
+const ENDLESS=10,XA=11;
+AMAPS.push({n:'Santa’s Workshop',th:'x',ic:'🎄',fx:'ice',tip:'Slippy ice and a grumpy snow boss!',boss:{n:'Grumpy Snow-Junker',b:'snowj',col:'#f2f6ff',dk:'#8fb3d4'}});
 const aBossOf=m=>AMAPS[m].boss||Object.assign({},BOSSES[1+m%4],{n:'Arena boss'});
 const safe0=A=>A.inv<=0&&A.shield<=0&&!(A.bub>0);
 /* map things placed by a hash of the ground grid, the same every visit */
@@ -1075,7 +1083,7 @@ const BELT=46,BELTH=13;
 const beltAt=y=>{const j=Math.floor(y/BELT);return wrap(y,BELT)<BELTH?(j%2?-1:1):0};
 function newArena(m){const K=KIDS(),max=K?160:100;if(m===ENDLESS)return Object.assign(newArena0(m,K,max),{dur:1e9});return newArena0(m,K,max)}
 function newArena0(m,K,max){
-  return {m,fx:AMAPS[m].fx||'',bo:aBossOf(m),HZ:[],ST:[],stT:4,vx:0,vy:0,shake:0,throwT:0,th:THEMES[AMAPS[m].th],t:0,x:0,y:0,hp:max,lvl:1,xp:0,need:6,w:{laser:1},p:{},evo:{},E:[],B:[],EB:[],RK:[],G:[],P:[],F:[],zl:[],cd:{laser:.3,saw:0,zap:0,rocket:1,wrench:0,bubble:0},WR:[],bub:0,dash:0,mk:m===ENDLESS?2:m,nextBoss:150,best:0,stormT:30,kills:0,boss:null,state:'ready',inv:0,spT:0,eliteT:40,dur:K?120:180,face:1,pw:0,shield:0,coins:0,reboots:0,mx:0,my:0}}
+  return {m,fx:AMAPS[m].fx||'',bo:aBossOf(m),HZ:[],ST:[],stT:4,vx:0,vy:0,shake:0,throwT:0,th:AMAPS[m].th==='x'?XTH:THEMES[AMAPS[m].th],t:0,x:0,y:0,hp:max,lvl:1,xp:0,need:6,w:{laser:1},p:{},evo:{},E:[],B:[],EB:[],RK:[],G:[],P:[],F:[],zl:[],cd:{laser:.3,saw:0,zap:0,rocket:1,wrench:0,bubble:0},WR:[],bub:0,dash:0,mk:m===ENDLESS?2:m,nextBoss:150,best:0,stormT:30,kills:0,boss:null,state:'ready',inv:0,spT:0,eliteT:40,dur:K?120:180,face:1,pw:0,shield:0,coins:0,reboots:0,mx:0,my:0}}
 const aDm=A=>heroDmg(S.hero)*(1+.12*(A.p.cell||0))*(1+.08*S.res.laser);
 const aRate=A=>1/(1+.1*(A.p.oil||0));
 const aSpd=A=>30*(1+.1*(A.p.wheels||0));
@@ -1179,6 +1187,7 @@ function bossAttack(A,e,ux,uy,K){const b=A.bo.b,ring=(n,sp,off)=>{for(let j=0;j<
     aim=(n,sp,gap)=>{const a0=Math.atan2(uy,ux);for(let j=0;j<n;j++){const a=a0+(j-(n-1)/2)*gap;A.EB.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0})}};
   e.n=(e.n||0)+1;tone(500,200,.2,'square',.04);
   if(b==='frost'){ring(K?10:14,17,e.n*.3)}
+  else if(b==='snowj'){if(e.n%2)ring(K?10:14,17,e.n*.3);else aim(K?3:5,26,.2)}
   else if(b==='lava'){ring(8,22,e.n*.4);A.HZ.push({x:e.x,y:e.y,r:K?6:8,t:0,life:K?6:9})}
   else if(b==='belt'){aim(K?3:5,30,.22);if(e.n%2===0)ring(8,20)}
   else if(b==='storm'){ring(6,22);for(let j=0;j<(K?2:4);j++)strike(A,A.x+(Math.random()-.5)*40,A.y+(Math.random()-.5)*40,1.2)}
@@ -1294,7 +1303,9 @@ function lavaPool(c,x,y,r,t,a){if(r<=0)return;c.globalAlpha=a;c.fillStyle='#2a1a
   for(let i=0;i<3;i++){const p=(t*.8+i/3)%1;c.fillStyle='#ffe07a';ell(c,x+Math.cos(i*2.1)*r*.45,y+Math.sin(i*2.1)*r*.3,r*.12*(1-p)+.5,r*.1*(1-p)+.5);c.fill()}c.globalAlpha=1}
 /* the new Arena bosses each wear something of their own */
 function bossHat(c,b,x,y,s,t){c.save();c.translate(x,y);c.rotate(Math.sin(t*.8*2.2)*.07);
-  if(b==='frost'){c.fillStyle='#e8f6ff';for(let i=0;i<5;i++){const k=-s*.3+i*s*.15;c.beginPath();c.moveTo(k-s*.05,-s*.33);c.lineTo(k,-s*(.5+(i%2)*.1));c.lineTo(k+s*.05,-s*.33);c.fill()}}
+  if(b==='snowj'){c.fillStyle='#e63946';c.beginPath();c.moveTo(-s*.3,-s*.32);c.quadraticCurveTo(s*.05,-s*.95,s*.42,-s*.55);c.lineTo(s*.3,-s*.32);c.closePath();c.fill();c.fillStyle='#fff';rr(c,-s*.34,-s*.38,s*.68,s*.1,s*.05);c.fill();ell(c,s*.44,-s*.55,s*.08,s*.08);c.fill();
+    c.fillStyle='#ff8a1f';c.beginPath();c.moveTo(-s*.02,-s*.02);c.lineTo(s*.22,s*.02);c.lineTo(-s*.02,s*.06);c.fill();c.strokeStyle='#e63946';c.lineWidth=s*.08;c.beginPath();c.moveTo(-s*.3,s*.22);c.quadraticCurveTo(0,s*.3,s*.3,s*.22);c.stroke()}
+  else if(b==='frost'){c.fillStyle='#e8f6ff';for(let i=0;i<5;i++){const k=-s*.3+i*s*.15;c.beginPath();c.moveTo(k-s*.05,-s*.33);c.lineTo(k,-s*(.5+(i%2)*.1));c.lineTo(k+s*.05,-s*.33);c.fill()}}
   else if(b==='lava'){for(let i=0;i<3;i++){const fx=-s*.2+i*s*.2,h=s*(.18+.06*Math.sin(t*9+i*2));c.fillStyle='#ff8a1f';c.beginPath();c.moveTo(fx-s*.08,-s*.33);c.quadraticCurveTo(fx,-s*.33-h*1.6,fx+s*.08,-s*.33);c.fill();c.fillStyle='#ffe36b';c.beginPath();c.moveTo(fx-s*.04,-s*.33);c.quadraticCurveTo(fx,-s*.33-h,fx+s*.04,-s*.33);c.fill()}}
   else if(b==='belt'){gear(c,-s*.42,-s*.38,s*.13,t*3,'#b9c2cf');gear(c,s*.42,-s*.4,s*.1,-t*4,'#ffb81c');c.fillStyle='#ffb81c';c.fillRect(-s*.3,-s*.36,s*.6,s*.06);c.fillStyle='#24304a';for(let i=0;i<5;i++)c.fillRect(-s*.28+i*s*.12,-s*.36,s*.05,s*.06)}
   else if(b==='storm'){c.strokeStyle='#5a5f6b';c.lineWidth=s*.04;c.beginPath();c.moveTo(-s*.2,-s*.33);c.lineTo(-s*.2,-s*.62);c.stroke();c.fillStyle='#fff36b';c.beginPath();c.moveTo(-s*.14,-s*.78);c.lineTo(-s*.26,-s*.62);c.lineTo(-s*.18,-s*.62);c.lineTo(-s*.24,-s*.5);c.lineTo(-s*.1,-s*.68);c.lineTo(-s*.18,-s*.68);c.closePath();c.fill();
@@ -1347,8 +1358,97 @@ function openFog(x,y){const r=ring(x,y),need=fogHQ(r),c=fogCost(r);
     const k=bAt(x,y);if(k)setTimeout(()=>toast(`You found a spot for the ${BLD[k].n}! Tap it to build.`,3000),400)}}
 function collect(k,quiet){const n=stored(k);if(n<1)return 0;S[k==='mill'?'wood':'iron']+=n;S.mt[k]=Date.now();save();hud();
   if(!quiet){const {T,ox,oy}=layout(),[x,y]=BLD[k].cell;fly.push({txt:(k==='mill'?'🪵 +':'🔩 +')+n,x:ox+x*T+T/2,y:oy+y*T,t0:performance.now()});bump(k==='mill'?'pW':'pI');SFX.coin()}return n}
+/* ---------- squad skins: earned by beating each kind of boss ---------- */
+const SKINS={blue:{n:'Classic Blue',col:'#3a8dde',dk:'#2463a8',how:'Your first squad'},
+ grape:{n:'Grape Gang',col:'#9a6dd8',dk:'#5e3c94',top:'bow',by:'eat'},stomp:{n:'Brick Red',col:'#d95a3a',dk:'#8f2e17',top:'cap',by:'stomp'},
+ teal:{n:'Teal Team',col:'#2fa7a0',dk:'#1b6b66',top:'gear',by:'cogs'},bubble:{n:'Bubblegum',col:'#ff7ab6',dk:'#a83a6e',top:'bow',by:'twin'},
+ magnet:{n:'Magnet Crew',col:'#e84a4a',dk:'#9c2020',top:'horns',by:'magnet'},frost:{n:'Frosty',col:'#9fd8ff',dk:'#3a7fae',top:'beanie',by:'frost'},
+ lava:{n:'Hot Rods',col:'#ff8a1f',dk:'#a8461a',top:'flame',by:'lava'},belt:{n:'Hard Hats',col:'#e0a93a',dk:'#8a5f12',top:'helmet',by:'belt'},
+ storm:{n:'Storm Squad',col:'#8a7dff',dk:'#433aa8',top:'bolt',by:'storm'},king:{n:'Royal Guard',col:'#f2b632',dk:'#9c6a10',top:'crown',by:'king'},
+ dragon:{n:'Dragon Scales',col:'#5fbf8a',dk:'#2a7a52',top:'horns',by:'dragon'},snowj:{n:'Candy Canes',col:'#f4f6fb',dk:'#e63946',top:'santa',by:'snowj'}};
+function syncSkins(){for(let s0=1;s0<S.stage;s0++){const b=bossOf(s0);if(b)S.bossW[b.b]=1}for(let m=5;m<Math.min(10,S.arena);m++)S.bossW[AMAPS[m].boss.b]=1;
+  const got=[];for(const k in SKINS){const sk=SKINS[k];if(sk.by&&S.bossW[sk.by]&&!S.skins[k]){S.skins[k]=1;got.push(sk.n)}}return got}
+function topper(c,k,x,y,s,t){c.save();
+  if(k==='bow'){c.fillStyle='#ff4d8d';c.beginPath();c.moveTo(x,y);c.lineTo(x-s*.18,y-s*.1);c.lineTo(x-s*.18,y+s*.06);c.closePath();c.moveTo(x,y);c.lineTo(x+s*.18,y-s*.1);c.lineTo(x+s*.18,y+s*.06);c.closePath();c.fill();ell(c,x,y-s*.02,s*.05,s*.05);c.fill()}
+  else if(k==='cap'){c.fillStyle='#24304a';c.beginPath();c.arc(x,y+s*.02,s*.2,Math.PI,0);c.fill();c.fillRect(x,y-s*.01,s*.3,s*.05)}
+  else if(k==='gear')gear(c,x,y-s*.06,s*.12,t*.3,'#ffd23f');
+  else if(k==='horns'){c.fillStyle='#fff3e0';[-1,1].forEach(d=>{c.beginPath();c.moveTo(x+d*s*.12,y);c.quadraticCurveTo(x+d*s*.28,y-s*.08,x+d*s*.24,y-s*.24);c.lineTo(x+d*s*.06,y);c.fill()})}
+  else if(k==='beanie'){c.fillStyle='#e63946';c.beginPath();c.arc(x,y+s*.03,s*.21,Math.PI,0);c.fill();c.fillStyle='#fff';c.fillRect(x-s*.22,y,s*.44,s*.06);ell(c,x,y-s*.2,s*.06,s*.06);c.fill()}
+  else if(k==='flame'){c.fillStyle='#ff8a1f';c.beginPath();c.moveTo(x-s*.12,y);c.quadraticCurveTo(x,y-s*(.34+.05*Math.sin(t)),x+s*.12,y);c.fill();c.fillStyle='#ffe36b';c.beginPath();c.moveTo(x-s*.06,y);c.quadraticCurveTo(x,y-s*.18,x+s*.06,y);c.fill()}
+  else if(k==='helmet'){c.fillStyle='#ffd23f';c.beginPath();c.arc(x,y+s*.03,s*.22,Math.PI,0);c.fill();c.fillRect(x-s*.27,y,s*.54,s*.05);c.fillStyle='#c99a00';c.fillRect(x-s*.03,y-s*.18,s*.06,s*.18)}
+  else if(k==='bolt'){c.fillStyle='#fff36b';c.beginPath();c.moveTo(x+s*.04,y-s*.3);c.lineTo(x-s*.08,y-s*.1);c.lineTo(x,y-s*.1);c.lineTo(x-s*.05,y+s*.02);c.lineTo(x+s*.1,y-s*.16);c.lineTo(x+s*.02,y-s*.16);c.closePath();c.fill()}
+  else if(k==='crown'){c.fillStyle='#ffd23f';c.beginPath();c.moveTo(x-s*.18,y+s*.02);c.lineTo(x-s*.18,y-s*.14);c.lineTo(x-s*.09,y-s*.06);c.lineTo(x,y-s*.18);c.lineTo(x+s*.09,y-s*.06);c.lineTo(x+s*.18,y-s*.14);c.lineTo(x+s*.18,y+s*.02);c.closePath();c.fill()}
+  else if(k==='santa')hat(c,x,y+s*.04,s*.6,'santa');
+  c.restore()}
+function openSkins(){const got=syncSkins();save();const rows=Object.keys(SKINS).filter(k=>k!=='snowj'||XMAS||S.skins.snowj).map(k=>{const sk=SKINS[k],has=S.skins[k],bo=sk.by&&(BOSSES.find(b=>b.b===sk.by)||{n:'the Grumpy Snow-Junker'});
+    return `<div class="item ${has?'':'off'}"><canvas width="96" height="96" data-sk="${k}"></canvas><div class="tx"><b>${sk.n}</b><small>${has?(S.skin===k?'✓ Your squad':'Unlocked'):`🔒 Beat ${bo.n}`}</small></div>${has&&S.skin!==k?`<button class="btn go small" data-pick="${k}">Use</button>`:''}</div>`}).join('');
+  card(`<h2>🎨 Squad skins</h2><p style="font-size:14px">Beat a new kind of boss to unlock a new look for your squad. ${Object.keys(S.skins).length} of ${Object.keys(SKINS).length-(XMAS?0:1)} unlocked.</p><div class="list">${rows}</div><div class="row"><button class="btn ok" id="xB">Done</button></div>`);
+  document.querySelectorAll('[data-sk]').forEach(cv=>{const c=cv.getContext('2d'),k=cv.dataset.sk,o=S.skin;S.skin=k;c.clearRect(0,0,96,96);buddy(c,48,54,58,false,1,'');S.skin=o});
+  $('xB').onclick=closeCard;document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.skin=b.dataset.pick;save();SFX.buff();openSkins()})}
+
+/* ---------- hero helpers level up as you use them; level 5 adds a super power ---------- */
+const HMAX=10,hNeed=l=>3+2*l;
+const HSUP={sparky:'Double Zap: Chain Zap strikes twice',nova:'Blast Field: the field also knocks out nearby Junkbots',gizmo:'Turbo Fix: also gives rapid fire',blaze:'Mega Rockets: also powers up your lasers'};
+function heroXp(n){const k=S.duty;if(!k||!hLvl(k))return '';S.hxp[k]=(S.hxp[k]||0)+n;let up='';while(hLvl(k)<HMAX&&S.hxp[k]>=hNeed(hLvl(k))){S.hxp[k]-=hNeed(hLvl(k));S.heroes[k]++;up=`${HEROES[k].n} reached level ${hLvl(k)}!${hLvl(k)===5?' New power: '+HSUP[k].split(':')[0]+'!':''}`}save();return up}
+
+/* ---------- daily challenge: one special stage a day with a twist ---------- */
+const DTW=[{k:'double',e:'👯',n:'Double Trouble',d:'Twice as many Junkbots!'},{k:'boom',e:'💥',n:'Boom Squad',d:'Your whole squad are Boombots with rockets.'},{k:'nogates',e:'🚧',n:'No Gates',d:'No gates at all. Keep your robots safe!'},
+  {k:'giant',e:'🦖',n:'Giant Junk',d:'Fewer Junkbots, but every one is big.'},{k:'speedy',e:'💨',n:'Turbo Road',d:'Everything moves faster!'},{k:'barrels',e:'🛢️',n:'Barrel Bonanza',d:'Barrels everywhere, full of power-ups.'}];
+const dayNum=()=>{const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
+const dailyTw=()=>DTW[hsh(dayNum(),77)%DTW.length];
+const dailyStage=()=>Math.max(3,S.stage-3+(hsh(dayNum(),3)%3));
+function twist(R,k){const E=R.E;R.daily=k;R.tr={sh:0,bo:0,me:0};R.tr0={sh:0,bo:0,me:0};R.shp=0;R.n=startN(S.b.camp)+4;
+    if(k==='double')E.filter(e=>e.k==='z'&&Math.random()<.6).forEach(e=>E.push(Object.assign({},e,{x:clamp(e.x+(Math.random()<.5?-5:5),-45,45),y:e.y+3,hp:e.hp*.6,max:e.max*.6,str:1})));
+    else if(k==='boom'){R.n+=6;R.tr.bo=R.n}
+    else if(k==='nogates'){let first=null;R.E=E.filter(e=>{if(e.k!=='g')return true;if(first==null)first=e.pair;return e.pair===first});R.n+=10}
+    else if(k==='giant'){let i=0;R.E=E.filter(e=>e.k!=='z'||i++%3===0);R.E.forEach(e=>{if(e.k==='z'&&!e.big){e.big=true;e.hp*=5;e.max*=5;e.hw=7;e.str=KIDS()?2:4}})}
+    else if(k==='speedy')R.spd=1.35;
+    else if(k==='barrels'){const bl=['rapid','power','shield','buddies','wood','iron'];const h=5*Math.pow(1.16,R.s-1);for(let y=90;y<R.L-60;y+=55)E.push({k:'b',x:(Math.random()-.5)*70,y,hp:h,max:h,hw:5.5,buff:bl[Math.floor(Math.random()*bl.length)],fl:0})}
+  R.maxN=R.n}
+function startDaily(xw){AC();const tw=dailyTw();R=newRun(xw?xStage(xw):dailyStage(),{seed:xw?xw*1301:dayNum()*7717,xw,plain:1});if(!xw)twist(R,tw.k);
+  setMode('run');$('stTxt').textContent=xw?`🎄 Workshop ${xw}`:`📅 Daily`;
+  card(`<div class="em">${xw?'🎄':tw.e}</div><h2>${xw?`Santa’s Workshop ${xw}`:tw.n}</h2><p>${xw?'The Grumpy Snow-Junker has taken over the toy factory! Zap through and save Christmas.':tw.d}</p><p class="why">${xw?'❄️ Icy floors and rolling snowballs.':`Stage ${R.s} · ${S.dch===dayKey()?'Already won today, just for fun':'Win for today’s 🎁 bonus chest!'}`}</p>
+   <div class="row"><button class="btn go" id="goR">▶ Go!</button><button class="btn alt" id="bkR">🏕️ Camp</button></div>`);
+  $('goR').onclick=()=>{closeCard();R.state='play'};$('bkR').onclick=()=>{closeCard();R=null;setMode('camp')}}
+function endDaily(){const won=R.state==='won',xw=R.xw,s=R.s,first=won&&(xw?xw>S.xw:S.dch!==dayKey());const rw=rewards(R);let extra='';
+  if(won&&first){if(xw){S.xw=xw;if(xw===XW){S.bossW.snowj=1}}else{S.dch=dayKey();S.dwins++}rw.c=Math.round(rw.c*2);rw.w=Math.round(rw.w*2);rw.i=Math.round(rw.i*2);S.badges++;extra='<span>🏅 +1</span>'}
+  S.coins+=rw.c;S.wood+=rw.w;S.iron+=rw.i;S.kills+=R.kills;const hu=heroXp(won?3:1),sk=syncSkins();save();(won?SFX.win:SFX.lose)();
+  window.GRStats&&GRStats.round({score:s,won,label:xw?`Workshop ${xw}`:'Daily challenge'});
+  card(`<div class="em">${won?(first?'🎁':'🏆'):'🪫'}</div><h2>${won?(first?(xw?`Workshop ${xw} saved!`:'Bonus chest!'):'Nice one!'):'Out of battery!'}</h2><p>${R.kills} Junkbots zapped.${won&&first&&!xw?' Come back tomorrow for a new challenge.':''}</p>
+   <div class="cost"><span>🪙 +${rw.c}</span><span>🪵 +${rw.w}</span><span>🔩 +${rw.i}</span>${extra}</div>${hu?`<p><b>🦸 ${hu}</b></p>`:''}${sk.length?`<p><b>🎨 New squad skin: ${sk.join(', ')}!</b></p>`:''}
+   <div class="row"><button class="btn ok" id="cp">🏕️ Scrapyard</button></div>`);$('cp').onclick=()=>{closeCard();R=null;setMode('camp');hud()};hud()}
+/* ---------- Christmas: Santa's Workshop stages, only from 1 Dec to 6 Jan ---------- */
+const XW=5,XTH={n:'Santa’s Workshop',g1:'#f4f8ff',g2:'#e6eef9',road:'#d8e9f7',edge:'#e63946',deco:'xtree',floor:'ice',amb:'snow',sky:'#ffe3ec'};
+const xStage=w=>Math.max(2,Math.round(S.stage*.6))+w*2;
+const SNOWJ={n:'Grumpy Snow-Junker',b:'snowj',col:'#f2f6ff',dk:'#8fb3d4',tip:'It throws snowballs and builds ice walls. Zap away!'};
+function openDaily(){const tw=dailyTw(),done=S.dch===dayKey();
+  const xrows=XMAS?`<h3 style="margin:14px 0 4px">🎄 Santa’s Workshop</h3><p style="font-size:13px">Christmas only! Beat all ${XW} to face the Grumpy Snow-Junker and unlock the Candy Canes skin.</p><div class="list">${Array.from({length:XW},(_,i)=>{const w=i+1,open=w<=S.xw+1,dn=w<=S.xw;
+    return `<div class="item ${open?'':'off'}"><div class="ic">${w===XW?'☃️':'🎁'}</div><div class="tx"><b>Workshop ${w}</b><small>${dn?'✓ Saved':open?(w===XW?'Boss: Grumpy Snow-Junker':'Free the toy factory'):'🔒 Beat the one before'}</small></div>${open?`<button class="btn go" data-xw="${w}">▶</button>`:''}</div>`}).join('')}</div>`:'';
+  card(`<div class="em">📅</div><h2>Daily challenge</h2><div class="list"><div class="item"><div class="ic">${tw.e}</div><div class="tx"><b>${tw.n}</b><small>${tw.d} Stage ${dailyStage()}.</small><small>${done?'✓ Chest won today. New challenge tomorrow!':'🎁 Win for a bonus chest: double rewards and a hero badge'}</small></div><button class="btn go" id="dG">▶</button></div></div>${xrows}<div class="row"><button class="btn alt" id="xB">Not now</button></div>`);
+  $('xB').onclick=closeCard;$('dG').onclick=()=>{closeCard();startDaily(0)};document.querySelectorAll('[data-xw]').forEach(b=>b.onclick=()=>{closeCard();startDaily(+b.dataset.xw)})}
+
+/* ---------- Scrapyard visitors: Trader Tock swaps materials, and a lost robot turns up each day ---------- */
+const TRADES=[{g:{w:120},t:{i:60},n:'120 wood for 60 iron'},{g:{i:60},t:{w:100},n:'60 iron for 100 wood'},{g:{w:80,i:40},t:{c:150},n:'80 wood + 40 iron for 150 coins'}];
+const traderPos=()=>{const {T,ox,oy}=layout();return {x:ox+1.75*T,y:oy+4*T,s:T*.62}};
+function lostPos(){if(S.lostD===dayKey())return null;const {T,ox,oy}=layout(),free=[];for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(cellClear(x,y)&&!bAt(x,y)&&!S.def[ck(x,y)]&&!(x===3&&y===4))free.push([x,y]);if(!free.length)return null;
+  const [x,y]=free[hsh(dayNum(),91)%free.length];return {x:ox+x*T+T*.5,y:oy+y*T+T*.55,s:T*.42}}
+function drawVisitors(c,t){const tp=traderPos(),h=new Date().getHours();if(h>=7&&h<21){const b=Math.sin(t*3)*2;c.fillStyle='#0003';ell(c,tp.x,tp.y+tp.s*.5,tp.s*.45,tp.s*.12);c.fill();
+    c.fillStyle='#8a5a2b';rr(c,tp.x-tp.s*.55,tp.y-tp.s*.05,tp.s*.3,tp.s*.35,3);c.fill();botFace(c,tp.x-tp.s*.5,tp.y-tp.s*.75+b,tp.s,{body:'#2fa7a0',mark:'#ffd23f',star:'$',shape:'happy',eye:'#7dffb0',acc:'wrench'});
+    c.font=`800 ${Math.max(10,tp.s*.24)}px Nunito`;c.textAlign='center';c.fillStyle='#fff';c.strokeStyle='#0008';c.lineWidth=3;c.strokeText('Trader',tp.x,tp.y+tp.s*.62);c.fillText('Trader',tp.x,tp.y+tp.s*.62)}
+  const lp=lostPos();if(lp){const b=Math.abs(Math.sin(t*5))*3;c.fillStyle='#fff';ell(c,lp.x+lp.s*.5,lp.y-lp.s*.9-b,lp.s*.28,lp.s*.22);c.fill();c.fillStyle=INK;c.font=`800 ${lp.s*.3}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillText('?',lp.x+lp.s*.5,lp.y-lp.s*.88-b);
+    buddy(c,lp.x,lp.y-b*.3,lp.s,false,t*6,'')}}
+function visitorTap(px,py){const tp=traderPos(),h=new Date().getHours();if(h>=7&&h<21&&Math.hypot(px-tp.x,py-tp.y+tp.s*.3)<tp.s*.7){openTrader();return true}
+  const lp=lostPos();if(lp&&Math.hypot(px-lp.x,py-lp.y+lp.s*.3)<lp.s*.8){S.lostD=dayKey();S.found++;S.lostB=8+Math.floor(S.stage/3);const c=30+5*S.stage;S.coins+=c;save();hud();SFX.win();
+    card(`<div class="em">🤖</div><h2>You found a lost robot!</h2><p>It wandered off from another squad. It brought ${S.lostB-1} friends, and they’ll all join your next run.</p><div class="cost"><span>🤖 +${S.lostB} robots next run</span><span>🪙 +${c}</span></div><p style="font-size:13px">Robots found so far: ${S.found}. Another one gets lost tomorrow!</p><button class="btn ok" id="xB">Welcome!</button>`);$('xB').onclick=closeCard;return true}
+  return false}
+function openTrader(){const d=dayKey();if(S.trade.d!==d)S.trade={d,n:0};const left=3-S.trade.n;
+  const rows=TRADES.map((tr,i)=>{const ok=left>0&&S.wood>=(tr.g.w||0)&&S.iron>=(tr.g.i||0);return `<div class="item"><div class="ic">${tr.t.c?'🪙':tr.t.i?'🔩':'🪵'}</div><div class="tx"><b>${tr.n}</b></div><button class="btn ok small" data-tr="${i}" ${ok?'':'disabled'}>Swap</button></div>`}).join('');
+  card(`<div class="em">🧰</div><h2>Trader Tock</h2><p style="font-size:14px">“Hello! I swap scrap for scrap. ${left>0?`${left} swap${left===1?'':'s'} left today.`:'All out of swaps today. Come back tomorrow!'}”</p><div class="list">${rows}</div><div class="row"><button class="btn alt" id="xB">Bye!</button></div>`);
+  $('xB').onclick=closeCard;document.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const tr=TRADES[+b.dataset.tr];if(S.trade.n>=3||S.wood<(tr.g.w||0)||S.iron<(tr.g.i||0))return;S.wood-=tr.g.w||0;S.iron-=tr.g.i||0;S.coins+=tr.t.c||0;S.wood+=tr.t.w||0;S.iron+=tr.t.i||0;S.trade.n++;save();hud();SFX.coin();openTrader()})}
+
 function campTap(px,py){const g=giftBox();
   if(placing){const {T,ox,oy}=layout(),x=Math.floor((px-ox)/T),y=Math.floor((py-oy)/T);placeAt(x,y);return}
+  if(visitorTap(px,py))return;
   if(S.daily!==dayKey()&&Math.hypot(px-g.x,py-g.y)<g.s*.7){const c=40+8*S.stage,w=40+5*S.stage,i=20+3*S.stage;S.daily=dayKey();S.coins+=c;S.wood+=w;S.iron+=i;save();hud();SFX.win();
     card(`<div class="em">🎁</div><h2>Daily gift!</h2><p>Thanks for visiting the Scrapyard today.</p><div class="cost"><span>🪙 +${c}</span><span>🪵 +${w}</span><span>🔩 +${i}</span></div><p>Come back tomorrow for another one.</p><button class="btn ok" id="xB">Thanks!</button>`);$('xB').onclick=closeCard;return}
   const {T,ox,oy}=layout(),x=Math.floor((px-ox)/T),y=Math.floor((py-oy)/T);if(!inG(x,y))return;
@@ -1366,11 +1466,11 @@ function giveBadge(n){S.badges+=n||1;toast(`🏅 You earned a hero badge! Recrui
 function canvases(){document.querySelectorAll('canvas[data-h]').forEach(c=>heroPic(c,c.dataset.h))}
 function openHeroes(){const rows=Object.keys(HEROES).map(k=>{const h=HEROES[k],l=hLvl(k),c=heroUpCost(l);
     const act=!l?`<button class="btn ok" data-rec="${k}" ${S.badges>=h.cost?'':'disabled'}>🏅 ${h.cost}</button>`:
-      `<div style="display:flex;flex-direction:column;gap:4px">${S.duty===k?'<button class="btn small" disabled>✓ With you</button>':`<button class="btn go small" data-duty="${k}">Take along</button>`}${l<5?`<button class="btn alt small" data-up="${k}" ${S.coins>=c?'':'disabled'}>⬆ 🪙${fmt(c)}</button>`:''}</div>`;
-    return `<div class="item ${l?'':'off'}"><canvas width="96" height="96" data-h="${k}"></canvas><div class="tx"><b>${h.n}</b>${l?` · Lv ${l}`:''}<small>${h.e} ${h.pw}: ${h.d}</small></div>${act}</div>`}).join('');
-  card(`<h2>🦸 Heroes</h2><p>${badgeTxt()}</p><p style="font-size:14px">Bring one helper on runs, raids and in the Arena. Tap their power button when it’s full. Win boss stages, raids and Arenas for badges.</p>
+      `<div style="display:flex;flex-direction:column;gap:4px">${S.duty===k?'<button class="btn small" disabled>✓ With you</button>':`<button class="btn go small" data-duty="${k}">Take along</button>`}${l<HMAX?`<button class="btn alt small" data-up="${k}" ${S.coins>=c?'':'disabled'}>⬆ 🪙${fmt(c)}</button>`:''}</div>`;
+    return `<div class="item ${l?'':'off'}"><canvas width="96" height="96" data-h="${k}"></canvas><div class="tx"><b>${h.n}</b>${l?` · Lv ${l}`:''}<small>${h.e} ${h.pw}: ${h.d}</small>${l&&l<HMAX?`<div class="xpb"><i style="width:${Math.min(100,100*(S.hxp[k]||0)/hNeed(l))}%"></i></div><small>⭐ ${S.hxp[k]||0}/${hNeed(l)} XP to level up</small>`:''}<small>${l>=5?'✨ ':'🔒 Lv 5: '}${HSUP[k]}</small></div>${act}</div>`}).join('');
+  card(`<h2>🦸 Heroes</h2><p>${badgeTxt()}</p><p style="font-size:14px">Bring one helper on runs, raids and in the Arena. Tap their power button when it’s full. Helpers earn XP every time they help, and learn a super power at level 5.</p>
    <div class="list"><div class="item"><canvas width="96" height="96" data-h="bolt"></canvas><div class="tx"><b>Captain Bolt</b> · Lv ${S.hero}<small>The leader. Always on the team.</small></div><button class="btn alt small" id="boltB">Open</button></div>${rows}</div>
-   ${S.duty?'<div class="row"><button class="btn alt small" id="offB">Go without a helper</button></div>':''}<div class="row"><button class="btn ok" id="xB">Done</button></div>`);canvases();
+   ${S.duty?'<div class="row"><button class="btn alt small" id="offB">Go without a helper</button></div>':''}<div class="row"><button class="btn alt" id="skB">🎨 Squad skins</button><button class="btn ok" id="xB">Done</button></div>`);canvases();$('skB').onclick=openSkins;
   $('xB').onclick=closeCard;$('boltB').onclick=openHero;if($('offB'))$('offB').onclick=()=>{S.duty='';save();openHeroes()};
   document.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{const k=b.dataset.rec;if(S.badges<HEROES[k].cost)return;S.badges-=HEROES[k].cost;S.heroes[k]=1;if(!S.duty)S.duty=k;save();SFX.win();toast(`${HEROES[k].n} joined the Scrapyard!`);openHeroes();hud()});
   document.querySelectorAll('[data-duty]').forEach(b=>b.onclick=()=>{S.duty=b.dataset.duty;save();SFX.tap();openHeroes()});
@@ -1417,55 +1517,56 @@ function openRaid(){if(!unlocked.raid())return openDefences();const plan=raidPla
    <div class="row"><button class="btn go" id="goQ">▶ Start raid</button><button class="btn alt" id="dfQ">🛡️ Defences</button></div><div class="row"><button class="btn alt small" id="xB">Not now</button></div>`);
   $('xB').onclick=closeCard;$('dfQ').onclick=openDefences;$('goQ').onclick=()=>{closeCard();placing='';showPlace();Q=newRaid(S.raid);Q.state='play';setMode('raid')}}
 function endRaid(){const won=Q.state==='won',lv=Q.lv,K=KIDS();let c=40+15*lv,w=30+12*lv,i=15+8*lv;if(!won){c=Math.round(c*.3);w=Math.round(w*.3);i=Math.round(i*.3)}
-  S.coins+=c;S.wood+=w;S.iron+=i;if(won){S.raid++;S.raidWins++;S.badges++}save();(won?SFX.win:SFX.lose)();if(won&&BDAY&&window.GRBirthday)GRBirthday.confetti(2500);
+  S.coins+=c;S.wood+=w;S.iron+=i;if(won){S.raid++;S.raidWins++;S.badges++}const hu=heroXp(won?3:1);save();(won?SFX.win:SFX.lose)();if(hu)setTimeout(()=>toast(hu,3000),400);if(won&&BDAY&&window.GRBirthday)GRBirthday.confetti(2500);
   card(`<div class="em">${won?'🏆':'💥'}</div><h2>${won?`Raid ${lv} beaten!`:'The HQ was overrun!'}</h2><p>${Q.kills} Junkbots zapped.${won&&K&&Q.hq.hp<=1?' The HQ held on by a bolt!':''}</p>
    <div class="cost"><span>🪙 +${c}</span><span>🪵 +${w}</span><span>🔩 +${i}</span>${won?'<span>🏅 +1</span>':''}</div>${won?'':'<p><b>Tip:</b> build more walls and turrets, then try again.</p>'}
    <div class="row"><button class="btn ok" id="cp">🏕️ Scrapyard</button></div>`);
   $('cp').onclick=()=>{closeCard();Q=null;setMode('camp');hud()};hud()}
 function openArenaPick(){if(!unlocked.arena()){card(`<div class="em">🏟️</div><h2>Arena</h2><p>Clear <b>stage 2</b> to unlock the Arena.</p><button class="btn ok" id="xB">OK</button>`);$('xB').onclick=closeCard;return}
-  const rows=AMAPS.map((m,i)=>{const open=i<=S.arena,done=i<S.arena;return `<div class="item ${open?'':'off'}"><div class="ic">${m.ic}</div><div class="tx"><b>${i+1}. ${m.n}${i>=5&&!done&&open?' <em class="nw">New</em>':''}</b><small>${m.fx==='endless'?(open?(S.ebest?`Best: ${mmss(S.ebest)} · `:'')+m.tip:'🔒 Beat all 10 Arenas'):done?'✓ Beaten · replay for coins, wood and iron':open?(m.tip||'Survive, then beat the boss'):'🔒 Beat the one before'}</small></div>${open?`<button class="btn go" data-am="${i}">▶</button>`:''}</div>`}).join('');
+  const rows=[XA,...AMAPS.map((_,i)=>i).filter(i=>i!==XA)].map(i=>{const m=AMAPS[i];if(i===XA){if(!XMAS)return '';const dn=!!S.bossW.snowj;return `<div class="item"><div class="ic">${m.ic}</div><div class="tx"><b>${m.n} <em class="nw">Christmas</em></b><small>${dn?'✓ Beaten · replay for coins, wood and iron':m.tip}</small></div><button class="btn go" data-am="${i}">▶</button></div>`}const open=i<=S.arena,done=i<S.arena;return `<div class="item ${open?'':'off'}"><div class="ic">${m.ic}</div><div class="tx"><b>${i+1}. ${m.n}${i>=5&&!done&&open?' <em class="nw">New</em>':''}</b><small>${m.fx==='endless'?(open?(S.ebest?`Best: ${mmss(S.ebest)} · `:'')+m.tip:'🔒 Beat all 10 Arenas'):done?'✓ Beaten · replay for coins, wood and iron':open?(m.tip||'Survive, then beat the boss'):'🔒 Beat the one before'}</small></div>${open?`<button class="btn go" data-am="${i}">▶</button>`:''}</div>`}).join('');
   card(`<div class="em">🏟️</div><h2>Arena</h2><p style="font-size:14px">Captain Bolt fights alone! Move to dodge, pick up power chips, choose new weapons and evolve them. Survive ${KIDS()?2:3} minutes, then beat the boss. Your first win in each Arena opens the next one and earns a 🏅 hero badge.</p><div class="list">${rows}</div><div class="row"><button class="btn alt" id="xB">Not now</button></div>`);
   $('xB').onclick=closeCard;document.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{closeCard();A=newArena(+b.dataset.am);A.state='play';setMode('arena')})}
 const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-function endArena(){const won=A.state==='won',m=A.m,EN=A.fx==='endless',first=won&&m>=S.arena&&!EN;let c=30+20*m+Math.floor(A.kills/4)+A.coins,w=25+10*m,i=15+6*m;
+function endArena(){const won=A.state==='won',m=A.m,EN=A.fx==='endless',first=won&&m>=S.arena&&!EN&&m!==XA;let c=30+20*m+Math.floor(A.kills/4)+A.coins,w=25+10*m,i=15+6*m;
   if(EN){const mins=A.t/60;c=Math.round(40*mins+A.kills/3)+A.coins;w=Math.round(30*mins);i=Math.round(18*mins);const nb=A.t>(S.ebest||0);if(nb)S.ebest=Math.floor(A.t);S.coins+=c;S.wood+=w;S.iron+=i;save();SFX.win();
     card(`<div class="em">♾️</div><h2>${nb?'New best!':'Out of battery!'}</h2><p>You lasted <b>${mmss(A.t)}</b> · Level ${A.lvl} · ${A.kills} Junkbots</p><p>Best: ${mmss(S.ebest)}</p><div class="cost"><span>🪙 +${c}</span><span>🪵 +${w}</span><span>🔩 +${i}</span></div>
       <div class="row"><button class="btn go" id="ag">🏟️ Arena</button><button class="btn ok" id="cp">🏕️ Scrapyard</button></div>`);$('cp').onclick=()=>{closeCard();A=null;setMode('camp');hud()};$('ag').onclick=()=>{A=null;setMode('camp');hud();openArenaPick()};hud();return}
   if(!won){const f=.4*Math.min(1,A.t/A.dur);c=Math.round(c*f)+A.coins;w=Math.round(w*f);i=Math.round(i*f)}
-  S.coins+=c;S.wood+=w;S.iron+=i;if(first){S.arena=m+1;S.badges++}save();(won?SFX.win:SFX.lose)();
+  if(m===XA&&won&&!S.bossW.snowj)S.badges++;if(won)S.bossW[A.bo.b]=1;
+  S.coins+=c;S.wood+=w;S.iron+=i;if(first){S.arena=m+1;S.badges++}const hu=heroXp(won?3:1),sk=syncSkins();save();(won?SFX.win:SFX.lose)();if(hu||sk.length)setTimeout(()=>toast([hu,sk.length?'🎨 New squad skin: '+sk.join(', ')+'!':''].filter(Boolean).join(' '),3200),400);
   const ws=Object.keys(A.w).map(k=>`${A.evo[k]?'✨':''}${AW[k].e} ${A.evo[k]?AW[k].en:AW[k].n} ${A.w[k]}`).join(' · ');
   card(`<div class="em">${won?'🏆':'🪫'}</div><h2>${won?`${AMAPS[m].n} beaten!`:'Out of battery!'}</h2><p>Level ${A.lvl} · ${A.kills} Junkbots · ${Math.floor(A.t/60)}:${String(Math.floor(A.t%60)).padStart(2,'0')}</p><p style="font-size:13px">${ws}</p>
    <div class="cost"><span>🪙 +${c}</span><span>🪵 +${w}</span><span>🔩 +${i}</span>${first?'<span>🏅 +1</span>':''}</div>
    <div class="row"><button class="btn go" id="ag">🏟️ Arena</button><button class="btn ok" id="cp">🏕️ Scrapyard</button></div>`);
   $('cp').onclick=()=>{closeCard();A=null;setMode('camp');hud()};$('ag').onclick=()=>{A=null;setMode('camp');hud();openArenaPick()};hud()}
 /* hero power button */
-function usePower(){const k=S.duty;if(!k)return;const st=mode==='run'?R:mode==='arena'?A:mode==='raid'?Q:null;if(!st||st.state!=='play'||st.pw<1)return;st.pw=0;const m=hMul();
+function usePower(){const k=S.duty;if(!k)return;const st=mode==='run'?R:mode==='arena'?A:mode==='raid'?Q:null;if(!st||st.state!=='play'||st.pw<1)return;st.pw=0;const m=hMul(),sup=hLvl(k)>=5;S.hxp[k]=(S.hxp[k]||0)+1;
   [660,880,1175,1568].forEach((f,i)=>tone(f,f,.12,'triangle',.08,i*.05));
   if(mode==='run'){const vis=R.E.filter(e=>!e.dead&&(e.k==='z'||e.k==='boss'||e.k==='cog')&&e.y-R.d<VIEW&&e.y-R.d>-5);
-    if(k==='sparky'){vis.sort((a,b)=>a.y-b.y).slice(0,Math.round(10*m)).forEach(e=>{R.zl.push({x1:R.sx,y1:R.d,x2:e.x,y2:e.y,t:0});e.hp-=R.dmg*(e.k==='boss'?20:12)*m;e.fl=.1;if(e.hp<=0)killE(R,e)})}
-    else if(k==='nova')R.buffs.shield=Math.max(R.buffs.shield||0,5*m);
-    else if(k==='gizmo'){const a=Math.round((5+R.s/2)*m)+R.lost;R.n+=a;R.lost=0;floatTxt(R,`+${a} 🔧`,R.sx,R.d+10,'#3ac569')}
-    else if(k==='blaze'){vis.forEach(e=>{R.rk.push({x:e.x+(Math.random()-.5)*30,y:R.d+VIEW,tx:e.x,ty:e.y,t:0})});for(const e of vis){e.hp-=R.dmg*8*m;if(e.hp<=0)killE(R,e)}}}
+    if(k==='sparky'){const zap=()=>{if(!R)return;R.E.filter(e=>!e.dead&&(e.k==='z'||e.k==='boss'||e.k==='cog')&&e.y-R.d<VIEW&&e.y-R.d>-5).sort((a,b)=>a.y-b.y).slice(0,Math.round(10*m)).forEach(e=>{R.zl.push({x1:R.sx,y1:R.d,x2:e.x,y2:e.y,t:0});e.hp-=R.dmg*(e.k==='boss'?20:12)*m;e.fl=.1;if(e.hp<=0)killE(R,e)})};zap();if(sup)setTimeout(zap,600)}
+    else if(k==='nova'){R.buffs.shield=Math.max(R.buffs.shield||0,5*m);if(sup)vis.filter(e=>e.k!=='boss'&&e.y-R.d<45).forEach(e=>{e.hp-=R.dmg*10*m;e.fl=.1;burst(R,e.x,e.y,'#b48cff',4);if(e.hp<=0)killE(R,e)})}
+    else if(k==='gizmo'){const a=Math.round((5+R.s/2)*m)+R.lost;R.n+=a;R.lost=0;floatTxt(R,`+${a} 🔧`,R.sx,R.d+10,'#3ac569');if(sup)R.buffs.rapid=Math.max(R.buffs.rapid||0,6)}
+    else if(k==='blaze'){vis.forEach(e=>{R.rk.push({x:e.x+(Math.random()-.5)*30,y:R.d+VIEW,tx:e.x,ty:e.y,t:0})});for(const e of vis){e.hp-=R.dmg*8*m;if(e.hp<=0)killE(R,e)}if(sup)R.buffs.power=Math.max(R.buffs.power||0,6)}}
   else if(mode==='arena'){const live=A.E.filter(e=>!e.dead);
-    if(k==='sparky')nearest(A,Math.round(12*m),70).forEach(e=>{A.zl.push({x1:A.x,y1:A.y,x2:e.x,y2:e.y,t:0});aHit(A,e,(e.boss?60:30)*aDm(A)*m)});
-    else if(k==='nova'){A.shield=5*m;live.forEach(e=>{if(e.boss)return;const dx=e.x-A.x,dy=e.y-A.y,d=Math.hypot(dx,dy)||1;if(d<30){e.x+=dx/d*20;e.y+=dy/d*20}})}
-    else if(k==='gizmo'){A.hp=Math.min(aMax(A),A.hp+aMax(A)*.4*m);A.G.forEach(g=>g.pull=1);A.F.push({txt:'Fixed!',x:A.x,y:A.y-10,t:0,col:'#3ac569'})}
-    else if(k==='blaze')nearest(A,Math.round(15*m),70).forEach(e=>A.RK.push({x:e.x+(Math.random()-.5)*20,y:e.y-50,tx:e.x,ty:e.y,t:0,dmg:20*aDm(A)*m,rad:9}))}
+    if(k==='sparky'){const zap=()=>{if(A)nearest(A,Math.round(12*m),70).forEach(e=>{A.zl.push({x1:A.x,y1:A.y,x2:e.x,y2:e.y,t:0});aHit(A,e,(e.boss?60:30)*aDm(A)*m)})};zap();if(sup)setTimeout(zap,600)}
+    else if(k==='nova'){A.shield=5*m;live.forEach(e=>{if(e.boss)return;const dx=e.x-A.x,dy=e.y-A.y,d=Math.hypot(dx,dy)||1;if(d<30){e.x+=dx/d*20;e.y+=dy/d*20;if(sup)aHit(A,e,15*aDm(A)*m)}})}
+    else if(k==='gizmo'){A.hp=sup?aMax(A):Math.min(aMax(A),A.hp+aMax(A)*.4*m);A.G.forEach(g=>g.pull=1);A.F.push({txt:'Fixed!',x:A.x,y:A.y-10,t:0,col:'#3ac569'})}
+    else if(k==='blaze')nearest(A,Math.round(15*m*(sup?1.6:1)),70).forEach(e=>A.RK.push({x:e.x+(Math.random()-.5)*20,y:e.y-50,tx:e.x,ty:e.y,t:0,dmg:20*aDm(A)*m,rad:9}))}
   else if(mode==='raid'){const live=Q.E.filter(e=>!e.dead);Q.zl=Q.zl||[];
-    if(k==='sparky')live.sort((a,b)=>Math.hypot(a.x-2.5,a.y-3.5)-Math.hypot(b.x-2.5,b.y-3.5)).slice(0,Math.round(10*m)).forEach(e=>{Q.zl.push({x1:HQC[0]+.5,y1:HQC[1]+.5,x2:e.x,y2:e.y,t:0});rHit(Q,e,25*m)});
-    else if(k==='nova')Q.shield=6*m;
-    else if(k==='gizmo'){Q.hq.hp=Math.min(Q.hq.max,Q.hq.hp+Q.hq.max*.4*m);for(const d of Object.values(Q.defs)){if(d.t==='wall'){if(d.hp<=0)Q.dist=null;d.hp=d.max}}toast('🔧 Walls and HQ fixed!',1400)}
-    else if(k==='blaze')live.forEach(e=>{burstAt(Q,e.x,e.y,'#ff8a1f');rHit(Q,e,18*m)})}}
+    if(k==='sparky')live.sort((a,b)=>Math.hypot(a.x-2.5,a.y-3.5)-Math.hypot(b.x-2.5,b.y-3.5)).slice(0,Math.round(10*m)).forEach(e=>{Q.zl.push({x1:HQC[0]+.5,y1:HQC[1]+.5,x2:e.x,y2:e.y,t:0});rHit(Q,e,25*m*(sup?2:1))});
+    else if(k==='nova'){Q.shield=6*m;if(sup)live.forEach(e=>rHit(Q,e,8*m))}
+    else if(k==='gizmo'){Q.hq.hp=Math.min(Q.hq.max,Q.hq.hp+Q.hq.max*.4*m);for(const d of Object.values(Q.defs)){if(d.t==='wall'){if(d.hp<=0)Q.dist=null;d.hp=d.max}}if(sup)Q.shield=Math.max(Q.shield||0,4);toast('🔧 Walls and HQ fixed!',1400)}
+    else if(k==='blaze')live.forEach(e=>{burstAt(Q,e.x,e.y,'#ff8a1f');rHit(Q,e,18*m*(sup?1.6:1))})}}
 function powerUI(){const st=mode==='run'?R:mode==='arena'?A:mode==='raid'?Q:null,show=!!(S.duty&&st&&hLvl(S.duty));$('pwB').hidden=!show;if(!show)return;
   const p=st.pw||0;$('pwB').style.setProperty('--p',p.toFixed(3));$('pwB').classList.toggle('ready',p>=1);const h=HEROES[S.duty];if($('pwE').textContent!==h.e){$('pwE').textContent=h.e;$('pwN').textContent=h.pw}}
 
 function setMode(m){mode=m;const play=m!=='camp';$('bar').hidden=play;$('hud').hidden=!play;$('menuB').textContent=play?'❚❚':'⚙️';$('menuB').setAttribute('aria-label',play?'Pause':'Settings');$('progB').hidden=m!=='run';
   joy=null;if(play){placing='';showPlace()}powerUI();requestAnimationFrame(()=>{resize()})}
 function curGame(){return mode==='run'?R:mode==='arena'?A:mode==='raid'?Q:null}
-function startRun(){AC();R=newRun(S.stage);setMode('run');$('stTxt').textContent=`Stage ${R.s}`;
+function startRun(){AC();R=newRun(S.stage);if(S.lostB){R.n+=S.lostB;R.maxN=R.n;R.found=S.lostB;S.lostB=0;save()}setMode('run');$('stTxt').textContent=`Stage ${R.s}`;
   const tips=S.runs<3||KIDS();
   card(`<h2>Stage ${R.s}</h2><p><b>${R.th.n}</b></p>${tips?`<div class="how"><div>👆 <b>Hold and drag</b> to steer the squad.</div><div>🔵 Go through <b>blue gates</b> to get more robots. Lasers make gate numbers go up!</div><div>🛢️ Zap <b>barrels</b> for power-ups.</div><div>🤖 Zap the Junkbots before they bump you, then beat the boss at the end.</div></div>`:`<p>Squad of ${R.n} · Laser power ${heroDmg(S.hero).toFixed(2)}</p>`}${trTotal(R.tr)?`<p>Trained: ${Object.keys(TROOP).filter(k=>R.tr[k]).map(k=>`${TROOP[k].e} ${R.tr[k]}`).join(' · ')}</p>`:''}
-   ${R.type?`<p class="why">${STYPE[R.type].e} <b>${STYPE[R.type].n}!</b> ${STYPE[R.type].d}</p>`:''}${WTIP[R.w]&&R.s%5===1?`<p class="why">${WTIP[R.w]}</p>`:''}
+   ${R.found?`<p class="why">🤖 The ${R.found} lost robots you found are coming along!</p>`:''}${R.type?`<p class="why">${STYPE[R.type].e} <b>${STYPE[R.type].n}!</b> ${STYPE[R.type].d}</p>`:''}${WTIP[R.w]&&R.s%5===1?`<p class="why">${WTIP[R.w]}</p>`:''}
    ${R.bo?`<p class="why">👾 ${isBossStage(R.s)?'Boss stage! ':''}${R.bo.n} is waiting at the end. ${R.bo.tip}</p>`:''}
    <div class="row"><button class="btn go" id="goR">▶ Go!</button><button class="btn alt" id="bkR">🏕️ Camp</button></div>`);
   $('goR').onclick=()=>{closeCard();R.state='play'};$('bkR').onclick=()=>{closeCard();R=null;setMode('camp')}}
@@ -1473,8 +1574,8 @@ function pause(){const G=curGame();if(!G||G.state!=='play')return;G.state='pause
   card(`<h2>Paused</h2><p>${mode==='run'?`Squad of ${R.n}`:mode==='arena'?`Level ${A.lvl} · ${A.kills} Junkbots`:`Wave ${Q.wave} of ${Q.plan.length}`}</p><div class="row"><button class="btn go" id="rs">▶ Keep going</button><button class="btn alt" id="lv">🏕️ ${mode==='raid'?'Give up':'Leave'}</button></div><div class="row"><button class="btn alt small" id="snd">${MUTE?'🔇 Sound off':'🔊 Sound on'}</button></div>`);
   $('rs').onclick=()=>{closeCard();G.state='play'};$('lv').onclick=()=>{closeCard();R=null;A=null;Q=null;setMode('camp');hud()};
   $('snd').onclick=e=>{setMute(!MUTE);e.target.textContent=MUTE?'🔇 Sound off':'🔊 Sound on'}}
-function endRun(){const won=R.state==='won',rw=rewards(R),s=R.s,boss=won&&isBossStage(s);S.runs++;S.kills+=R.kills;
-  S.coins+=rw.c;S.wood+=rw.w;S.iron+=rw.i;if(won){S.wins++;S.stage=s+1}if(boss)S.badges++;
+function endRun(){if(R.daily||R.xw)return endDaily();const won=R.state==='won',rw=rewards(R),s=R.s,boss=won&&isBossStage(s);S.runs++;S.kills+=R.kills;
+  S.coins+=rw.c;S.wood+=rw.w;S.iron+=rw.i;if(won){S.wins++;S.stage=s+1;if(R.bo)S.bossW[R.bo.b]=1}if(boss)S.badges++;const hu=heroXp(won?3:1),sk=syncSkins();
   const home={};for(const k in R.tr0){const back=KIDS()?R.tr0[k]:won?R.tr[k]:Math.ceil(R.tr0[k]/2);home[k]=back;S.tr[k]=S.tr[k]-R.tr0[k]+back}
   const trLost=trTotal(R.tr0)-trTotal(home);save();
   window.GRStats&&GRStats.round({score:s,won,label:`Stage ${s}${won?' cleared':''}`});
@@ -1484,7 +1585,7 @@ function endRun(){const won=R.state==='won',rw=rewards(R),s=R.s,boss=won&&isBoss
    <p>${won?`${R.bo?R.bo.n+' is in pieces!':'What a haul!'} ${R.kills} Junkbots zapped!`:`You got ${Math.round(100*Math.min(1,R.d/R.L))}% of the way. ${R.kills} Junkbots zapped.`}</p>
    <div class="cost"><span>🪙 +${rw.c}</span><span>🪵 +${rw.w}</span><span>🔩 +${rw.i}</span>${boss?'<span>🏅 +1</span>':''}</div>
    ${trTotal(R.tr0)?`<p style="font-size:14px">${trLost?`${trTotal(home)} of ${trTotal(R.tr0)} trained robots made it home.`:'All your trained robots made it home!'}</p>`:''}
-   ${boss?'<p><b>🏅 Hero badge!</b> Recruit a helper in 🦸 Heroes.</p>':''}${s===2&&won?'<p><b>🏟️ The Arena is open!</b></p>':''}${s===3&&won?'<p><b>🚨 Raids and 🛡️ defences are open!</b></p>':''}
+   ${boss?'<p><b>🏅 Hero badge!</b> Recruit a helper in 🦸 Heroes.</p>':''}${hu?`<p><b>🦸 ${hu}</b></p>`:''}${sk.length?`<p><b>🎨 New squad skin: ${sk.join(', ')}!</b> Pick it in 🦸 Heroes.</p>`:''}${s===2&&won?'<p><b>🏟️ The Arena is open!</b></p>':''}${s===3&&won?'<p><b>🚨 Raids and 🛡️ defences are open!</b></p>':''}
    ${!won&&(canHero||canB)?'<p><b>Tip:</b> upgrade Captain Bolt or your camp, then try again.</p>':''}
    <div class="row">${won?`<button class="btn go" id="nx">▶ Stage ${s+1}</button>`:`<button class="btn go" id="nx">↻ Try again</button>`}<button class="btn ${won?'alt':'ok'}" id="cp">🏕️ Camp${canHero||canB?' ⬆':''}</button></div>`);
   $('nx').onclick=()=>{closeCard();startRun()};$('cp').onclick=()=>{closeCard();R=null;setMode('camp');hud()};hud()}
@@ -1514,7 +1615,7 @@ const keys={};addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' '&&mode=
 $('menuB').onclick=()=>{if(mode!=='camp')pause();else pickWho(false)};
 $('heroB').onclick=()=>{SFX.tap();openHero()};
 $('goB').onclick=()=>{SFX.tap();placing='';showPlace();startRun()};
-$('mArena').onclick=()=>{SFX.tap();openArenaPick()};$('mRaid').onclick=()=>{SFX.tap();openRaid()};$('mHeroes').onclick=()=>{SFX.tap();openHeroes()};$('mDef').onclick=()=>{SFX.tap();openDefences()};
+$('mArena').onclick=()=>{SFX.tap();openArenaPick()};$('mRaid').onclick=()=>{SFX.tap();openRaid()};$('mHeroes').onclick=()=>{SFX.tap();openHeroes()};$('mDaily').onclick=()=>{SFX.tap();if(S.stage<3){card(`<div class="em">📅</div><h2>Daily challenge</h2><p>Clear <b>stage 2</b> to unlock daily challenges${XMAS?' and Santa’s Workshop':''}.</p><button class="btn ok" id="xB">OK</button>`);$('xB').onclick=closeCard;return}openDaily()};$('mDef').onclick=()=>{SFX.tap();openDefences()};
 $('pwB').addEventListener('pointerdown',e=>{e.stopPropagation();usePower()});
 $('placeDone').onclick=()=>{placing='';showPlace()};
 $('ov').addEventListener('pointerdown',e=>{if(e.target===$('ov')&&mode==='camp')closeCard()});
@@ -1562,10 +1663,12 @@ function iconArt(cv){const c=cv.getContext('2d'),S0=cv.width,U=S0/100;const g=c.
 window.__bs={iconArt,get S(){return S},get R(){return R},get A(){return A},get Q(){return Q},makeStage,newArena,stepArena,aBot,aOptions,aApply,newRaid,stepRaid,raidTap,openHeroes,openTrain,openResearch,openWorkers,openStyles,openDefences,openRaid,openArenaPick,usePower,setMode,
   arenaSim(m,o){o=o||{};const a=newArena(m);a.state='play';let t=0;while(t<400&&a.state!=='won'&&a.state!=='lost'){if(a.state==='lvl'){const op=aOptions(a);aApply(a,op[0]);a.state='play'}if(o.power)a.pw=1;stepArena(a,1/60,aBot);t+=1/60}closeCard();return {state:a.state,t:Math.round(a.t),lvl:a.lvl,kills:a.kills,hp:Math.round(a.hp),w:a.w,evo:a.evo,p:a.p,reboots:a.reboots}},
   raidSim(lv,o){o=o||{};const q=newRaid(lv);q.state='play';let t=0,tap=0;while(t<300&&q.state==='play'){stepRaid(q,1/30);if(o.tap){tap-=1/30;if(tap<=0){tap=o.tap;const e=q.E.filter(e=>!e.dead&&inG(Math.floor(e.x),Math.floor(e.y))).sort((a,b)=>Math.hypot(a.x-2.5,a.y-3.5)-Math.hypot(b.x-2.5,b.y-3.5))[0];if(e){q.tapCd=0;const {T,ox,oy}=layout();raidTap(q,ox+(e.x+e.ox)*T,oy+(e.y+e.oy)*T)}}}t+=1/30}return {state:q.state,t:Math.round(t),hq:Math.round(q.hq.hp),max:q.hq.max,kills:q.kills,wave:q.wave}},newRun,stepRun,rewards,bot,startRun,setWho:w=>{WHO=w;load();hud()},save,load,hud,heroCost,bCost,
-  sim(s,o){o=o||{};const r=newRun(s);r.state='play';let t=0;while((r.state==='play')&&t<240){stepRun(r,1/60,o.nobot?null:bot);t+=1/60}return {state:r.state,n:r.n,max:r.maxN,t:Math.round(t),kills:r.kills,d:Math.round(r.d),L:r.L,boss:r.boss?Math.round(r.boss.hp):0,type:r.type,bo:r.bo&&r.bo.n,rw:rewards(r)}}};
+  startDaily,openDaily,openSkins,openTrader,syncSkins,heroXp,campTap,traderPos,lostPos,DTW,twist,
+  sim(s,o){o=o||{};const r=newRun(s,o.xw?{xw:o.xw,seed:o.xw*1301}:o.tw?{seed:o.seed||9,plain:1}:null);if(o.tw)twist(r,o.tw);r.state='play';let t=0;while((r.state==='play')&&t<240){stepRun(r,1/60,o.nobot?null:bot);t+=1/60}return {state:r.state,n:r.n,max:r.maxN,t:Math.round(t),kills:r.kills,d:Math.round(r.d),L:r.L,boss:r.boss?Math.round(r.boss.hp):0,type:r.type,bo:r.bo&&r.bo.n,rw:rewards(r)}}};
+__bs.xs=s=>xStage(s);__bs.ds=()=>dailyStage();
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script>GRHelp.add({"title":"How to play Robo Rush","cls":"ib","before":"#menuB","body":"<p>Lead Captain Bolt’s squad of little robots down the road. Zap the clanky Junkbots, grow your squad, and build up your Scrapyard.</p><h3>On the road</h3><ul><li><b>Hold and drag</b> anywhere to steer. Your robots fire lasers by themselves.</li><li>Go through <b>blue gates</b> to get more robots. Red gates take robots away.</li><li>Lasers that hit a <b>+ or − gate</b> make its number go up.</li><li>Zap <b>barrels</b> for power-ups. Bumping into one costs robots.</li><li>A Junkbot that reaches you knocks out a robot. Beat the boss at the end to win.</li></ul><h3>Worlds and bosses</h3><ul><li>Every 5 stages is a new world with its own hazard, like sand, logs, ice, lava, conveyor belts, lightning and castle moats. Each world has its own special Junkbots and bosses.</li><li>Some stages are special: 🔓 Rescue (zap cages to free robots), 🚚 Chase (catch the truck), ⚔️ Gauntlet (no gates) and 💰 Gold rush (coins, no boss).</li><li>Every 10th stage brings the Scrap Dragon. Zap every piece of it!</li></ul><h3>At the Scrapyard</h3><ul><li>Tap the <b>fog</b> to explore. Tap trees, scrap piles and chests to gather wood, iron and coins.</li><li>The Lumber Mill and Iron Works make wood and iron while you’re away. Tap them to collect.</li><li>Tap a building to upgrade it. The <b>Headquarters</b> lets other buildings go higher. The <b>Robot Factory</b> raises Captain Bolt’s top level.</li><li>Tap Captain Bolt at the bottom to level up with coins.</li><li>Tap the <b>Headquarters</b> to give worker bots jobs and change your Scrapyard’s style.</li><li>The <b>Laser Lab</b> does research. The <b>Training Bay</b> trains Shieldbots, Boombots and Medibots for your runs.</li></ul><h3>Boss stages</h3><ul><li>Every 5th stage has a special boss that can’t be hurt until you reach it. Win for a 🏅 hero badge.</li><li>Orange zoom pads speed you up. Some gates slide from side to side.</li></ul><h3>🦸 Heroes</h3><ul><li>Spend hero badges to recruit helpers like Sparky and Nova. Take one along and tap their power button when it glows.</li></ul><h3>🏟️ Arena</h3><ul><li>Hold and drag to move Captain Bolt. He fires by himself. Pick up power chips to level up and choose new weapons.</li><li>A weapon at level 5 can <b>evolve</b> if you have its matching boost. Survive the clock, then beat the boss.</li><li>Each Arena has a twist: oil barrels, sandstorms, trees, bounce pads, meteors, ice, lava, belts, lightning and Junk Throwers. Your first win opens the next one. Replays earn materials.</li><li>Beat all 10 to open <b>♾️ Endless</b>. How long can you last?</li></ul><h3>🚨 Raids</h3><ul><li>Build walls, turrets and traps around the Headquarters with 🛡️ Defend, then start a raid. Junkbots walk in to smash the HQ. Your defences fight by themselves, and you can tap Junkbots to zap them too.</li><li>Keep the HQ standing through every wave for a hero badge. The next raid is a bit bigger.</li></ul><p>🧸 Kids mode is gentler and the squad reboots once per run. Kids and Grown-up each have their own scrapyard (⚙️).</p>"});</script>
+<script>GRHelp.add({"title":"How to play Robo Rush","cls":"ib","before":"#menuB","body":"<p>Lead Captain Bolt’s squad of little robots down the road. Zap the clanky Junkbots, grow your squad, and build up your Scrapyard.</p><h3>On the road</h3><ul><li><b>Hold and drag</b> anywhere to steer. Your robots fire lasers by themselves.</li><li>Go through <b>blue gates</b> to get more robots. Red gates take robots away.</li><li>Lasers that hit a <b>+ or − gate</b> make its number go up.</li><li>Zap <b>barrels</b> for power-ups. Bumping into one costs robots.</li><li>A Junkbot that reaches you knocks out a robot. Beat the boss at the end to win.</li></ul><h3>Extras</h3><ul><li><b>📅 Daily</b>: a new challenge stage each day with a twist. Win it for a bonus chest. At Christmas it also has Santa’s Workshop.</li><li><b>🎨 Squad skins</b>: beat a new kind of boss to unlock a new look. Pick one in 🦸 Heroes.</li><li><b>Helpers level up</b> as you use their power and finish runs. At level 5 they learn a super power.</li><li>Tap <b>Trader Tock</b> in the Scrapyard to swap wood and iron. A <b>lost robot</b> turns up somewhere each day: tap it to bring it home.</li></ul><h3>Worlds and bosses</h3><ul><li>Every 5 stages is a new world with its own hazard, like sand, logs, ice, lava, conveyor belts, lightning and castle moats. Each world has its own special Junkbots and bosses.</li><li>Some stages are special: 🔓 Rescue (zap cages to free robots), 🚚 Chase (catch the truck), ⚔️ Gauntlet (no gates) and 💰 Gold rush (coins, no boss).</li><li>Every 10th stage brings the Scrap Dragon. Zap every piece of it!</li></ul><h3>At the Scrapyard</h3><ul><li>Tap the <b>fog</b> to explore. Tap trees, scrap piles and chests to gather wood, iron and coins.</li><li>The Lumber Mill and Iron Works make wood and iron while you’re away. Tap them to collect.</li><li>Tap a building to upgrade it. The <b>Headquarters</b> lets other buildings go higher. The <b>Robot Factory</b> raises Captain Bolt’s top level.</li><li>Tap Captain Bolt at the bottom to level up with coins.</li><li>Tap the <b>Headquarters</b> to give worker bots jobs and change your Scrapyard’s style.</li><li>The <b>Laser Lab</b> does research. The <b>Training Bay</b> trains Shieldbots, Boombots and Medibots for your runs.</li></ul><h3>Boss stages</h3><ul><li>Every 5th stage has a special boss that can’t be hurt until you reach it. Win for a 🏅 hero badge.</li><li>Orange zoom pads speed you up. Some gates slide from side to side.</li></ul><h3>🦸 Heroes</h3><ul><li>Spend hero badges to recruit helpers like Sparky and Nova. Take one along and tap their power button when it glows.</li></ul><h3>🏟️ Arena</h3><ul><li>Hold and drag to move Captain Bolt. He fires by himself. Pick up power chips to level up and choose new weapons.</li><li>A weapon at level 5 can <b>evolve</b> if you have its matching boost. Survive the clock, then beat the boss.</li><li>Each Arena has a twist: oil barrels, sandstorms, trees, bounce pads, meteors, ice, lava, belts, lightning and Junk Throwers. Your first win opens the next one. Replays earn materials.</li><li>Beat all 10 to open <b>♾️ Endless</b>. How long can you last?</li></ul><h3>🚨 Raids</h3><ul><li>Build walls, turrets and traps around the Headquarters with 🛡️ Defend, then start a raid. Junkbots walk in to smash the HQ. Your defences fight by themselves, and you can tap Junkbots to zap them too.</li><li>Keep the HQ standing through every wave for a hero badge. The next raid is a bit bigger.</li></ul><p>🧸 Kids mode is gentler and the squad reboots once per run. Kids and Grown-up each have their own scrapyard (⚙️).</p>"});</script>
 </body>
 </html>
