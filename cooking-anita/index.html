@@ -197,6 +197,10 @@ html[data-theme=dark] .hint{color:#f3e6dc}
  <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#e9e3d6"/></linearGradient>
  <linearGradient id="gWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0a35e"/><stop offset="1" stop-color="#b9773a"/></linearGradient>
  <radialGradient id="gGloss" cx=".35" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <pattern id="pTile" width="40" height="22" patternUnits="userSpaceOnUse"><rect width="40" height="22" fill="#fdf1e4"/><path d="M0 21.5h40M20 0v11M0 11h40M0 11v11M40 11v11" stroke="#efd9c2" stroke-width="2"/></pattern>
+ <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc8f5"/><stop offset="1" stop-color="#d4efff"/></linearGradient>
+ <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2a5a"/><stop offset="1" stop-color="#4a4f8c"/></linearGradient>
+ <linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c48a"/><stop offset=".5" stop-color="#e8b273"/><stop offset="1" stop-color="#d99a58"/></linearGradient>
  <pattern id="pCounter" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#ffd98a"/><path d="M0 0h40v40" fill="none" stroke="#f2c46a" stroke-width="3"/></pattern>
  <pattern id="pStove" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#gStove)"/><path d="M0 50L50 0" stroke="#ffffff22" stroke-width="10"/></pattern>
 </defs></svg>
@@ -395,7 +399,18 @@ const FOOD={
  ribs:{c:'#6b2a14',in:'#c96a5a',w:300,h:70,shape:'log',name:'ribs'},
  corn:{c:'#8bc34a',in:'#f6d24a',w:280,h:150,shape:'round',name:'corn cob'}
 };
-function foodShape(f){const w=f.w,h=f.h;
+/* little details so food looks like itself: seeds, ridges, stripes, rings, plus a soft shadow underneath */
+function foodDetail(f){const w=f.w,h=f.h,n=f.name,sh=`<path d="M8 ${h*.18}Q${w/2} ${h*.62} ${w-8} ${h*.12}" stroke="#0000002a" stroke-width="${h*.22}" fill="none" stroke-linecap="round"/>`;
+  if(n==='strawberries')return [...Array(16)].map((_,i)=>`<ellipse cx="${30+(i*37)%(w-50)}" cy="${-h*.32+((i*23)%Math.round(h*.64))}" rx="3" ry="4.5" fill="#ffe27a" stroke="#b81f35" stroke-width="1"/>`).join('')+`<path d="M8 0l-18-26 22 12 2-26 10 26 20-12-14 26 14 22-22-10-6 24-6-24-20 10z" fill="#4fae4f" stroke="#2a6b2a" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(n==='carrot')return sh+[.2,.35,.5,.65,.8].map(t=>`<path d="M${w*t} ${-h*.32*(1-t*.6)}q6 ${h*.12} 0 ${h*.2}" stroke="#c9650f" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('');
+  if(n==='cucumber'||n==='pickle'||n==='celery')return sh+[...Array(4)].map((_,i)=>`<path d="M14 ${-h*.3+i*h*.2}H${w-14}" stroke="#ffffff38" stroke-width="5" stroke-dasharray="40 22" stroke-linecap="round"/>`).join('');
+  if(n==='onion'||n==='garlic')return [.3,.6,.85].map(k=>`<ellipse cx="${w/2}" cy="0" rx="${w/2*k}" ry="${h/2}" fill="none" stroke="#00000022" stroke-width="3"/>`).join('');
+  if(n==='red pepper')return sh+`<path d="M-6 0q-14-6-18-20" stroke="#3e8a3a" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+  if(n==='banana')return `<path d="M${w-8} -2l14-4" stroke="#6b4a24" stroke-width="9" stroke-linecap="round"/>`;
+  if(n==='mushrooms')return sh+[...Array(5)].map((_,i)=>`<circle cx="${30+i*55}" cy="${-h*.18}" r="7" fill="#fff4" />`).join('');
+  return f.shape==='round'?'':sh}
+function foodShape(f){return foodShape0(f)+foodDetail(f)}
+function foodShape0(f){const w=f.w,h=f.h;if(f.name==='strawberries')return `<path d="M6 ${-h/2}Q${w*.62} ${-h*.66} ${w} 0Q${w*.62} ${h*.66} 6 ${h/2}Q-8 0 6 ${-h/2}z"/>`;
   if(f.shape==='taper')return `<path d="M0 ${-h/2}Q${w*.6} ${-h*.45} ${w} -4Q${w*.6} ${h*.45} 0 ${h/2}Q-10 0 0 ${-h/2}z"/>`;
   if(f.shape==='curve')return `<path d="M0 0Q${w*.5} ${h*1.3} ${w} 0Q${w*.5} ${h*.5} 0 0z" transform="translate(0 ${-h*.55}) scale(1 1.6)"/>`;
   if(f.shape==='round')return `<ellipse cx="${w/2}" cy="0" rx="${w/2}" ry="${h/2}"/>`;
@@ -1055,7 +1070,17 @@ function askMotion(){if(MOTION||!window.DeviceMotionEvent)return;const go=()=>{M
 /* ---------- the mini-games: each resolves with a score out of 100 ---------- */
 /* cartoon scenery: counter with a chopping board, or the blue stovetop with a gas ring */
 const INK=h=>`<g filter="url(#ink)">${h}</g>`;
-const COUNTER=`<rect width="400" height="400" fill="url(#pCounter)"/><rect y="0" width="400" height="46" fill="#ffb3a6"/><path d="M0 46h400" stroke="#2a1d18" stroke-width="4"/>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${25+i*50}" cy="23" r="7" fill="#fff" opacity=".6"/>`).join('')}`;
+/* kitchen scene behind every step: tiled wall, window with a sunny sky (stars at night), a shelf of jars, and a wooden benchtop */
+const NIGHT=(()=>{const h=new Date().getHours();return h>=19||h<6})();
+const COUNTER=`<rect width="400" height="150" fill="url(#pTile)"/>
+<g><rect x="262" y="12" width="118" height="104" rx="10" fill="#fff" stroke="#2a1d18" stroke-width="4"/><rect x="270" y="20" width="102" height="88" rx="6" fill="url(#${NIGHT?'gNight':'gSky'})"/>
+${NIGHT?'<circle cx="345" cy="44" r="11" fill="#fff6c8"/><circle cx="351" cy="40" r="10" fill="#2d3a6e"/>'+[[285,36],[310,58],[300,30],[330,80],[360,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join(''):'<circle cx="350" cy="42" r="12" fill="#ffe27a"/><path d="M282 78q8-12 20-6q8-10 20 0q10-2 10 8h-50z" fill="#fff"/><path d="M270 108q30-26 60-10t42-6v16z" fill="#8fd07a"/>'}
+<path d="M321 20v88M270 64h102" stroke="#fff" stroke-width="4"/><path d="M258 8h126v16q-10 10-21 0q-10 10-21 0q-10 10-21 0q-10 10-21 0q-10 10-21 0q-11 10-21 0z" fill="#ff9fb4" stroke="#2a1d18" stroke-width="3"/>
+<rect x="256" y="114" width="130" height="10" rx="5" fill="#f3e6d3" stroke="#2a1d18" stroke-width="3"/><path d="M362 114l-4-14h16l-4 14z" fill="#e8835c" stroke="#2a1d18" stroke-width="2.5"/><path d="M366 100q-8-14 0-20q8 6 0 20M366 100q6-12 14-12q-2 10-14 12" fill="#5fae5a" stroke="#2a1d18" stroke-width="2"/></g>
+<g><rect x="14" y="74" width="150" height="9" rx="4" fill="#c98a4f" stroke="#2a1d18" stroke-width="3"/>
+${[['#ffd1dc',24,'#f27f9a'],['#fff3c8',62,'#f2b632'],['#d6f0e6',100,'#5ec4a8'],['#e4dcff',136,'#9a7cf2']].map(([c,x,l],i)=>`<rect x="${x}" y="${44+(i%2)*6}" width="${i===3?22:30}" height="${30-(i%2)*6}" rx="6" fill="${c}" stroke="#2a1d18" stroke-width="2.5"/><rect x="${x-2}" y="${40+(i%2)*6}" width="${(i===3?22:30)+4}" height="7" rx="3" fill="${l}" stroke="#2a1d18" stroke-width="2.5"/>`).join('')}</g>
+<rect y="146" width="400" height="254" fill="url(#gBench)"/>${[176,214,262,318,370].map((y,i)=>`<path d="M0 ${y}q${100+i*20} ${i%2?8:-8} 200 0t200 ${i%2?-4:4}" stroke="#a8692f" stroke-width="2" fill="none" opacity=".35"/>`).join('')}
+<rect y="140" width="400" height="12" fill="#f6d7a8" stroke="#2a1d18" stroke-width="3"/>`;
 const STOVE=`<rect width="400" height="400" fill="url(#pStove)"/>${INK(`<path d="M-20 -20h90q20 0 20 20v40q0 20-20 20h-90z" fill="#2b333b"/><path d="M-10 30h70M30 -10v70" stroke="#59636e" stroke-width="10" stroke-linecap="round"/>`)}<rect x="0" y="372" width="400" height="28" fill="#ffe9a8"/><path d="M0 372h400" stroke="#2a1d18" stroke-width="4"/>`;
 const burner=(cx,cy,r,flame=0)=>INK(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2b333b"/>${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return `<path d="M${cx+Math.cos(a)*r*.35} ${cy+Math.sin(a)*r*.35}L${cx+Math.cos(a)*r*1.05} ${cy+Math.sin(a)*r*1.05}" stroke="#59636e" stroke-width="12" stroke-linecap="round"/>`}).join('')}<circle cx="${cx}" cy="${cy}" r="${r*.3}" fill="#59636e"/>`)+
   (flame?[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,x=cx+Math.cos(a)*r*.32,y=cy+Math.sin(a)*r*.32,l=10+flame*22;return `<path d="M${x-5} ${y}q5 ${-l} 10 0z" fill="#4fa3ff" transform="rotate(${i*30+90} ${x} ${y})"/><path d="M${x-3} ${y}q3 ${-l*.6} 6 0z" fill="#ffd166" transform="rotate(${i*30+90} ${x} ${y})"/>`}).join(''):'');
