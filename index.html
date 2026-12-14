@@ -13,6 +13,7 @@
 <script src="birthday.js"></script>
 <script src="xmas.js"></script>
 <script src="stats.js"></script>
+<script src="saves.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -90,6 +91,7 @@ html[data-theme=dark] .inst{background:#2a2150}
     <a class="chip statsb" href="stats/"><span class="i">📊</span><b>My Stats</b><small id="p-stats"></small></a>
     <button class="chip musb" id="musB" aria-label="Game music setting"><span class="i">🎵</span><b id="musGo"></b><small id="musTxt" hidden></small></button>
     <button class="chip updb" id="updB" aria-label="Notifications when Game Room is updated"><span class="i">🔔</span><b id="updTxt">Updates</b></button>
+    <button class="chip saveb" id="saveB" aria-label="Move game saves to another app or device"><span class="i">💾</span><b>Saves</b></button>
     <button class="chip instb" id="instChip" aria-label="Save Game Room to your phone" hidden><span class="i">📲</span><b>Install</b></button>
   </div></div>
   <button class="elfb" id="elfB" hidden><span class="elf" id="elfArt"></span><span><b>Find Jingle the elf!</b><small id="elfTxt"></small></span></button>
@@ -179,6 +181,7 @@ if(window.GRXmas&&GRXmas.elfOn()){const b=document.getElementById('elfB'),t=docu
  ['pointerup','pointercancel','pointerleave'].forEach(t=>L.addEventListener(t,stop));
  L.addEventListener('click',e=>{const a=e.target.closest('.game');if(a&&a.dataset.long==='1'){e.preventDefault();a.dataset.long=''}},true);
  L.addEventListener('contextmenu',e=>{if(e.target.closest('.game'))e.preventDefault()});}
+document.getElementById('saveB').onclick=()=>GRSaves.open();
 /* Install help: a 📲 chip opens it as a sheet (hidden once Game Room is installed). */
 {const d=document.getElementById('inst'),c=document.getElementById('instChip');if(!d.hidden){c.hidden=false;c.onclick=()=>{d.open=!d.open}}}
 /* Fit every game on one screen: try each column count and keep the one that gives the biggest icons. */
@@ -197,7 +200,7 @@ if(window.GRXmas&&GRXmas.elfOn()){const b=document.getElementById('elfB'),t=docu
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <!-- Update notices: bump data-v with version.json and the sw.js cache name for each release. -->
-<script src="updates.js" data-app="games" data-name="Game Room" data-v="4"></script>
+<script src="updates.js" data-app="games" data-name="Game Room" data-v="5"></script>
 <script>
 (function(){const b=document.getElementById('updB'),t=document.getElementById('updTxt');
  b.onclick=()=>AppUpdates.panel();
