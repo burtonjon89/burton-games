@@ -194,6 +194,10 @@ html[data-theme=dark] .hint{color:#f3e6dc}
 .srow input{flex:1 1 90px;height:40px;border-radius:14px;border:3px solid #2a1d18;padding:0 10px;font:700 15px Nunito,sans-serif;background:#fff;color:var(--ink)}
 .chip{flex:none;height:40px;border-radius:14px;border:3px solid #2a1d18;background:#fff;font:800 13px Nunito,sans-serif;padding:0 8px;color:var(--ink);cursor:pointer}.chip.on{background:#eafaf3}
 .nores{text-align:center;font-weight:800;color:#8a7466;margin:10px 16px}
+.rc .nw{position:absolute;right:6px;top:6px;background:#5ec4a8;color:#fff;border:2px solid #2a1d18;border-radius:99px;padding:0 7px;font:800 11px Nunito,sans-serif;rotate:8deg;animation:nwp 1.6s ease-in-out infinite}@keyframes nwp{50%{scale:1.12}}
+.newb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 10px 2px;padding:8px 10px;border:3px solid #2a1d18;border-radius:18px;background:linear-gradient(90deg,#fff1a8,#ffd6e5);box-shadow:0 4px 0 #2a1d18;font:700 14px Nunito,sans-serif;color:#2a1d18}
+.newb b{font:800 17px 'Baloo 2',sans-serif}.newb span{flex:1 1 160px}.newb button{border:2px solid #2a1d18;border-radius:99px;background:#fff;font:800 14px 'Baloo 2',sans-serif;padding:2px 12px;cursor:pointer;color:#2a1d18}.newb #newGo{background:#5ec4a8;color:#fff}
+.rc.nglow{animation:fl 1.2s ease-in-out 2}@keyframes fl{50%{box-shadow:0 0 0 6px #5ec4a8,0 4px 0 #2a1d18}}
 .rc .fv{position:absolute;left:8px;top:8px;font-size:20px}.rc .rib{position:absolute;left:50%;translate:-50% 0;top:-8px;background:#f27fb4;color:#fff;border:2px solid #2a1d18;border-radius:99px;padding:0 8px;font:800 11px Nunito,sans-serif;white-space:nowrap}
 .rc.spin{outline:5px solid #f2b632;transform:scale(1.04)}
 .rc[data-cat=sweet] svg{background:radial-gradient(circle,#ffffffb0 3px,transparent 4px) 0 0/22px 22px,linear-gradient(160deg,#ffd6e2,#ffeaf0)}
@@ -506,7 +510,7 @@ function foodShape0(f){const w=f.w,h=f.h;if(f.name==='strawberries')return `<pat
 const plate=(c='#fff')=>`<ellipse cx="200" cy="230" rx="170" ry="120" fill="#0001"/><ellipse cx="200" cy="220" rx="165" ry="115" fill="${c}"/><ellipse cx="200" cy="220" rx="130" ry="88" fill="none" stroke="#e8ddcc" stroke-width="4"/>`;
 const bowl=(c='#fff',fill='#e98a3a')=>`<ellipse cx="200" cy="300" rx="120" ry="30" fill="#0002"/><path d="M50 190q10 130 150 130t150-130z" fill="${c}"/><ellipse cx="200" cy="190" rx="150" ry="52" fill="${c}"/><ellipse cx="200" cy="192" rx="132" ry="42" fill="${fill}"/>`;
 /* every dish gets a little kawaii face */
-const FACEAT={pancakes:[200,250],chocpancakes:[200,250],stirfry:[200,262],fruitsalad:[200,262],soup:[200,262],rice:[200,262],curry:[200,262],cococurry:[200,262],dumplings:[200,262],congee:[200,262],cupcakes:[200,205,.7],bananasplit:[200,196,.8],hotchoc:[200,236],carrotcake:[200,238,.9],partybiscuits:[200,254,.7],applecrumble:[200,236,.9],
+const FACEAT={smoothie:[200,250,.8],doughnuts:[200,292,.55],falafel:[138,230,.6],pancakes:[200,250],chocpancakes:[200,250],stirfry:[200,262],fruitsalad:[200,262],soup:[200,262],rice:[200,262],curry:[200,262],cococurry:[200,262],dumplings:[200,262],congee:[200,262],cupcakes:[200,205,.7],bananasplit:[200,196,.8],hotchoc:[200,236],carrotcake:[200,238,.9],partybiscuits:[200,254,.7],applecrumble:[200,236,.9],
  pizza:[200,250],hawaiian:[200,250],gbman:[200,132,.9],kfchicken:[200,222,.6],friedchicken:[200,258,.6],ribs:[200,222,.7],choccupcakes:[200,205,.7],unicorncupcakes:[200,205,.7],sundae:[200,195,.7],croissant:[200,270,.6],seaweed:[200,262],takoyaki:[200,295,.6],pajeon:[190,222,.8],jjajang:[200,262],honeychicken:[200,215,.7],weetbix:[200,262],brownies:[150,186,.6],muffins:[200,160,.55],anzac:[200,262],mousse:[200,250,.7],glazedham:[200,222,.8],stroganoff:[200,262],profiteroles:[200,178,.45],gbhouse:[200,178,.55],rileycake:[200,252,.8],omelette:[200,205],mushomelette:[200,214],cookies:[200,262],burger:[200,254],lasagna:[200,321,.7],gelatocake:[200,212],curryrice:[118,236,.8],cake:[200,200],bdaycake:[200,222],pho:[200,262],pudding:[200,222],pavlova:[200,232],adobo:[200,262],laksa:[200,262],friedrice:[200,262],padthai:[200,262],lambroast:[180,198,.8],bao:[200,268,.7],mangorice:[160,212,.7]};
 const kawaii=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="-20" cy="10" rx="9" ry="5" fill="#ff8fa3" opacity=".6"/><ellipse cx="20" cy="10" rx="9" ry="5" fill="#ff8fa3" opacity=".6"/><ellipse cx="-14" cy="0" rx="4.5" ry="6" fill="#2a1d18"/><ellipse cx="14" cy="0" rx="4.5" ry="6" fill="#2a1d18"/><circle cx="-12.5" cy="-2.5" r="1.8" fill="#fff"/><circle cx="15.5" cy="-2.5" r="1.8" fill="#fff"/><path d="M-6 7q3 4 6 0q3 4 6 0" stroke="#2a1d18" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
 const dishSVG=id=>INK(DISH[id]())+(FACEAT[id]?kawaii(...FACEAT[id]):'');
@@ -575,6 +579,9 @@ const DISH={
  jjajang:()=>bowl('#fff','#e6c27a')+`<ellipse cx="200" cy="192" rx="100" ry="30" fill="#2a1a12"/>`+[...Array(6)].map((_,i)=>`<rect x="${130+(i*29)%120}" y="${178+(i*11)%22}" width="16" height="12" rx="4" fill="${i%2?'#f6ecd8':'#e6c27a'}" opacity=".8"/>`).join('')+TOP.cucumberstrip(200,176),
  honeychicken:()=>plate()+[[140,200],[200,180],[260,200],[170,250],[235,252],[200,215]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="34" ry="26" fill="#c9782a"/><ellipse cx="${x}" cy="${y-3}" rx="28" ry="20" fill="#e8a43a"/><ellipse cx="${x-8}" cy="${y-10}" rx="8" ry="4" fill="#fff" opacity=".5"/>`).join(''),
  kfchicken:()=>plate()+[[140,195],[205,180],[265,200],[165,250],[235,252],[200,220]].map(([x,y])=>`<path d="M${x-30} ${y}q-4-24 18-28q14-8 28 2q16 8 12 26q-4 20-28 20q-26 0-30-20z" fill="#a8261a"/><path d="M${x-22} ${y-4}q0-16 16-18q12-4 22 4" stroke="#e05a3a" stroke-width="5" fill="none" stroke-linecap="round"/>`).join(''),
+ smoothie:()=>`<ellipse cx="200" cy="345" rx="90" ry="16" fill="#0002"/><path d="M120 110h160l-22 225q-58 14-116 0z" fill="#eef7fb"/><path d="M127 150h146l-19 178q-54 12-108 0z" fill="#f27fa5"/><ellipse cx="200" cy="150" rx="73" ry="14" fill="#ffb3c9"/><path d="M225 150L258 40h22" stroke="#5ec4a8" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 126l14 190" stroke="#fff" stroke-width="9" opacity=".6" stroke-linecap="round"/>`+TOP.strawberry(128,116),
+ doughnuts:()=>plate()+[[140,195],[260,195],[200,262]].map(([x,y])=>`<path d="M${x-54} ${y}a54 50 0 1 0 108 0a54 50 0 1 0-108 0zM${x-17} ${y-4}a17 15 0 1 0 34 0a17 15 0 1 0-34 0z" fill-rule="evenodd" fill="#d98a2a"/><path d="M${x-40} ${y-14}q30-30 70-10" stroke="#f0b45a" stroke-width="10" fill="none" stroke-linecap="round"/>`+[...Array(9)].map((_,i)=>`<circle cx="${x-38+(i*29)%76}" cy="${y-30+(i*17)%60}" r="2.6" fill="#fff4dc"/>`).join('')).join(''),
+ falafel:()=>plate()+`<ellipse cx="138" cy="218" rx="74" ry="50" fill="#fff" stroke="#e8ddcc" stroke-width="4"/><ellipse cx="138" cy="214" rx="62" ry="39" fill="#ecd39a"/><path d="M96 214q42-28 84 0q-42 22-64 0" stroke="#d9b56a" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="138" cy="210" rx="15" ry="7" fill="#b9a12a" opacity=".7"/>`+[[120,196],[160,200],[150,232],[112,226]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#d6331f"/>`).join('')+[[252,170],[298,206],[246,226],[290,262],[214,276]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="25" fill="#8a5226"/>`+[[-9,-8],[7,-11],[10,6],[-6,10]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="4.5" fill="#a8682e"/>`).join('')).join(''),
  friedchicken:()=>plate()+[[150,200,-30],[250,195,30],[200,255,0]].map(([x,y,a])=>`<g transform="rotate(${a} ${x} ${y})"><rect x="${x-6}" y="${y+18}" width="12" height="34" rx="6" fill="#fbf3e2"/><circle cx="${x-7}" cy="${y+54}" r="7" fill="#fbf3e2"/><circle cx="${x+7}" cy="${y+54}" r="7" fill="#fbf3e2"/><ellipse cx="${x}" cy="${y}" rx="36" ry="42" fill="#b9782f"/>${[[-14,-14],[10,-20],[16,6],[-10,14],[0,-2]].map(([p,q])=>`<circle cx="${x+p}" cy="${y+q}" r="8" fill="#e0a43a"/>`).join('')}</g>`).join(''),
  burgerfries:()=>plate()+`<g transform="translate(-50 0)"><path d="M140 250q60 20 120 0v12q-60 20-120 0z" fill="#d99a4a"/><rect x="134" y="226" width="132" height="22" rx="10" fill="#6b3420"/><path d="M134 222l132 0-14 14-20-8-20 10-20-8-20 10-20-8z" fill="#f6c531"/><path d="M130 216q10-10 20 0t20 0t20 0t20 0t20 0t20 0" stroke="#5bb873" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M136 210q64-90 128 0z" fill="#d99a4a"/>${[0,1,2,3].map(i=>`<ellipse cx="${170+i*20}" cy="${178+(i%2)*8}" rx="4" ry="2.5" fill="#fff8e0"/>`).join('')}</g>`+`<path d="M262 180h80l-12 110h-56z" fill="#e0453a"/>${[0,1,2,3,4,5].map(i=>`<rect x="${268+i*11}" y="${140+(i%3)*8}" width="8" height="60" rx="3" fill="#f6c531"/>`).join('')}<path d="M262 180h80l-12 110h-56z" fill="#e0453a" opacity=".001"/><path d="M262 190h80" stroke="#fff" stroke-width="4"/>`,
  brisket:()=>`<rect x="40" y="150" width="320" height="160" rx="20" fill="#d9a86a"/><rect x="40" y="290" width="320" height="20" rx="8" fill="#b9854a"/>`+[0,1,2,3,4].map(i=>`<g transform="translate(${80+i*52} 0) rotate(-8 30 230)"><rect x="0" y="180" width="44" height="100" rx="8" fill="#3a1f12"/><rect x="6" y="188" width="32" height="84" rx="6" fill="#d9867a"/><path d="M8 210h28M8 236h28M8 258h28" stroke="#c96a5a" stroke-width="3"/></g>`).join('')+`<path d="M90 300q110-30 220 0" stroke="#6b2a14" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/>`,
@@ -675,6 +682,8 @@ const R=[
  {id:'partybiscuits',name:'Party Biscuits',dish:'partybiscuits',bonus:1,open:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'knead',what:'biscuit dough'},{g:'roll',what:'biscuit dough'},{g:'oven',what:'biscuits'},{g:'decorate',tops:['choc','heart','star','berry'],pipe:1}]},
  {id:'corncob',name:'Corn on the Cob',dish:'corncob',bonus:1,open:1,steps:[{g:'peel',food:'corn'},{g:'pour',what:'water',col:'#cfe8f5'},{g:'heat',what:'corn',col:'#cfe8f5'},{g:'shake',what:'salt'},{g:'decorate',tops:['butter','chive','cheese']}]},
  {id:'strawcupcakes',name:'Strawberry Cupcakes',dish:'strawcupcakes',bonus:1,open:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:1},{g:'chop',food:'strawberry',n:3},{g:'stir',what:'pink batter',col:'#ffc2d6',mix:['#e83b4f','#ffffff','#ffc2d6']},{g:'oven',what:'cupcakes'},{g:'decorate',tops:['strawberry','icing','heart','sprinkle'],pipe:1}]},
+ {id:'smoothie',name:'Berry Banana Smoothie',dish:'smoothie',bonus:1,open:1,steps:[{g:'peel',food:'banana'},{g:'chop',food:'banana',n:3},{g:'chop',food:'strawberry',n:3},{g:'blend',what:'smoothie',col:'#f27fa5',add:[['🍌','#f6e27a'],['🍓','#e83b4f'],['🥛','#fbfbf5'],['🫐','#5a4fcf']]},{g:'decorate',tops:['strawberry','berry','mint','cream'],pipe:1}]},
+ {id:'doughnuts',name:'Cinnamon Doughnuts',dish:'doughnuts',bonus:1,open:1,steps:[{g:'pour',what:'flour',col:'#fffaf0'},{g:'crack',n:1},{g:'knead',what:'doughnut dough'},{g:'roll',what:'doughnut dough'},{g:'fry',what:'doughnuts',item:'doughnut'},{g:'shake',what:'cinnamon sugar'},{g:'decorate',tops:['icing','sprinkle','choc','strawberry'],pipe:1}]},
  {id:'mangorice',name:'Mango Sticky Rice',dish:'mangorice',bonus:1,open:1,steps:[{g:'pour',what:'coconut milk',col:'#fffdf2'},{g:'stir',what:'sticky rice',col:'#fbf8ef'},{g:'peel',food:'mango'},{g:'chop',food:'mango',n:4},{g:'decorate',tops:['mangocube','sesame','mint'],pipe:1}]},
  {id:'pancakes',name:'Fluffy Pancakes',dish:'pancakes',steps:[{g:'pour',what:'milk',col:'#fbfbf5'},{g:'crack',n:2},{g:'whisk',what:'batter',col:'#f4dca0'},{g:'extra',emoji:'🍫',label:'Chocolate chips',unlock:'chocpancakes'},{g:'flip',what:'pancake'},{g:'decorate',tops:['berry','strawberry','banana','syrup']}]},
  {id:'dumplings',name:'Dumplings & Poached Eggs',dish:'dumplings',steps:[{g:'knead',what:'dumpling dough'},{g:'chop',food:'springonion',n:5},{g:'stir',what:'filling',col:'#d9b08c'},{g:'heat',what:'dumplings',col:'#f3ecdc'},{g:'pour',what:'water',col:'#cfe8f5'},{g:'crack',n:2},{g:'heat',what:'poaching water',col:'#dcefff'},{g:'decorate',tops:['chilli','chive','sesame','egg']}]},
@@ -716,9 +725,10 @@ const R=[
  {id:'bulgogi',name:'Beef Bulgogi',dish:'bulgogi',bonus:1,open:1,steps:[{g:'chop',food:'beef',n:5},{g:'chop',food:'onion',n:3},{g:'pour',what:'soy & pear marinade',col:'#5a2e1a'},{g:'heat',what:'wok'},{g:'stir',what:'bulgogi',col:'#7a3e22',wok:1,mix:['#a0412f','#f6ecd8','#4fae4f']},{g:'decorate',tops:['sesame','chive','chilli']}]},
  {id:'jjajang',name:'Black Bean Noodles',dish:'jjajang',bonus:1,open:1,steps:[{g:'chop',food:'onion',n:4},{g:'chop',food:'potato',n:4},{g:'heat',what:'black bean sauce',col:'#2a1a12'},{g:'stir',what:'black bean sauce',col:'#2a1a12',mix:['#f6ecd8','#e6c27a','#4a2e20']},{g:'chop',food:'cucumber',n:5},{g:'decorate',tops:['cucumberstrip','egg']}]},
  {id:'honeychicken',name:'Honey Chicken',dish:'honeychicken',bonus:1,open:1,steps:[{g:'chop',food:'chicken',n:4},{g:'crack',n:1},{g:'heat',what:'chicken',col:'#f3e3b0'},{g:'stir',what:'honey sauce',col:'#e0a43a',wok:1,mix:['#f6c531','#f3d2b0','#c98a3c']},{g:'shake',what:'sesame seeds'},{g:'decorate',tops:['sesame','chive']}]},
- {id:'kfchicken',name:'Korean Fried Chicken',dish:'kfchicken',bonus:1,open:1,steps:[{g:'chop',food:'chicken',n:4},{g:'crack',n:1},{g:'heat',what:'frying oil',col:'#f3e3b0'},{g:'stir',what:'sweet chilli glaze',col:'#c8321e',wok:1,mix:['#e8a43a','#c8321e','#f3d2b0']},{g:'shake',what:'sesame seeds'},{g:'decorate',tops:['sesame','chive','peanut']}]},
- {id:'friedchicken',name:'Crispy Fried Chicken',dish:'friedchicken',bonus:1,open:1,steps:[{g:'chop',food:'chicken',n:4},{g:'crack',n:2},{g:'shake',what:'seasoned flour'},{g:'heat',what:'frying oil',col:'#f3e3b0'},{g:'decorate',tops:['lime','herb']}]},
- {id:'burgerfries',name:'Burger & Fries',dish:'burgerfries',bonus:1,open:1,steps:[{g:'peel',food:'potato'},{g:'chop',food:'potato',n:5},{g:'heat',what:'chips',col:'#f3e3b0'},{g:'knead',what:'burger patty'},{g:'flip',what:'burger'},{g:'decorate',tops:['cheese','lettuce','tomato','pickle','bun']}]},
+ {id:'kfchicken',name:'Korean Fried Chicken',dish:'kfchicken',bonus:1,open:1,steps:[{g:'chop',food:'chicken',n:4},{g:'crack',n:1},{g:'fry',what:'chicken',item:'chicken'},{g:'stir',what:'sweet chilli glaze',col:'#c8321e',wok:1,mix:['#e8a43a','#c8321e','#f3d2b0']},{g:'shake',what:'sesame seeds'},{g:'decorate',tops:['sesame','chive','peanut']}]},
+ {id:'friedchicken',name:'Crispy Fried Chicken',dish:'friedchicken',bonus:1,open:1,steps:[{g:'chop',food:'chicken',n:4},{g:'crack',n:2},{g:'shake',what:'seasoned flour'},{g:'fry',what:'chicken',item:'chicken'},{g:'decorate',tops:['lime','herb']}]},
+ {id:'falafel',name:'Falafel & Hummus',dish:'falafel',bonus:1,open:1,steps:[{g:'blend',what:'hummus',col:'#e6cf9a',add:[['🫘','#d9b56a'],['🧄','#f6f0e0'],['🍋','#f6e27a'],['🫒','#9cae3a']]},{g:'chop',food:'onion',n:3},{g:'knead',what:'falafel mix'},{g:'fry',what:'falafel',item:'falafel'},{g:'decorate',tops:['herb','tomato','cucumberstrip','lime']}]},
+ {id:'burgerfries',name:'Burger & Fries',dish:'burgerfries',bonus:1,open:1,steps:[{g:'peel',food:'potato'},{g:'chop',food:'potato',n:5},{g:'fry',what:'chips',item:'chips'},{g:'knead',what:'burger patty'},{g:'flip',what:'burger'},{g:'decorate',tops:['cheese','lettuce','tomato','pickle','bun']}]},
  {id:'brisket',name:'Smoky Beef Brisket',dish:'brisket',bonus:1,open:1,steps:[{g:'shake',what:'salt & pepper rub'},{g:'oven',what:'brisket'},{g:'chop',food:'brisket',n:5},{g:'pour',what:'BBQ sauce',col:'#6b2a14'},{g:'decorate',tops:['pickle','onionring','herb']}]},
  {id:'ribs',name:'BBQ Ribs',dish:'ribs',bonus:1,open:1,steps:[{g:'shake',what:'smoky rub'},{g:'oven',what:'ribs'},{g:'stir',what:'BBQ sauce',col:'#6b2a14',mix:['#c8321e','#3a1f12','#e0a43a']},{g:'chop',food:'ribs',n:4},{g:'decorate',tops:['corncob','pickle','herb']}]},
  {id:'curryrice',name:'Curry & Rice Combo',dish:'curryrice',bonus:1,needs:['rice','curry'],why:'Cook Fluffy Rice and Chicken Curry',steps:[{g:'pour',what:'water',col:'#bfe3f5'},{g:'heat',what:'rice'},{g:'chop',food:'potato',n:5},{g:'heat',what:'curry'},{g:'stir',what:'curry',col:'#c9782a'},{g:'decorate',tops:['herb','chive','cream']}]},
@@ -1572,6 +1582,84 @@ Object.assign(GAMES,{
      if(ptrs.size===2){const [a,b]=[...ptrs.values()];squash=clamp((d0-Math.hypot(a.x-b.x,a.y-b.y))/(kid?40:60),0,1)}else if(y0!=null)squash=clamp((p.y-y0)/(kid?45:65),0,1);upd()};
    stage.onpointerup=stage.onpointercancel=e=>{ptrs.delete(e.pointerId);if(!ptrs.size){y0=null;squash=0;armed=true}}})}
 });
+/* ---------- blend and fry ---------- */
+const mixHex=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*clamp(t,0,1)).toString(16).padStart(2,'0')).join('')};
+const avgHex=cs=>{if(!cs.length)return '#ffffff';const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),s=[0,0,0];cs.forEach(c=>p(c).forEach((v,i)=>s[i]+=v));return '#'+s.map(v=>Math.round(v/cs.length).toString(16).padStart(2,'0')).join('')};
+Object.assign(SFX,{whirr:()=>{noise(.2,.03,700,500);osc(95,105,.2,'sawtooth',.012)},fryIn:()=>{noise(.6,.05,7000,3000,0,'highpass');osc(300,120,.12,'triangle',.04)}});
+Object.assign(HOW,{blend:['🥤','Blend','Drag everything into the blender. Then hold the lid on while it whizzes, and follow it if it wiggles!','blendd'],
+ fry:['🍤','Fry','Drag each piece into the hot oil. Pull it out when it turns golden, before it gets too dark!','fryd']});
+Object.assign(DEMO,{
+ blendd:`<path d="M200 220h100l-12 96h-76z" fill="#e6f4fb" stroke="#2a1d18" stroke-width="5"/><path d="M206 268h88l-6 48h-76z" fill="#f27fa5"/><rect x="196" y="316" width="108" height="34" rx="10" fill="#f27f9a" stroke="#2a1d18" stroke-width="5"/><circle cx="250" cy="333" r="8" fill="#fff" stroke="#2a1d18" stroke-width="3"/><g class="d-drag"><text x="0" y="0" font-size="52" text-anchor="middle">🍓</text><g transform="translate(8 -12)">${HAND}</g></g>`,
+ fryd:`<rect x="330" y="292" width="50" height="16" rx="8" fill="#3a434d" stroke="#2a1d18" stroke-width="4"/><ellipse cx="250" cy="300" rx="100" ry="36" fill="#59636e" stroke="#2a1d18" stroke-width="5"/><ellipse cx="250" cy="298" rx="86" ry="26" fill="#f2c14e"/>${[0,1,2,3,4].map(i=>`<circle cx="${190+i*30}" cy="${292+(i%2)*10}" r="5" fill="#fff6c9"/>`).join('')}<g class="d-drag"><text x="0" y="0" font-size="52" text-anchor="middle">🍩</text><g transform="translate(8 -12)">${HAND}</g></g>`});
+const FRYC={doughnut:['#f3dcae','#d98a2a','#6b3a1a'],falafel:['#b9b26e','#a0602a','#4a2a14'],chicken:['#f3d6b0','#c98a3c','#5a3018'],chips:['#fbf1c8','#f2b632','#8a5a1a']};
+function fryPiece(k,x,y,col,s=1){const lite=mixHex(col,'#ffffff',.3),dark=mixHex(col,'#2a1d18',.25);let h;
+  if(k==='doughnut')h=`<path d="M-24 0a24 24 0 1 0 48 0a24 24 0 1 0-48 0zM-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0z" fill-rule="evenodd" fill="${col}" stroke="${dark}" stroke-width="2"/><path d="M-16-12q8-8 18-8" stroke="${lite}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  else if(k==='falafel')h=`<circle r="19" fill="${col}" stroke="${dark}" stroke-width="2"/>${[[-8,-6],[6,-9],[9,5],[-5,8],[0,0]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="3.5" fill="${dark}" opacity=".55"/>`).join('')}<ellipse cx="-7" cy="-10" rx="5" ry="3" fill="${lite}"/>`;
+  else if(k==='chips')h=[-12,0,12].map((a,i)=>`<rect x="${a-5}" y="${-24+i*4}" width="10" height="44" rx="4" fill="${col}" stroke="${dark}" stroke-width="2" transform="rotate(${a} ${a} 0)"/>`).join('');
+  else h=`<rect x="-5" y="14" width="10" height="22" rx="5" fill="#fbf3e2"/><circle cx="-5" cy="37" r="5" fill="#fbf3e2"/><circle cx="5" cy="37" r="5" fill="#fbf3e2"/><ellipse rx="22" ry="25" fill="${col}" stroke="${dark}" stroke-width="2"/>${[[-9,-10],[7,-13],[10,4],[-6,9]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="5" fill="${lite}"/>`).join('')}`;
+  return `<g transform="translate(${x} ${y}) scale(${s})">${h}</g>`}
+Object.assign(GAMES,{
+ /* blend: drag the fruit into the jug, then hold the lid on while it whizzes. The blender wobbles, so keep your finger on the lid */
+ blend(st){return new Promise(res=>{const run=RUN,kid=KID(),add=(st.add||[['🍌','#f6e27a'],['🍓','#e83b4f'],['🥛','#fbfbf5']]).slice(0,kid?3:4),
+   SP=[[62,215],[338,215],[62,320],[338,320]],its=add.map((a,i)=>({e:a[0],c:a[1],x:SP[i][0],y:SP[i][1],hx:SP[i][0],hy:SP[i][1],in:0,a:rnd(0,6)}));
+   let phase=0,grab=null,prog=0,down=null,spills=0,running=false,lastW=0,off=0,t0=performance.now(),lidY=-60,drops=[],last=performance.now();
+   const tol=kid?95:46,blendMs=kid?2800:3600;
+   setCoach('smile',`Let’s blend the ${st.what}! Drag everything into the blender.`);hint('Drag each one into the blender jug');
+   const hw=y=>55+(280-y)/170*20;
+   const draw=()=>{const now=performance.now(),n=its.filter(i=>i.in).length,L=280-(n?34+n*30:0)-(phase>0?prog*8:0),X=200+off;
+     const base=avgHex(its.filter(i=>i.in).map(i=>i.c)),liq=phase>0?mixHex(base,st.col||'#f27fa5',prog):base;
+     let h=COUNTER+INK(`<path d="M${X-75} 110H${X+75}L${X+55} 280H${X-55}Z" fill="#e9f6fc"/>`);
+     if(n)h+=`<path d="M${X-55} 280L${X-hw(L)} ${L}Q${X} ${L+(running?18:8)} ${X+hw(L)} ${L}L${X+55} 280Z" fill="${liq}"/>`;
+     its.forEach((it,i)=>{if(!it.in)return;const a=running?now/120+i*1.7:it.a,r=running?28*(1-prog*.5):0,cx=X+(running?Math.cos(a)*r:(i-1.5)*24),cy=running?(L+280)/2+Math.sin(a)*r*.5:258-(i%2)*24;
+       h+=`<text x="${cx}" y="${cy}" font-size="${34*(1-(phase>0?prog*.9:0))}" text-anchor="middle" dominant-baseline="central" opacity="${1-(phase>0?prog:0)}">${it.e}</text>`});
+     if(running)h+=`<path d="M${X-30} ${L+16}q30 16 60 0" stroke="${mixHex(liq,'#ffffff',.4)}" stroke-width="5" fill="none" stroke-linecap="round" transform="rotate(${(now/4)%360} ${X} ${L+40})" opacity=".7"/>`;
+     h+=`<path d="M${X-60} 124L${X-44} 270" stroke="#fff" stroke-width="9" opacity=".6" stroke-linecap="round"/>`;
+     h+=INK(`<path d="M${X-70} 280H${X+70}L${X+80} 352H${X-80}Z" fill="#f27f9a"/>`)+`<circle cx="${X}" cy="318" r="15" fill="#fff" stroke="#2a1d18" stroke-width="4"/><path d="M${X} 318l${running?Math.cos(now/60)*10:0} ${running?Math.sin(now/60)*10:-10}" stroke="#2a1d18" stroke-width="4" stroke-linecap="round"/><circle cx="${X+48}" cy="318" r="6" fill="${running?'#5ec4a8':'#c9d2da'}"/>`;
+     if(phase>0){const ly=110+Math.min(0,lidY);h+=INK(`<rect x="${X-84}" y="${ly-20}" width="168" height="24" rx="10" fill="#5ec4a8"/><rect x="${X-18}" y="${ly-40}" width="36" height="22" rx="8" fill="#5ec4a8"/>`);
+       if(!down&&prog<1)h+=`<circle cx="${X}" cy="${ly-28}" r="${30+6*Math.sin(now/180)}" fill="none" stroke="#ffd166" stroke-width="6" opacity=".9"/>`}
+     drops=drops.filter(d=>now-d.t<900);drops.forEach(d=>{const k=(now-d.t)/900;h+=`<circle cx="${d.x+d.vx*k*120}" cy="${d.y-90*k+160*k*k}" r="6" fill="${liq}" stroke="#2a1d18" stroke-width="2" opacity="${1-k}"/>`});
+     its.forEach(it=>{if(it.in)return;h+=`<text x="${it.x}" y="${it.y+(grab&&grab.it===it?0:Math.sin(now/300+it.a)*4)}" font-size="52" text-anchor="middle" dominant-baseline="central">${it.e}</text>`});
+     stage.innerHTML=h+(phase>0?pbar(prog):'')};
+   const tick=()=>{const now=performance.now(),dt=now-last;last=now;if(phase===1){lidY=Math.min(0,lidY+dt*.3);
+       const amp=kid?8+prog*10:14+prog*40;off=running||prog>0?Math.sin(now/(kid?420:300))*amp+(kid?0:Math.sin(now/170)*amp*.3):0;
+       const near=down&&Math.abs(down.x-(200+off))<tol&&Math.abs(down.y-90)<tol*.8;
+       if(near&&lidY>=0){if(!running){running=true;setCoach('wow','Whizz! Keep holding the lid!');hint('Keep your finger on the lid')}prog+=dt/blendMs;if(now-lastW>190){lastW=now;SFX.whirr()}
+         if(prog>=1){prog=1;running=false;phase=2;off=0;SFX.good();setCoach('happy','Silky smooth!');setTimeout(end,600)}}
+       else if(running){running=false;spills++;SFX.oops();for(let i=0;i<6;i++)drops.push({x:200+off,y:100,vx:rnd(-1,1),t:now});setCoach('oops','Splash! Hold the lid on!');hint('Press and hold the lid, and follow it')}}
+     draw()};
+   const stop=loopFor(run,tick);const T=timer(kid?14:13,()=>end());
+   const end=once(()=>{T.stop();stop();offStage();const nin=its.filter(i=>i.in).length/its.length;res(prog>=1?72+28*clamp(T.left()/.4,0,1)-spills*(kid?4:9):nin*25+prog*45)});
+   stage.onpointerdown=e=>{const p=pt(e);if(phase===0){const it=its.filter(i=>!i.in).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(it&&Math.hypot(it.x-p.x,it.y-p.y)<60){cap(e);grab={it,dx:it.x-p.x,dy:it.y-p.y};SFX.click()}}else if(phase===1){cap(e);down=p}};
+   stage.onpointermove=e=>{const p=pt(e);if(phase===1&&down){down=p;return}if(!grab)return;const it=grab.it;it.x=clamp(p.x+grab.dx,30,370);it.y=clamp(p.y+grab.dy,30,380);
+     if(Math.abs(it.x-200)<80&&it.y<200&&it.y>60){it.in=1;grab=null;SFX.plop();if(its.every(i=>i.in)){phase=1;setCoach('smile','Lid on! Now press and hold the lid to blend.');hint('Press and hold the lid')}}};
+   stage.onpointerup=stage.onpointercancel=()=>{if(grab){const it=grab.it;it.x=it.hx;it.y=it.hy;grab=null}down=null}})},
+ /* fry: drag each piece into the hot oil, watch it go golden, then drag it back out before it gets too dark */
+ fry(st){return new Promise(res=>{const run=RUN,kid=KID(),k=st.item||'doughnut',n=kid?3:4,cols=FRYC[k]||FRYC.doughnut,CK=kid?3800:3200,BURN=kid?6000:2400,
+   P0={x:200,y:200,rx:140,ry:70},pcs=[...Array(n)].map((_,i)=>{const hx=200+(i-(n-1)/2)*78;return {hx,hy:338,x:hx,y:338,s:0,t:0,c:0,told:0}});let grab=null,warned=0;
+   setCoach('smile',`Let’s fry the ${st.what}! Drag them into the hot oil.`);hint('Drag each one into the oil');
+   const done=p=>p.s===1?(performance.now()-p.t)/CK:p.c;
+   const colOf=c=>c<=1?mixHex(cols[0],cols[1],c):mixHex(cols[1],cols[2],(c-1)*CK/BURN);
+   const inPan=(x,y)=>Math.hypot((x-P0.x)/P0.rx,(y-P0.y)/P0.ry)<.9;
+   const draw=()=>{const now=performance.now();let h=COUNTER+INK(`<rect x="330" y="186" width="66" height="22" rx="11" fill="#3a434d"/><ellipse cx="200" cy="206" rx="158" ry="86" fill="#59636e"/>`)+
+       `<ellipse cx="200" cy="200" rx="${P0.rx}" ry="${P0.ry}" fill="#f2c14e"/><ellipse cx="170" cy="178" rx="60" ry="12" fill="#fff6c9" opacity=".45"/>`+
+       INK(`<rect x="34" y="306" width="332" height="66" rx="18" fill="#fffdf8"/>`)+`<path d="M50 322h300M50 356h300" stroke="#e8ddcc" stroke-width="3" stroke-dasharray="6 8"/>`;
+     pcs.forEach((p,i)=>{if(p.s!==1)return;for(let j=0;j<6;j++){const a=j+now/300+i,r=30+8*Math.sin(now/90+j*2);h+=`<circle cx="${p.x+Math.cos(a)*r}" cy="${p.y+Math.sin(a)*r*.5}" r="${3+(j%3)}" fill="#fff6c9" opacity=".85"/>`}});
+     pcs.forEach(p=>{const c=done(p),bob=p.s===1&&!(grab&&grab.p===p)?Math.sin(now/200+p.hx)*2:0;h+=fryPiece(k,p.x,p.y+bob,colOf(c),p.s===2?.9:1);
+       if(p.s===1&&c>=.8&&c<=1+BURN/CK*.5)h+=`<text x="${p.x+24}" y="${p.y-22}" font-size="22" text-anchor="middle">✨</text>`;
+       if(p.s===1&&c>1+BURN/CK*.5)h+=`<path d="M${p.x-8} ${p.y-26}q-8-16 0-30M${p.x+8} ${p.y-26}q8-16 0-30" stroke="#777" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>`;
+       if(p.s===2)h+=`<text x="${p.x+22}" y="${p.y-18}" font-size="18" text-anchor="middle">${p.c>=.75&&p.c<=1+BURN/CK*.55?'⭐':''}</text>`});
+     stage.innerHTML=h};
+   const tick=()=>{pcs.forEach(p=>{if(p.s===1&&!p.told&&done(p)>=.8){p.told=1;SFX.ding();setCoach('wow','That one’s golden! Pull it out.');hint('Drag the golden ones onto the paper')}
+     if(p.s===1&&!kid&&done(p)>1+BURN/CK*.5&&!warned){warned=1;setCoach('oops','Quick, it’s getting too dark!')}});draw()};
+   const stop=loopFor(run,tick);const T=timer(kid?15:14,()=>end());
+   const scoreOf=c=>{const top=1+BURN/CK*(kid?.9:.45);return c<.5?c/.5*40:c<.75?40+(c-.5)/.25*45:c<=top?100:Math.max(25,100-(c-top)*CK/BURN*110)};
+   const end=once(()=>{T.stop();stop();offStage();res(pcs.reduce((s,p)=>s+(p.s===0?0:scoreOf(done(p))),0)/n)});
+   stage.onpointerdown=e=>{const p=pt(e);const q=pcs.filter(x=>x.s!==2).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(!q||Math.hypot(q.x-p.x,q.y-p.y)>(kid?55:45))return;cap(e);grab={p:q,dx:q.x-p.x,dy:q.y-p.y};SFX.click()};
+   stage.onpointermove=e=>{if(!grab)return;const p=pt(e),q=grab.p;q.x=clamp(p.x+grab.dx,30,370);q.y=clamp(p.y+grab.dy,40,380)};
+   stage.onpointerup=stage.onpointercancel=()=>{if(!grab)return;const q=grab.p;grab=null;
+     if(q.s===0){if(inPan(q.x,q.y)){q.s=1;q.t=performance.now();SFX.fryIn()}else{q.x=q.hx;q.y=q.hy}}
+     else if(q.s===1){if(inPan(q.x,q.y))return;q.c=done(q);q.s=2;q.x=q.hx;q.y=q.hy;q.c>=.75?SFX.good():SFX.plop();if(pcs.every(x=>x.s===2))setTimeout(end,500)}}})}
+});
 /* ---------- gingerbread: shapes, icing guides, and the cut / pipe / build moves ---------- */
 const GB={
  manD(cx,cy,s){return 'M'+[[-22,-18],[22,-18],[48,-4],[42,8],[22,0],[22,26],[36,56],[24,62],[0,36],[-24,62],[-36,56],[-22,26],[-22,0],[-42,8],[-48,-4]].map(([x,y])=>`${cx+x*s} ${cy+y*s}`).join('L')+'Z'},
@@ -1690,10 +1778,27 @@ const bigInit=()=>{P.fav=P.fav||{};P.made=P.made||{};P.perfect=P.perfect||{};P.a
 /* ---- recipe shelves ---- */
 const CAT_IDS={asian:'mangorice dumplings rice congee stirfry friedrice pho padthai adobo ricerolls sushi bao curry laksa sashimi seaweed tunasushi california cucumbersushi takoyaki pajeon bulgogi jjajang honeychicken kfchicken curryrice cococurry salmonsushi',
  bbq:'burger lambroast glazedham brisket ribs burgerfries friedchicken',
- sweet:'bdaycake rileycake brownies muffins anzac mousse choccupcakes unicorncupcakes cupcakes bananasplit carrotcake applecrumble hotchoc partybiscuits strawcupcakes pancakes fruitsalad cookies gelatocake caramelslice profiteroles sundae cake chocpancakes'};
+ sweet:'smoothie doughnuts bdaycake rileycake brownies muffins anzac mousse choccupcakes unicorncupcakes cupcakes bananasplit carrotcake applecrumble hotchoc partybiscuits strawcupcakes pancakes fruitsalad cookies gelatocake caramelslice profiteroles sundae cake chocpancakes'};
 const catOf=r=>{if(r.xmas)return 'xmas';if(r.variantOf){const b=R.find(x=>x.id===r.variantOf);if(b)return catOf(b)}for(const k in CAT_IDS)if(CAT_IDS[k].split(' ').includes(r.id))return k;return 'meal'};
 const CATS=[['all','📖 All'],['fav','⭐ Faves'],['sweet','🧁 Sweet'],['meal','🍝 Meals'],['asian','🥢 Asian'],['bbq','🔥 BBQ & roasts'],['xmas','🎄 Christmas']];
 let longPressed=false;
+/* ---- "New recipes!" banner: any recipe this device hasn't seen before is new (shared by both modes) ---- */
+const NK='cooking-anita-newr',FIRST_NEW=['smoothie','doughnuts','falafel'];
+function newRecipes(book){let d;try{d=JSON.parse(localStorage.getItem(NK)||'null')}catch(e){}
+  if(!d)d={seen:R.map(r=>r.id).filter(id=>!FIRST_NEW.includes(id)),news:{}};/* first run: everything before this update counts as already seen */
+  const t=Date.now(),vis=[...book.querySelectorAll('.rc:not(.lock)')].map(b=>R[+b.dataset.r]);
+  vis.forEach(r=>{if(!d.seen.includes(r.id)){d.seen.push(r.id);d.news[r.id]={t,b:0}}});
+  for(const id in d.news)if(t-d.news[id].t>14*864e5)delete d.news[id];/* "New" tags last two weeks */
+  const sv=()=>{try{localStorage.setItem(NK,JSON.stringify(d))}catch(e){}};sv();return {d,sv,vis}}
+function newBanner(h,book){const {d,sv,vis}=newRecipes(book),isNew=r=>d.news[r.id]&&!(P.made[r.id]>0);
+  book.querySelectorAll('.rc:not(.lock)').forEach(b=>{if(isNew(R[+b.dataset.r]))b.insertAdjacentHTML('beforeend','<span class="nw">NEW</span>')});
+  const show=vis.filter(r=>d.news[r.id]&&!d.news[r.id].b);if(!show.length)return;
+  const sc=h.querySelector('.scroll');if(!sc)return;
+  sc.insertAdjacentHTML('afterbegin',`<div class="newb" id="newb"><b>🆕 New recipe${show.length>1?'s':''}!</b><span>${show.map(r=>r.name).join(', ')}</span><button id="newGo">Show me</button><button id="newX" aria-label="Close">✕</button></div>`);
+  const shut=()=>{show.forEach(r=>d.news[r.id].b=1);sv();$('newb').remove()};
+  $('newX').onclick=()=>{SFX.click();shut()};
+  $('newGo').onclick=()=>{SFX.click();shut();P.shelf='all';save();$('shelf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.cat==='all'));if($('rsearch'))$('rsearch').value='';filterBook();
+    const els=show.map(r=>book.querySelector(`.rc[data-r="${R.indexOf(r)}"]`)).filter(Boolean);if(els[0])els[0].scrollIntoView({behavior:'smooth',block:'center'});els.forEach(e=>{e.classList.remove("nglow");void e.offsetWidth;e.classList.add("nglow")})}}
 function homeExtras(){bigInit();const h=$('home'),book=h.querySelector('.book');if(!book)return;
   /* café + album buttons, and Mochi the kitchen cat next to Anita */
   const team=$('toTeam').parentNode;team.insertAdjacentHTML('beforebegin',`<div class="btnrow"><button class="big alt" id="toCafe">☕ Anita’s Café <small>❤️ ${P.cafe.h}</small></button><button class="big alt" id="toAlbum">📸 Photo album</button></div>`);
@@ -1707,6 +1812,7 @@ function homeExtras(){bigInit();const h=$('home'),book=h.querySelector('.book');
     const n=P.made[r.id]||0,st=b.querySelector('.st');if(n&&st)st.textContent=`Made ${n}×`;
     if(P.fav[r.id])b.insertAdjacentHTML('beforeend','<span class="fv">⭐</span>');
     if(P.perfect[r.id])b.insertAdjacentHTML('beforeend','<span class="rib">🎀 Perfect</span>')});
+  newBanner(h,book);
   if(!book.querySelector('.rc[data-cat="'+P.shelf+'"]')&&!['all','fav'].includes(P.shelf))P.shelf='all';
   $('shelf').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;SFX.click();P.shelf=b.dataset.cat;save();$('shelf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));filterBook()};
   $('rsearch').oninput=filterBook;
@@ -1761,7 +1867,7 @@ const FX={parts:[],amb:null,raf:0,snd:0,
    if(FX.amb&&FX.amb.snd&&now-FX.snd>FX.amb.snd.every){FX.snd=now;FX.amb.snd.fn()}
    if(FX.amb||FX.parts.length)FX.raf=requestAnimationFrame(FX.loop)},
  kick(){FX.place();if(!FX.raf)FX.raf=requestAnimationFrame(FX.loop)},
- start(gid,st){FX.amb=null;const hot={heat:['bubble',.25],simmer:['bubble',.3],kflip:['sizzle',.35],flip:['sizzle',.35],kbake:['glow',.08],oven:['glow',.08]}[gid];
+ start(gid,st){FX.amb=null;const hot={heat:['bubble',.25],simmer:['bubble',.3],kflip:['sizzle',.35],flip:['sizzle',.35],fry:['sizzle',.4],kbake:['glow',.08],oven:['glow',.08]}[gid];
    const SN={bubble:{every:220,fn:()=>Math.random()<.7&&osc(rnd(160,320),rnd(320,520),.07,'sine',.035)},sizzle:{every:450,fn:()=>noise(.45,.02,6000,3500,0,'highpass')},glow:{every:1400,fn:()=>osc(70,72,1.2,'sine',.02)}};
    if(hot)FX.amb={kind:hot[0],rate:hot[1],snd:SN[hot[0]]};
    if(['heat','simmer','kflip','flip'].includes(gid))FX.amb2=setInterval(()=>{if(FX.amb)FX.parts.push({k:'steam',x:rnd(150,250),y:rnd(140,190),vx:rnd(-.2,.2),vy:-rnd(.5,.9),t:performance.now(),life:1600,r:rnd(10,18)})},260);
@@ -1772,8 +1878,8 @@ const FX={parts:[],amb:null,raf:0,snd:0,
  word(t){FX.parts=FX.parts.filter(p=>p.k!=='word');FX.parts.push({k:'word',t2:t,x:0,y:0,vx:0,vy:0,t:performance.now(),life:1400});FX.kick()},
  /* the step went wrong: show it (spills, smoke, egg shell, crumbs) */
  oops(gid){const now=performance.now(),P2=FX.parts;
-   if(['kpour','pour','squeeze'].includes(gid)){P2.push({k:'puddle',x:200,y:350,r:110,c:'#e6f4fb',t:now,life:1600,vx:0,vy:0});for(let i=0;i<10;i++)P2.push({k:'drop',x:200+rnd(-60,60),y:rnd(200,260),vx:rnd(-1.5,1.5),vy:rnd(-3,-1),g:.012,r:rnd(4,7),c:'#e6f4fb',t:now,life:1100});return 'Oops, it spilled!'}
-   if(['kbake','oven','kchill','freeze','heat','simmer','kflip','flip'].includes(gid)){for(let i=0;i<16;i++)P2.push({k:'smoke',x:200+rnd(-70,70),y:rnd(180,280),vx:rnd(-.3,.3),vy:-rnd(.6,1.2),t:now+i*50,life:1500,r:rnd(14,24)});return gid==='kchill'||gid==='freeze'?'Too runny!':'Oops, a bit burnt!'}
+   if(['kpour','pour','squeeze','blend'].includes(gid)){P2.push({k:'puddle',x:200,y:350,r:110,c:'#e6f4fb',t:now,life:1600,vx:0,vy:0});for(let i=0;i<10;i++)P2.push({k:'drop',x:200+rnd(-60,60),y:rnd(200,260),vx:rnd(-1.5,1.5),vy:rnd(-3,-1),g:.012,r:rnd(4,7),c:'#e6f4fb',t:now,life:1100});return 'Oops, it spilled!'}
+   if(['kbake','oven','kchill','freeze','heat','simmer','kflip','flip','fry'].includes(gid)){for(let i=0;i<16;i++)P2.push({k:'smoke',x:200+rnd(-70,70),y:rnd(180,280),vx:rnd(-.3,.3),vy:-rnd(.6,1.2),t:now+i*50,life:1500,r:rnd(14,24)});return gid==='kchill'||gid==='freeze'?'Too runny!':'Oops, a bit burnt!'}
    if(['knock','crack'].includes(gid)){for(let i=0;i<9;i++)P2.push({k:'bit',x:200+rnd(-30,30),y:200,vx:rnd(-3,3),vy:rnd(-4,-1),g:.02,rot:rnd(0,180),c:'#fffaf0',t:now,life:1300});return 'Bits of shell!'}
    if(['chop','cut','kpeel','peel'].includes(gid)){for(let i=0;i<10;i++)P2.push({k:'bit',x:200+rnd(-90,90),y:200+rnd(-20,20),vx:rnd(-2,2),vy:rnd(-3,-1),g:.02,rot:rnd(0,180),c:'#f2c46a',t:now,life:1300});return 'Wonky bits!'}
    for(let i=0;i<10;i++)P2.push({k:'drop',x:200+rnd(-50,50),y:200,vx:rnd(-3,3),vy:rnd(-4,-1),g:.02,r:rnd(4,8),c:'#e9b05a',t:now,life:1200});return 'Splat!'}
