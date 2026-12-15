@@ -194,6 +194,10 @@ html[data-theme=dark] .hint{color:#f3e6dc}
 .srow input{flex:1 1 90px;height:40px;border-radius:14px;border:3px solid #2a1d18;padding:0 10px;font:700 15px Nunito,sans-serif;background:#fff;color:var(--ink)}
 .chip{flex:none;height:40px;border-radius:14px;border:3px solid #2a1d18;background:#fff;font:800 13px Nunito,sans-serif;padding:0 8px;color:var(--ink);cursor:pointer}.chip.on{background:#eafaf3}
 .nores{text-align:center;font-weight:800;color:#8a7466;margin:10px 16px}
+.rc .nw{position:absolute;right:6px;top:6px;background:#5ec4a8;color:#fff;border:2px solid #2a1d18;border-radius:99px;padding:0 7px;font:800 11px Nunito,sans-serif;rotate:8deg;animation:nwp 1.6s ease-in-out infinite}@keyframes nwp{50%{scale:1.12}}
+.newb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 10px 2px;padding:8px 10px;border:3px solid #2a1d18;border-radius:18px;background:linear-gradient(90deg,#fff1a8,#ffd6e5);box-shadow:0 4px 0 #2a1d18;font:700 14px Nunito,sans-serif;color:#2a1d18}
+.newb b{font:800 17px 'Baloo 2',sans-serif}.newb span{flex:1 1 160px}.newb button{border:2px solid #2a1d18;border-radius:99px;background:#fff;font:800 14px 'Baloo 2',sans-serif;padding:2px 12px;cursor:pointer;color:#2a1d18}.newb #newGo{background:#5ec4a8;color:#fff}
+.rc.nglow{animation:fl 1.2s ease-in-out 2}@keyframes fl{50%{box-shadow:0 0 0 6px #5ec4a8,0 4px 0 #2a1d18}}
 .rc .fv{position:absolute;left:8px;top:8px;font-size:20px}.rc .rib{position:absolute;left:50%;translate:-50% 0;top:-8px;background:#f27fb4;color:#fff;border:2px solid #2a1d18;border-radius:99px;padding:0 8px;font:800 11px Nunito,sans-serif;white-space:nowrap}
 .rc.spin{outline:5px solid #f2b632;transform:scale(1.04)}
 .rc[data-cat=sweet] svg{background:radial-gradient(circle,#ffffffb0 3px,transparent 4px) 0 0/22px 22px,linear-gradient(160deg,#ffd6e2,#ffeaf0)}
@@ -1778,6 +1782,23 @@ const CAT_IDS={asian:'mangorice dumplings rice congee stirfry friedrice pho padt
 const catOf=r=>{if(r.xmas)return 'xmas';if(r.variantOf){const b=R.find(x=>x.id===r.variantOf);if(b)return catOf(b)}for(const k in CAT_IDS)if(CAT_IDS[k].split(' ').includes(r.id))return k;return 'meal'};
 const CATS=[['all','📖 All'],['fav','⭐ Faves'],['sweet','🧁 Sweet'],['meal','🍝 Meals'],['asian','🥢 Asian'],['bbq','🔥 BBQ & roasts'],['xmas','🎄 Christmas']];
 let longPressed=false;
+/* ---- "New recipes!" banner: any recipe this device hasn't seen before is new (shared by both modes) ---- */
+const NK='cooking-anita-newr',FIRST_NEW=['smoothie','doughnuts','falafel'];
+function newRecipes(book){let d;try{d=JSON.parse(localStorage.getItem(NK)||'null')}catch(e){}
+  if(!d)d={seen:R.map(r=>r.id).filter(id=>!FIRST_NEW.includes(id)),news:{}};/* first run: everything before this update counts as already seen */
+  const t=Date.now(),vis=[...book.querySelectorAll('.rc:not(.lock)')].map(b=>R[+b.dataset.r]);
+  vis.forEach(r=>{if(!d.seen.includes(r.id)){d.seen.push(r.id);d.news[r.id]={t,b:0}}});
+  for(const id in d.news)if(t-d.news[id].t>14*864e5)delete d.news[id];/* "New" tags last two weeks */
+  const sv=()=>{try{localStorage.setItem(NK,JSON.stringify(d))}catch(e){}};sv();return {d,sv,vis}}
+function newBanner(h,book){const {d,sv,vis}=newRecipes(book),isNew=r=>d.news[r.id]&&!(P.made[r.id]>0);
+  book.querySelectorAll('.rc:not(.lock)').forEach(b=>{if(isNew(R[+b.dataset.r]))b.insertAdjacentHTML('beforeend','<span class="nw">NEW</span>')});
+  const show=vis.filter(r=>d.news[r.id]&&!d.news[r.id].b);if(!show.length)return;
+  const sc=h.querySelector('.scroll');if(!sc)return;
+  sc.insertAdjacentHTML('afterbegin',`<div class="newb" id="newb"><b>🆕 New recipe${show.length>1?'s':''}!</b><span>${show.map(r=>r.name).join(', ')}</span><button id="newGo">Show me</button><button id="newX" aria-label="Close">✕</button></div>`);
+  const shut=()=>{show.forEach(r=>d.news[r.id].b=1);sv();$('newb').remove()};
+  $('newX').onclick=()=>{SFX.click();shut()};
+  $('newGo').onclick=()=>{SFX.click();shut();P.shelf='all';save();$('shelf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.cat==='all'));if($('rsearch'))$('rsearch').value='';filterBook();
+    const els=show.map(r=>book.querySelector(`.rc[data-r="${R.indexOf(r)}"]`)).filter(Boolean);if(els[0])els[0].scrollIntoView({behavior:'smooth',block:'center'});els.forEach(e=>{e.classList.remove("nglow");void e.offsetWidth;e.classList.add("nglow")})}}
 function homeExtras(){bigInit();const h=$('home'),book=h.querySelector('.book');if(!book)return;
   /* café + album buttons, and Mochi the kitchen cat next to Anita */
   const team=$('toTeam').parentNode;team.insertAdjacentHTML('beforebegin',`<div class="btnrow"><button class="big alt" id="toCafe">☕ Anita’s Café <small>❤️ ${P.cafe.h}</small></button><button class="big alt" id="toAlbum">📸 Photo album</button></div>`);
@@ -1791,6 +1812,7 @@ function homeExtras(){bigInit();const h=$('home'),book=h.querySelector('.book');
     const n=P.made[r.id]||0,st=b.querySelector('.st');if(n&&st)st.textContent=`Made ${n}×`;
     if(P.fav[r.id])b.insertAdjacentHTML('beforeend','<span class="fv">⭐</span>');
     if(P.perfect[r.id])b.insertAdjacentHTML('beforeend','<span class="rib">🎀 Perfect</span>')});
+  newBanner(h,book);
   if(!book.querySelector('.rc[data-cat="'+P.shelf+'"]')&&!['all','fav'].includes(P.shelf))P.shelf='all';
   $('shelf').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;SFX.click();P.shelf=b.dataset.cat;save();$('shelf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));filterBook()};
   $('rsearch').oninput=filterBook;
