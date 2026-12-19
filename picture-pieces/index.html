@@ -50,6 +50,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2p
 .pic .del{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;background:#000a;color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer}
 .pic.add{display:grid;place-items:center;aspect-ratio:auto;min-height:150px;background:repeating-linear-gradient(45deg,#fff,#fff 10px,#f3f0fb 10px,#f3f0fb 20px);border:3px dashed #b9acdf;font-weight:800;font-size:16px;text-align:center;padding:10px}
 .pic.add span{font-size:40px;display:block}
+.shelf{max-width:900px;margin:0 auto 14px}
+.shelf h3{margin:0 0 8px;font:800 19px/1.1 'Baloo 2',sans-serif;color:#6b4fc8}
+.shelf .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.shelf .pic .nm{font-size:14px;padding:5px 8px 6px}.shelf .pic .bar{margin:0 8px 7px}
+.pic .bar{height:6px;background:#0001;margin:0 10px 8px;border-radius:99px;overflow:hidden}.pic .bar i{display:block;height:100%;background:#2bb673;border-radius:99px}
+html[data-theme=dark] .shelf h3{color:#b9a6ff}
 .note{max-width:900px;margin:14px auto 4px;text-align:center;font-size:13px;color:#7a6f96;font-weight:800}
 /* play */
 .play{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -122,6 +128,9 @@ const dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1
 const dailyId=()=>{const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);const L=PP_ART.list;return L[(n*7)%L.length].id};
 const picName=id=>id.startsWith('photo:')?'My photo':(PP_ART.list.find(p=>p.id===id)||{}).n||id;
 const owned=id=>id.startsWith('photo:')||!COST[id]||S.own[id]||id===dailyId();
+const pct=pr=>Math.round(pr.l.split('').filter(v=>v==='1').length/pr.n*100);
+// every puzzle that has been started and not finished, newest first: [{id,n,pr}]
+const started=()=>Object.entries(S.prog).map(([k,pr])=>({id:k.slice(0,k.lastIndexOf(':')),n:pr.n,pr})).filter(o=>o.id.startsWith('photo:')?PH.some(p=>'photo:'+p.id===o.id):PP_ART.list.some(p=>p.id===o.id)).sort((a,b)=>b.pr.at-a.pr.at);
 function setCoins(){$('#coins').textContent='🪙 '+S.coins}
 const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
@@ -159,6 +168,13 @@ function piecePath(p,E,g,cw,r,c){const x0=c*cw,y0=r*cw,x1=x0+cw,y1=y0+cw;p.moveT
 let mode='gal';
 function gallery(){mode='gal';$('#gal').hidden=false;$('#play').hidden=true;$('#backB').hidden=true;$('#homeB').hidden=false;$('#prog').hidden=true;$('#ttl').textContent='Picture Pieces';setCoins();
   const g=$('#gal');g.innerHTML='';const did=dailyId(),dd=S.daily[dayKey()];
+  const st=started();
+  if(st.length){const sh=document.createElement('div');sh.className='shelf';sh.innerHTML=`<h3>▶ Keep going</h3>`;const sg=document.createElement('div');sg.className='grid';sh.appendChild(sg);
+    for(const o of st){const b=document.createElement('button');b.className='pic';const c=thumb(o.id).cloneNode();c.getContext('2d').drawImage(thumb(o.id),0,0);b.appendChild(c);const p=pct(o.pr);
+      b.insertAdjacentHTML('beforeend',`<div class="nm">${picName(o.id)}<small>${o.n} pieces · ${p}%</small></div><div class="bar"><i style="width:${Math.max(3,p)}%"></i></div>`);
+      b.setAttribute('aria-label',`Keep going: ${picName(o.id)}, ${o.n} pieces, ${p}% done`);
+      b.onclick=()=>begin(o.id,o.n,true);sg.appendChild(b)}
+    g.appendChild(sh)}
   const dl=document.createElement('button');dl.className='daily';dl.innerHTML=`<span><b>Today’s puzzle${dd?' ✓':''}</b><small>${picName(did)} · ${dd?'Done today! New one tomorrow':'Double coins today'}</small></span>`;
   dl.prepend(thumb(did,200));dl.onclick=()=>pick(did);g.appendChild(dl);
   const grid=document.createElement('div');grid.className='grid';g.appendChild(grid);
@@ -167,7 +183,7 @@ function gallery(){mode='gal';$('#gal').hidden=false;$('#play').hidden=true;$('#
   if(window.GRBirthday&&GRBirthday.isToday()){items.splice(items.indexOf('party'),1);items.unshift('party')}
   for(const id of items){const b=document.createElement('button');b.className='pic';const c=thumb(id).cloneNode();c.getContext('2d').drawImage(thumb(id),0,0);
     const done=(S.done[id]||[]).slice().sort((a,b)=>b-a),pr=Object.entries(S.prog).filter(([k])=>k.startsWith(id+':')).sort((a,b)=>b[1].at-a[1].at)[0];
-    const sub=pr?`▶ ${Math.round(pr[1].l.split('').filter(x=>x==='1').length/pr[1].n*100)}% of ${pr[1].n}`:done.length?`✓ Best: ${done[0]} pieces`:'Not started';
+    const sub=pr?`▶ ${pct(pr[1])}% of ${pr[1].n}`:done.length?`✓ Best: ${done[0]} pieces`:'Not started';
     b.appendChild(c);b.insertAdjacentHTML('beforeend',`<div class="nm">${picName(id)}<small>${sub}</small></div>`);
     if(!owned(id))b.insertAdjacentHTML('beforeend',`<div class="lock"><span>🔒 🪙${COST[id]}</span></div>`);
     if(id===did)b.insertAdjacentHTML('beforeend',`<div class="badge">⭐ Today</div>`);
@@ -194,7 +210,7 @@ function pick(id){pickN=S.last||36;const daily=id===dailyId()&&!S.daily[dayKey()
     $('#rw').innerHTML=`Reward: 🪙 ${coins}${daily?' <small>(×2 today)</small>':''}`;
     const pv=$('#pv'),x=pv.getContext('2d');x.drawImage(thumb(id,760),0,0);const g=Math.sqrt(n),cw=760/g,E=makeEdges(g,hash(id+n));
     x.strokeStyle='#ffffffaa';x.lineWidth=n>300?1:1.6;x.beginPath();for(let r=0;r<g;r++)for(let c=0;c<g;c++)piecePath(x,E,g,cw,r,c);x.stroke();
-    const pr=S.prog[id+':'+n];$('#pb').innerHTML=pr?`<button class="btn wide" id="cont">▶ Keep going (${Math.round(pr.l.split('').filter(v=>v==='1').length/n*100)}%)</button><button class="btn alt wide" id="fresh">Start again</button>`:`<button class="btn wide" id="go">PLAY</button>`;
+    const pr=S.prog[id+':'+n];$('#pb').innerHTML=pr?`<button class="btn wide" id="cont">▶ Keep going (${pct(pr)}%)</button><button class="btn alt wide" id="fresh">Start again</button>`:`<button class="btn wide" id="go">PLAY</button>`;
     if(pr){$('#cont').onclick=()=>begin(id,n,true);$('#fresh').onclick=()=>begin(id,n,false)}else $('#go').onclick=()=>begin(id,n,false);
     const b=document.querySelector(`#sz button[data-n="${n}"]`);b&&b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})};
   $('#sz').onclick=e=>{const b=e.target.closest('button');if(b)sel(+b.dataset.n)};
@@ -231,7 +247,7 @@ async function begin(id,n,resume){hideOv();S.last=n;save();mode='play';
   P.board=document.createElement('canvas');P.board.width=P.board.height=IMG;P.bx=P.board.getContext('2d');
   P.edge=i=>{const r=Math.floor(i/g),c=i%g;return r===0||c===0||r===g-1||c===g-1};
   const pr=resume&&S.prog[id+':'+n];
-  if(pr){P.t=pr.t||0;pr.l.split('').forEach((v,i)=>{if(v==='1')lockPiece(P,i,true)});(pr.b||[]).forEach(([i,x,y,gid])=>{P.on[i]=1;P.x[i]=x;P.y[i]=y;P.gid[i]=gid;P.z.push(i)});
+  if(pr){P.resumed=1;P.t=pr.t||0;pr.l.split('').forEach((v,i)=>{if(v==='1')lockPiece(P,i,true)});(pr.b||[]).forEach(([i,x,y,gid])=>{P.on[i]=1;P.x[i]=x;P.y[i]=y;P.gid[i]=gid;P.z.push(i)});
     P.tray=(pr.tr||[]).filter(i=>!P.loc[i]&&!P.on[i]);for(let i=0;i<n;i++)if(!P.loc[i]&&!P.on[i]&&!P.tray.includes(i))P.tray.push(i)}
   else{const R=rng(Date.now());P.tray=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(R()*(i+1));[P.tray[i],P.tray[j]]=[P.tray[j],P.tray[i]]}}
   P.ghost=pr?!!pr.gh:n<=100;P.edgesOnly=false;P.scroll=0;P.nextG=1+Math.max(0,...P.gid);
@@ -240,8 +256,11 @@ async function begin(id,n,resume){hideOv();S.last=n;save();mode='play';
 function lockPiece(P,i,quiet){P.loc[i]=1;P.on[i]=0;const r=Math.floor(i/P.g),c=i%P.g;P.bx.drawImage(P.spr[i],c*P.cw-P.pad,r*P.cw-P.pad);const k=P.z.indexOf(i);if(k>=0)P.z.splice(k,1);if(!quiet)dirty=true}
 function prog(){if(!Z)return;let k=0;for(let i=0;i<Z.n;i++)k+=Z.loc[i];$('#prog').textContent=`${k}/${Z.n}`;return k}
 let saveT=0;function saveProg(now){if(!Z)return;clearTimeout(saveT);const go=()=>{if(!Z||Z.won)return;const P=Z;
-  S.prog[P.id+':'+P.n]={n:P.n,at:Date.now(),t:Math.round(P.t),gh:P.ghost?1:0,l:Array.from(P.loc).join(''),b:P.z.map(i=>[i,Math.round(P.x[i]),Math.round(P.y[i]),P.gid[i]]),tr:P.tray};
-  const ks=Object.keys(S.prog).sort((a,b)=>S.prog[b].at-S.prog[a].at);ks.slice(12).forEach(k=>delete S.prog[k]);save()};now?go():saveT=setTimeout(go,600)}
+  const key=P.id+':'+P.n;
+  if(!P.z.length&&!P.loc.some(v=>v)){if(S.prog[key]&&!P.resumed){delete S.prog[key];save()}return} // nothing placed yet: not started
+  S.prog[key]={n:P.n,at:Date.now(),t:Math.round(P.t),gh:P.ghost?1:0,l:Array.from(P.loc).join(''),b:P.z.map(i=>[i,Math.round(P.x[i]),Math.round(P.y[i]),P.gid[i]]),tr:P.tray};
+  // keep every started puzzle; only if the device runs out of room, let go of the oldest ones
+  for(;;){try{localStorage.setItem(KEY,JSON.stringify(S));return}catch(e){const ks=Object.keys(S.prog).filter(k=>k!==key).sort((a,b)=>S.prog[a].at-S.prog[b].at);if(!ks.length)return;delete S.prog[ks[0]]}}};now?go():saveT=setTimeout(go,600)}
 addEventListener('pagehide',()=>saveProg(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProg(true)});
 
 /* ---------- layout ---------- */
